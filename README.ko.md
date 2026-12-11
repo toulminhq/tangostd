@@ -1,6 +1,6 @@
 # tangostd
 
-[![version](https://img.shields.io/badge/version-0.1.7-blue)](https://github.com/toulminhq/tangostd/go/releases)
+[![version](https://img.shields.io/badge/version-0.10.0-blue)](https://github.com/toulminhq/tangostd/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](https://opensource.org/licenses/MIT)
 
 [English](README.md)
