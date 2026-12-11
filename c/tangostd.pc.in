@@ -1,0 +1,10 @@
+prefix=@PREFIX@
+includedir=${prefix}/include
+libdir=${prefix}/lib
+
+Name: tangostd
+Description: TANGO standard function packages for C, built on the toulmin engine
+Version: 0.10.0
+Requires: toulmin libcrypto libxcrypt
+Cflags: -I${includedir}
+Libs: -L${libdir} -ltangostd -lm
