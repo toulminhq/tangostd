@@ -87,7 +87,7 @@ During development, the `replace` in `go.mod` points at a local toulmin checkout
 
 ```
 require github.com/toulminhq/toulmin/go v0.10.0
-replace github.com/toulminhq/toulmin/go => /home/parkjunwoo/6-github/toulmin/go
+replace github.com/toulminhq/toulmin/go => /home/parkjunwoo/6-github/toulminhq/toulmin/go
 ```
 
 At release time, clean it up in this order.

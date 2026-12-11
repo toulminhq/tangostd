@@ -87,7 +87,7 @@ ssac 런타임을 rule/do 꼴로 포팅한 패키지. TANGO에서 부를 수 있
 
 ```
 require github.com/toulminhq/toulmin/go v0.10.0
-replace github.com/toulminhq/toulmin/go => /home/parkjunwoo/6-github/toulmin/go
+replace github.com/toulminhq/toulmin/go => /home/parkjunwoo/6-github/toulminhq/toulmin/go
 ```
 
 release할 때는 다음 순서로 정리한다.
