@@ -1,0 +1,31 @@
+//ff:func feature=moderate type=rule control=iteration dimension=1
+//ff:what TestIsEducational — tests IsEducational reading the channel through an InSpec ctx path
+package moderate
+
+import (
+	"testing"
+
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+)
+
+func TestIsEducational(t *testing.T) {
+	tests := []struct {
+		name string
+		ch   *Channel
+		want float64
+	}{
+		{"match", &Channel{Type: "education"}, 1},
+		{"no match", &Channel{Type: "general"}, -1},
+	}
+	specs := toulmin.Specs{toulmin.InSpec{Name: "channel-type", Path: []string{"channel", "Type"}}}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx := toulmin.NewContext()
+			ctx.Set("channel", tt.ch)
+			got, _ := IsEducational(ctx, specs)
+			if got != tt.want {
+				t.Errorf("got %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

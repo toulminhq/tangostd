@@ -1,14 +1,14 @@
 # tangostd
 
-[![version](https://img.shields.io/badge/version-0.1.7-blue)](https://github.com/toulminhq/tangostd/releases)
+[![version](https://img.shields.io/badge/version-0.1.7-blue)](https://github.com/toulminhq/tangostd/go/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](https://opensource.org/licenses/MIT)
 
 [한국어](README.ko.md)
 
 The TANGO standard function packages. Rule and do functions called from TANGO business documents, plus their Go APIs, built on the [toulmin](https://github.com/toulminhq/toulmin) engine. The engine core (the `toulmin` package) stays in the toulmin repository.
 
-- Module: `github.com/toulminhq/tangostd`
-- Packages live directly under the repository root, e.g. `github.com/toulminhq/tangostd/response`
+- Module: `github.com/toulminhq/tangostd/go`
+- Go packages live directly under the `go/` folder, e.g. `github.com/toulminhq/tangostd/go/response`. Ports to other languages go in `ts/`, `py/`, `c/`, `rust/` (none yet).
 - Moved from toulmin `go/pkg/` (commit `10d098f`).
 
 ## Function Contract
@@ -86,14 +86,14 @@ Each package's `README.md` has the details.
 During development, the `replace` in `go.mod` points at a local toulmin checkout.
 
 ```
-require github.com/toulminhq/toulmingo v0.10.0
-replace github.com/toulminhq/toulmingo => /home/parkjunwoo/6-github/toulmin/go
+require github.com/toulminhq/toulmin/go v0.10.0
+replace github.com/toulminhq/toulmin/go => /home/parkjunwoo/6-github/toulmin/go
 ```
 
 At release time, clean it up in this order.
 
 1. Push the toulmin core changes tangostd relies on and tag the Go submodule `go/vX.Y.Z` (the module lives under `go/`, so the tag needs the `go/` prefix).
-2. In tangostd `go.mod`, delete the `replace` line and set `require github.com/toulminhq/toulmingo` to that tagged version.
+2. In tangostd `go.mod`, delete the `replace` line and set `require github.com/toulminhq/toulmin/go` to that tagged version.
 3. Run `go mod tidy`, then make `go build ./...`, `go vet ./...`, `go test ./...` pass.
 4. Tag tangostd `vX.Y.Z`. Bump the version badge in README.md and README.ko.md together.
 

@@ -1,0 +1,19 @@
+//ff:func feature=moderate type=rule control=sequence
+//ff:what TestContainsNSFW — tests ContainsNSFW reading body through an InSpec ctx path, classifier as ClassifierSpec
+package moderate
+
+import (
+	"testing"
+
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+)
+
+func TestContainsNSFW(t *testing.T) {
+	cb := &ClassifierSpec{Classifier: &mockClassifier{scores: map[string]float64{"nsfw": 0.95}}}
+	ctx := toulmin.NewContext()
+	ctx.Set("body", "test")
+	got, _ := ContainsNSFW(ctx, toulmin.Specs{toulmin.InSpec{Name: "body", Path: []string{"body"}}, cb})
+	if got != 1 {
+		t.Errorf("got %v, want 1", got)
+	}
+}

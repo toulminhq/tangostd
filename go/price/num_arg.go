@@ -1,0 +1,36 @@
+//ff:func feature=price type=util control=selection
+//ff:what numArg — 필수 수 입력을 float64로 읽는다 (float64·int64·int 허용, NaN·무한은 오류)
+package price
+
+import (
+	"fmt"
+	"math"
+
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+)
+
+// numArg reads the required input name as a number. TANGO numeric literals
+// arrive as int64; Go callers and the Pricer context pass float64 (base
+// price) or int (quantity). Anything else, nil included, is an error, and so
+// is NaN or ±Inf (every comparison with NaN is false).
+func numArg(ctx toulmin.Context, specs toulmin.Specs, name string) (float64, error) {
+	v, err := toulmin.Arg[any](ctx, specs, name)
+	if err != nil {
+		return 0, err
+	}
+	var n float64
+	switch x := v.(type) {
+	case float64:
+		n = x
+	case int64:
+		n = float64(x)
+	case int:
+		n = float64(x)
+	default:
+		return 0, fmt.Errorf("price: input %q: want a number, got %T", name, v)
+	}
+	if math.IsNaN(n) || math.IsInf(n, 0) {
+		return 0, fmt.Errorf("price: input %q: %v is not a finite number", name, n)
+	}
+	return n, nil
+}

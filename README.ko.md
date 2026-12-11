@@ -1,14 +1,14 @@
 # tangostd
 
-[![version](https://img.shields.io/badge/version-0.1.7-blue)](https://github.com/toulminhq/tangostd/releases)
+[![version](https://img.shields.io/badge/version-0.1.7-blue)](https://github.com/toulminhq/tangostd/go/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](https://opensource.org/licenses/MIT)
 
 [English](README.md)
 
 TANGO 표준 함수 패키지. [toulmin](https://github.com/toulminhq/toulmin) 엔진 위에서 TANGO 업무 문서가 부르는 rule·do 함수와 그 Go API를 모았다. 엔진 코어(`toulmin` 패키지)는 toulmin 저장소에 남아 있다.
 
-- 모듈: `github.com/toulminhq/tangostd`
-- 패키지는 저장소 루트 바로 아래에 있다. 예: `github.com/toulminhq/tangostd/response`
+- 모듈: `github.com/toulminhq/tangostd/go`
+- Go 패키지는 `go/` 폴더 바로 아래에 있다. 예: `github.com/toulminhq/tangostd/go/response`. 다른 언어 구현은 `ts/`·`py/`·`c/`·`rust/` 폴더에 둔다(아직 없음).
 - toulmin `go/pkg/`(커밋 `10d098f`)에서 옮겼다.
 
 ## 함수 규격
@@ -86,14 +86,14 @@ ssac 런타임을 rule/do 꼴로 포팅한 패키지. TANGO에서 부를 수 있
 개발 중에는 `go.mod`의 `replace`가 toulmin 로컬 체크아웃을 가리킨다.
 
 ```
-require github.com/toulminhq/toulmingo v0.10.0
-replace github.com/toulminhq/toulmingo => /home/parkjunwoo/6-github/toulmin/go
+require github.com/toulminhq/toulmin/go v0.10.0
+replace github.com/toulminhq/toulmin/go => /home/parkjunwoo/6-github/toulmin/go
 ```
 
 release할 때는 다음 순서로 정리한다.
 
 1. toulmin에서 tangostd가 쓰는 코어 변경을 푸시하고 Go 서브모듈 태그 `go/vX.Y.Z`를 단다(모듈이 `go/` 아래에 있으므로 태그에 `go/` 접두사가 필요하다).
-2. tangostd `go.mod`에서 `replace` 줄을 지우고 `require github.com/toulminhq/toulmingo`를 그 태그 버전으로 바꾼다.
+2. tangostd `go.mod`에서 `replace` 줄을 지우고 `require github.com/toulminhq/toulmin/go`를 그 태그 버전으로 바꾼다.
 3. `go mod tidy` 후 `go build ./...`, `go vet ./...`, `go test ./...`를 통과시킨다.
 4. tangostd를 `vX.Y.Z`로 태그한다. README.md·README.ko.md의 version 배지를 함께 올린다.
 
