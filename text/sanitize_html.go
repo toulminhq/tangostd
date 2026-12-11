@@ -4,7 +4,7 @@ package text
 
 import (
 	"github.com/microcosm-cc/bluemonday"
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // @func sanitizeHTML

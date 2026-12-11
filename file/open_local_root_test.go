@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	toulminerrors "github.com/park-jun-woo/tanglstd/errors"
+	toulminerrors "github.com/toulminhq/tangostd/errors"
 )
 
 // TestOpenLocalRoot covers every branch of openLocalRoot.

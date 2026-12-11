@@ -2,7 +2,7 @@
 //ff:what Delete — do: removes key from the cache model
 package cache
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // @func delete
 // @description 캐시에서 key를 삭제한다

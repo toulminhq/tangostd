@@ -5,7 +5,7 @@ package expression
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // TestJudge covers both branches of judge: with a right-side name (read with

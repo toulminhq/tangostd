@@ -5,7 +5,7 @@ package feature
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestIsInternalStaff_NonMapAttributes(t *testing.T) {

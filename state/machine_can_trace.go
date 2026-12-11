@@ -5,7 +5,7 @@ package state
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // CanTrace evaluates the transition with full trace.

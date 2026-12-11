@@ -2,7 +2,7 @@
 //ff:what claimsFact — claims 판정 그래프의 맥락에서 tokeninfo 문자열 claim 하나를 읽는다
 package google
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // claimsFact reads one string claim of the tokeninfo map that checkClaims
 // put in the claims graph context under "tokeninfo" ("" when absent).

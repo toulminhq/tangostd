@@ -2,7 +2,7 @@
 //ff:what FeatureResult: 피처 판정 결과
 package feature
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // FeatureResult holds the feature evaluation result with trace.
 type FeatureResult struct {

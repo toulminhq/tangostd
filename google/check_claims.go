@@ -8,7 +8,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // checkClaims validates tokeninfo claims against clientID (empty: reject

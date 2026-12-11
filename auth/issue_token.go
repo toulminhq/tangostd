@@ -2,7 +2,7 @@
 //ff:what IssueToken — do: claims 로 HS256 액세스 토큰을 서명해 access-token·expires-at 으로 낸다
 package auth
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IssueToken is a do: it signs a new HS256 access token carrying the input
 // claims (optional; a struct with JSON tags or a map, nil means none) plus

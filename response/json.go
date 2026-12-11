@@ -2,9 +2,9 @@
 //ff:what JSON — do: 인자 객체 전체를 JSON 응답 본문으로 맥락["response"] 에 둔다 (상태는 다리가 고름)
 package response
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// JSON is the TANGL success-response do:
+// JSON is the TANGO success-response do:
 //
 //	{user: 맥락["user"]} 로 `response`.`JSON` 한다
 //

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestMachine_Can_ExpiredWithOverride(t *testing.T) {

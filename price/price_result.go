@@ -2,7 +2,7 @@
 //ff:what PriceResult: 가격 판정 결과
 package price
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // PriceResult holds the price evaluation result.
 type PriceResult struct {

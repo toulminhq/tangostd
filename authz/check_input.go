@@ -2,7 +2,7 @@
 //ff:what checkInput — Check 의 입력(action·resource 필수, resource-id·owners·claim 선택)을 OPA input 과 data.owners 로 읽는다
 package authz
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // checkInput reads Check's inputs into the OPA input document (claims,
 // action, resource, resource_id) and the data.owners lookup. A nil claim or

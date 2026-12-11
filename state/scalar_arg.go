@@ -5,7 +5,7 @@ package state
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // scalarArg reads the required input name and returns its scalarForm, so an

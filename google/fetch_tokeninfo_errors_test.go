@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestFetchTokeninfoErrors(t *testing.T) {
@@ -35,8 +35,8 @@ func TestFetchTokeninfoErrors(t *testing.T) {
 	if err := FetchTokeninfo(ctx, tok("a.b.c")); statusOf(err) != 401 {
 		t.Fatalf("transport error: got %v", err)
 	}
-	t.Setenv("TANGLSTD_GOOGLE_TEST_BASE", "http://[::1")
-	if err := FetchTokeninfo(ctx, append(tok("a.b.c"), toulmin.InSpec{Name: "base-url-env", Value: "TANGLSTD_GOOGLE_TEST_BASE"})); statusOf(err) != 401 {
+	t.Setenv("TANGOSTD_GOOGLE_TEST_BASE", "http://[::1")
+	if err := FetchTokeninfo(ctx, append(tok("a.b.c"), toulmin.InSpec{Name: "base-url-env", Value: "TANGOSTD_GOOGLE_TEST_BASE"})); statusOf(err) != 401 {
 		t.Fatalf("bad base url: got %v", err)
 	}
 	fakeGoogle(t, 200, `{}`)

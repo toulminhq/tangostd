@@ -1,10 +1,10 @@
 //ff:type feature=moderate type=model
-//ff:what Funcs — the moderate package's TANGL-callable rules (IsVerifiedUser, ContainsSpam, ...)
+//ff:what Funcs — the moderate package's TANGO-callable rules (IsVerifiedUser, ContainsSpam, ...)
 package moderate
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 // Criteria inputs (classifier, min-score, min-posts) may also arrive as the
 // typed Specs ClassifierSpec, TrustScoreSpec and MinPostsSpec.
 var Funcs = toulmin.Registry{

@@ -2,7 +2,7 @@
 //ff:what buildApproveContext: ApprovalRequest + ApprovalContext → toulmin.Context 변환
 package approve
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // buildApproveContext converts an ApprovalRequest and ApprovalContext into a toulmin.Context.
 func buildApproveContext(req *ApprovalRequest, ac *ApprovalContext) toulmin.Context {

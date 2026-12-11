@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestValidateClaimsRejects(t *testing.T) {
-	t.Setenv("TANGLSTD_GOOGLE_TEST_CLIENT_ID", testClientID)
+	t.Setenv("TANGOSTD_GOOGLE_TEST_CLIENT_ID", testClientID)
 	cases := map[string]func(map[string]any){
 		"wrong audience":       func(m map[string]any) { m["aud"] = "other.apps.googleusercontent.com" },
 		"empty audience":       func(m map[string]any) { m["aud"] = "" },
@@ -39,7 +39,7 @@ func TestValidateClaimsRejects(t *testing.T) {
 			t.Fatalf("%s: got %v, want 401", name, err)
 		}
 	}
-	t.Setenv("TANGLSTD_GOOGLE_TEST_CLIENT_ID", "")
+	t.Setenv("TANGOSTD_GOOGLE_TEST_CLIENT_ID", "")
 	info := validInfo()
 	info["aud"] = ""
 	if _, err := validate(t, info); statusOf(err) != 401 {

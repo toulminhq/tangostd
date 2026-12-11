@@ -5,7 +5,7 @@ package response
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // JSONStatus is JSON with an explicit status, for an operation with more than

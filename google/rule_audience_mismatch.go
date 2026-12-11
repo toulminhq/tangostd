@@ -5,7 +5,7 @@ package google
 import (
 	"errors"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // audienceMismatch rebuts googleVouches when the aud claim is not the

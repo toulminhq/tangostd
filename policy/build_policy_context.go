@@ -2,7 +2,7 @@
 //ff:what buildPolicyContext: RequestContext → toulmin.Context 변환
 package policy
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // buildPolicyContext converts a RequestContext into a toulmin.Context.
 func buildPolicyContext(rc *RequestContext) toulmin.Context {

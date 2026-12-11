@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	toulminerrors "github.com/park-jun-woo/tanglstd/errors"
+	toulminerrors "github.com/toulminhq/tangostd/errors"
 )
 
 func TestLocalFileEscape(t *testing.T) {

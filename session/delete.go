@@ -2,7 +2,7 @@
 //ff:what Delete — do: removes key from the session model
 package session
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // @func delete
 // @description 세션에서 key를 삭제한다

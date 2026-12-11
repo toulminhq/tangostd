@@ -5,7 +5,7 @@ package policy
 import (
 	"net/http"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // Guard returns a net/http middleware that evaluates the policy graph.

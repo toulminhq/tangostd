@@ -5,7 +5,7 @@ package feature
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // EvaluateTrace returns the feature evaluation result with trace.

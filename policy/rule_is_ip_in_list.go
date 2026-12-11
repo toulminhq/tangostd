@@ -2,7 +2,7 @@
 //ff:what IsIPInList: client-ip 가 기준 list(IPListSpec 또는 in list)에 있으면 +1
 package policy
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsIPInList is a rule: +1 when client-ip is in the IP list, -1 otherwise.
 // The list is input list; it is also accepted as the typed Spec IPListSpec

@@ -5,7 +5,7 @@ package crypto
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 	"github.com/pquerna/otp/totp"
 )
 

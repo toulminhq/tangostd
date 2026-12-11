@@ -9,7 +9,7 @@ Approver is `any` — the framework does not impose a concrete Approver type. Fi
 ## Install
 
 ```go
-import "github.com/park-jun-woo/tanglstd/approve"
+import "github.com/toulminhq/tangostd/approve"
 ```
 
 ## Quick Start
@@ -58,9 +58,9 @@ Every rule returns +1 when it holds and -1 otherwise; a missing or mistyped inpu
 | `IsUrgent` | `request-metadata: map[string]any` | - | Request metadata has urgent=true |
 | `IsCEOOverride` | `approver-role: string` | - | Approver role is "ceo" |
 
-The criterion (`role`, `level`, `max`) comes from the typed spec when one is attached with `.With(spec)` (or a TANGL criterion clause), else from the named input. Numeric inputs accept float64, int64 (TANGL literals) or int.
+The criterion (`role`, `level`, `max`) comes from the typed spec when one is attached with `.With(spec)` (or a TANGO criterion clause), else from the named input. Numeric inputs accept float64, int64 (TANGO literals) or int.
 
-`Funcs` (`toulmin.Registry`) lists every rule above by Go function name for TANGL documents, with the `in:` names above as Usage.
+`Funcs` (`toulmin.Registry`) lists every rule above by Go function name for TANGO documents, with the `in:` names above as Usage.
 
 ### Spec Types
 

@@ -29,7 +29,7 @@ offset 기반 페이지네이션 응답. 전체 개수(`total`)를 포함하므�
 
 ### `Funcs`
 
-`var Funcs = toulmin.Registry{}` — TANGL 문서가 부를 수 있는 rule/do 함수 목록. 이 패키지에는 rule/do 함수가 없어 비어 있다.
+`var Funcs = toulmin.Registry{}` — TANGO 문서가 부를 수 있는 rule/do 함수 목록. 이 패키지에는 rule/do 함수가 없어 비어 있다.
 
 ## 사용 예시
 
@@ -77,7 +77,7 @@ type PostModel interface {
 ### Go 직접 호출
 
 ```go
-import "github.com/park-jun-woo/tanglstd/pagination"
+import "github.com/toulminhq/tangostd/pagination"
 
 page := &pagination.Page[Course]{
     Items: courses,

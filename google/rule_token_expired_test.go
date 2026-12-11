@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // TestTokenExpired covers every branch of tokenExpired: an unparsable exp

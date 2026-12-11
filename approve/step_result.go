@@ -2,7 +2,7 @@
 //ff:what StepResult: 단일 승인 단계 판정 결과
 package approve
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // StepResult holds the result of a single approval step.
 type StepResult struct {

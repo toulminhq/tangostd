@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestAllowedTokeninfoURL(t *testing.T) {
@@ -32,13 +32,13 @@ func TestAllowedTokeninfoURL(t *testing.T) {
 	}
 
 	ctx := toulmin.NewContext()
-	specs := toulmin.Specs{toulmin.InSpec{Name: "id-token", Value: "a.b.c"}, toulmin.InSpec{Name: "base-url-env", Value: "TANGLSTD_GOOGLE_TEST_BASE"}, toulmin.OutSpec{Name: "tokeninfo", Path: []string{"info"}}}
+	specs := toulmin.Specs{toulmin.InSpec{Name: "id-token", Value: "a.b.c"}, toulmin.InSpec{Name: "base-url-env", Value: "TANGOSTD_GOOGLE_TEST_BASE"}, toulmin.OutSpec{Name: "tokeninfo", Path: []string{"info"}}}
 	seen := fakeGoogle(t, 200, `{"aud":"x"}`)
-	t.Setenv("TANGLSTD_GOOGLE_TEST_BASE", "http://attacker.test")
+	t.Setenv("TANGOSTD_GOOGLE_TEST_BASE", "http://attacker.test")
 	if err := FetchTokeninfo(ctx, specs); statusOf(err) != 401 || len(*seen) != 0 {
 		t.Fatalf("network http base: %v, %d calls", err, len(*seen))
 	}
-	t.Setenv("TANGLSTD_GOOGLE_TEST_BASE", "http://127.0.0.1:9")
+	t.Setenv("TANGOSTD_GOOGLE_TEST_BASE", "http://127.0.0.1:9")
 	if err := FetchTokeninfo(ctx, specs); err != nil || len(*seen) != 1 {
 		t.Fatalf("loopback base: %v, %d calls", err, len(*seen))
 	}

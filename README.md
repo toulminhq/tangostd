@@ -1,14 +1,14 @@
-# tanglstd
+# tangostd
 
-[![version](https://img.shields.io/badge/version-0.1.7-blue)](https://github.com/park-jun-woo/tanglstd/releases)
+[![version](https://img.shields.io/badge/version-0.1.7-blue)](https://github.com/toulminhq/tangostd/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](https://opensource.org/licenses/MIT)
 
 [한국어](README.ko.md)
 
-The TANGL standard function packages. Rule and do functions called from TANGL business documents, plus their Go APIs, built on the [toulmin](https://github.com/park-jun-woo/toulmin) engine. The engine core (the `toulmin` package) stays in the toulmin repository.
+The TANGO standard function packages. Rule and do functions called from TANGO business documents, plus their Go APIs, built on the [toulmin](https://github.com/toulminhq/toulmin) engine. The engine core (the `toulmin` package) stays in the toulmin repository.
 
-- Module: `github.com/park-jun-woo/tanglstd`
-- Packages live directly under the repository root, e.g. `github.com/park-jun-woo/tanglstd/response`
+- Module: `github.com/toulminhq/tangostd`
+- Packages live directly under the repository root, e.g. `github.com/toulminhq/tangostd/response`
 - Moved from toulmin `go/pkg/` (commit `10d098f`).
 
 ## Function Contract
@@ -23,7 +23,7 @@ Every rule and do function in the packages below follows this contract. New func
 - **Input**: required via `toulmin.Arg[T](ctx, specs, "name")` (missing, absent path, unresolved `CtxRef` or nil is an error), optional via `toulmin.OptArg[T]` (missing or nil is the zero value). A required input for which nil is a meaningful value (comparison operands such as `expression.Equals`, `IsEmpty`) is read with `Specs.Get`. Values arrive as `InSpec{Name, Value}`; context references (`InSpec{Path}`, or `toulmin.CtxRef{Path}` anywhere inside a value) are resolved at read time.
 - **Output**: `specs.Set(ctx, "name", v)`. The actual context path is decided by the caller's `OutSpec{Name, Path}`.
 - **No hard-coded context keys.** All inputs and outputs go through specs. The only exception is the `response` package writing to `"response"` (`response.CtxKey`).
-- **Registration**: one `var Funcs = toulmin.Registry{"F": {Fn: F, Usage: …}}` per package (R1, R3). Every exported rule and do must be in `Funcs`, and only what is in `Funcs` is callable from TANGL (R2, checked by `Registry.Check`).
+- **Registration**: one `var Funcs = toulmin.Registry{"F": {Fn: F, Usage: …}}` per package (R1, R3). Every exported rule and do must be in `Funcs`, and only what is in `Funcs` is callable from TANGO (R2, checked by `Registry.Check`).
 - **Usage**: YAML `in:`/`out:` mapping names to Go types. Names are lower-case kebab-case (`password-hash`). A single `"*": any` (`toulmin.WildcardName`) under `in:` accepts any input name.
 - **No value-returning `(any, error)` functions.** Results are emitted as do outputs. Rules are `(float64, any)`; the old `(bool, any)` form is deprecated and removed in the next cleanup.
 - **When the target is missing** (expired included), a do follows the one rule below. Whether something exists is judged by a rule, not by a do.
@@ -33,6 +33,10 @@ Every rule and do function in the packages below follows this contract. New func
 | Delete | `file.Delete`, `storage.DeleteFile`, `session.Delete`, `cache.Delete` | Success (idempotent) |
 | Resource lookup | `file.Download`, `session.Get` | 404 `*errors.ServiceError` (code `not_found`). No output is written |
 | Cache lookup | `cache.Get` | Not an error. No output is written, so a miss differs from an empty value. A later step reading that value with `Arg` fails; to branch on a miss, the document judges it with `expression.IsEmpty` |
+
+## No Database Access
+
+The database belongs to yongol models (called by TANGO). tangostd functions do not access a database and do not take an injected store that wraps one. Backends for base I/O such as files, sessions, caches and queues must not be a database. Root tests keep this: `TestNoDBImport` (no non-test code imports `database/sql`, `github.com/jackc/pgx` (except the value types in `pgx/v5/pgtype`) or `github.com/lib/pq`, directly or through another in-repo package) and `TestNoDBContract` (no `interface.yaml` declares SQL ports, canonical DDL/queries, SQL statements or a postgres implementation contract).
 
 ## Judgment Packages
 
@@ -49,11 +53,11 @@ Frameworks providing domain-specific rule functions and Spec types on top of the
 
 ## Runtime Packages (ported from ssac `pkg/`)
 
-The ssac runtime ported to the rule/do form. Only functions in each package's `var Funcs toulmin.Registry` are callable from TANGL (R2). Arguments and outputs are passed as `toulmin.InSpec`/`OutSpec`; functions read with `toulmin.Arg`, `OptArg`, `Specs.Get` and write with `Specs.Set`. Usage (YAML `in:`/`out:`, kebab-case name → Go type) lives in each `funcs.go`. A single `"*": any` under `in:` is a wildcard — it accepts any input name, so tangl does not check argument names for that function (`response.JSON`).
+The ssac runtime ported to the rule/do form. Only functions in each package's `var Funcs toulmin.Registry` are callable from TANGO (R2). Arguments and outputs are passed as `toulmin.InSpec`/`OutSpec`; functions read with `toulmin.Arg`, `OptArg`, `Specs.Get` and write with `Specs.Set`. Usage (YAML `in:`/`out:`, kebab-case name → Go type) lives in each `funcs.go`. A single `"*": any` under `in:` is a wildcard — it accepts any input name, so tango does not check argument names for that function (`response.JSON`).
 
 | Package | rule | do | Go API |
 |---|---|---|---|
-| `auth` | `VerifyPassword` | `HashPassword`, `GenerateResetToken`, `NewOpaqueToken`, `IssueToken`, `RefreshToken`, `CreateRefresh`, `VerifyToken`, `Logout`, `RefreshRotate` | `Configure`, `Init`, `RefreshStore`, `NewMemoryRefreshStore`, cookie helpers |
+| `auth` | `VerifyPassword` | `HashPassword`, `GenerateResetToken`, `NewOpaqueToken`, `IssueToken`, `RefreshToken`, `HashRefreshToken`, `VerifyToken`, `RefreshRotate` | `Configure`, cookie helpers |
 | `authz` | `Check` | — | `Init`, `Ownerships`, `OwnershipMapping` |
 | `cache` | — | `Set`, `Get`, `Delete` | `Init`, `CacheModel`, `NewMemoryCache` |
 | `session` | — | `Set`, `Get`, `Delete` | `Init`, `SessionModel`, `NewMemorySession` |
@@ -82,16 +86,16 @@ Each package's `README.md` has the details.
 During development, the `replace` in `go.mod` points at a local toulmin checkout.
 
 ```
-require github.com/park-jun-woo/toulmin/go v0.10.0
-replace github.com/park-jun-woo/toulmin/go => /home/parkjunwoo/6-github/toulmin/go
+require github.com/toulminhq/toulmingo v0.10.0
+replace github.com/toulminhq/toulmingo => /home/parkjunwoo/6-github/toulmin/go
 ```
 
 At release time, clean it up in this order.
 
-1. Push the toulmin core changes tanglstd relies on and tag the Go submodule `go/vX.Y.Z` (the module lives under `go/`, so the tag needs the `go/` prefix).
-2. In tanglstd `go.mod`, delete the `replace` line and set `require github.com/park-jun-woo/toulmin/go` to that tagged version.
+1. Push the toulmin core changes tangostd relies on and tag the Go submodule `go/vX.Y.Z` (the module lives under `go/`, so the tag needs the `go/` prefix).
+2. In tangostd `go.mod`, delete the `replace` line and set `require github.com/toulminhq/toulmingo` to that tagged version.
 3. Run `go mod tidy`, then make `go build ./...`, `go vet ./...`, `go test ./...` pass.
-4. Tag tanglstd `vX.Y.Z`. Bump the version badge in README.md and README.ko.md together.
+4. Tag tangostd `vX.Y.Z`. Bump the version badge in README.md and README.ko.md together.
 
 ## License
 

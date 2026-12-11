@@ -1,10 +1,10 @@
 //ff:type feature=queue type=model
-//ff:what Funcs — the queue package's TANGL-callable functions (Publish)
+//ff:what Funcs — the queue package's TANGO-callable functions (Publish)
 package queue
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 var Funcs = toulmin.Registry{
 	"Publish": {Fn: Publish, Usage: `
 in:

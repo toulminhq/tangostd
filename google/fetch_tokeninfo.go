@@ -6,8 +6,8 @@ import (
 	"context"
 	"fmt"
 
-	toulminerrors "github.com/park-jun-woo/tanglstd/errors"
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
+	toulminerrors "github.com/toulminhq/tangostd/errors"
 )
 
 // FetchTokeninfo is a do. Inputs: id-token (from Google Identity Services)

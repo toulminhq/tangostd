@@ -2,7 +2,7 @@
 //ff:what From — reads the Value the response dos built in ctx["response"]
 package response
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // From returns the Value kept under ctx["response"]. ok is false (and the
 // Value zero) when no response do ran or the key holds something else.

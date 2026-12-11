@@ -1,10 +1,10 @@
 //ff:type feature=expression type=model
-//ff:what Funcs — the expression package's TANGL-callable rules (tangl comparison and boolean conditions)
+//ff:what Funcs — the expression package's TANGO-callable rules (tango comparison and boolean conditions)
 package expression
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 var Funcs = toulmin.Registry{
 	"IsEmpty": {Fn: IsEmpty, Usage: `
 in:

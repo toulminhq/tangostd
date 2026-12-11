@@ -4,12 +4,12 @@ SMTP 기반 이메일 발송 do 패키지.
 
 ## 개요
 
-TANGL 업무가 do로 부르는 `SendEmail`(plain text)과 `SendTemplateEmail`(HTML 템플릿), 계정 메일 `SendAccountMail`·`SendSecurityNotice`를
+TANGO 업무가 do로 부르는 `SendEmail`(plain text)과 `SendTemplateEmail`(HTML 템플릿), 계정 메일 `SendAccountMail`·`SendSecurityNotice`를
 제공한다. Go 표준 `net/smtp`로 PLAIN 인증 후 보낸다. `net/smtp`는 `context.Context`를
 받지 않으므로 Go context는 쓰지 않는다. 출력은 없고, 실패하면 error를 돌려주어 업무가 멈춘다.
 `Funcs`(funcs.go)가 네 함수를 등록한다. 계정 메일 두 함수는 실패를 오류로 돌려주지 않는다(아래).
 
-## TANGL do
+## TANGO do
 
 꼴은 모두 `func(ctx toulmin.Context, specs toulmin.Specs) error`.
 

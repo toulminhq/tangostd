@@ -5,7 +5,7 @@ package state
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestIsExpired_EmptySpecs(t *testing.T) {

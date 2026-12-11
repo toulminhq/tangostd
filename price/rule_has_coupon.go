@@ -2,12 +2,12 @@
 //ff:what HasCoupon — rule: 기본가(base-price)가 최소 금액 이상인 쿠폰(coupons)이 있으면 +1(근거 할인), 아니면 -1
 package price
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // HasCoupon is a rule: +1 with the discount as evidence when some coupon's
 // MinPrice is at or below base-price, -1 otherwise. The discount is a typed
 // *DiscountSpec when one is attached (타입 Spec DiscountSpec로도 받는다),
-// else the discount input. base-price may be float64, int64 (TANGL literal)
+// else the discount input. base-price may be float64, int64 (TANGO literal)
 // or int. A missing or mistyped input is -1 with the input error as evidence.
 func HasCoupon(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
 	db, err := discountArg(ctx, specs)

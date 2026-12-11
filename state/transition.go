@@ -2,7 +2,7 @@
 //ff:what transition: 등록된 전이의 메타데이터
 package state
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // transition holds a registered transition's metadata.
 type transition struct {

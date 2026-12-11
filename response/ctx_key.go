@@ -3,6 +3,6 @@
 package response
 
 // CtxKey is the reserved ctx key under which the do functions keep the Value.
-// Hosts read it with From; TANGL documents should not write ctx["response"]
+// Hosts read it with From; TANGO documents should not write ctx["response"]
 // themselves.
 const CtxKey = "response"

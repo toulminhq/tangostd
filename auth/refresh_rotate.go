@@ -1,79 +1,72 @@
 //ff:func feature=auth type=util control=sequence
-//ff:what RefreshRotate — do: refresh token 1회용 회전 (Verify → Consume → Issue+Refresh+Create)
+//ff:what RefreshRotate — do: refresh token 을 검증하고 같은 claims 로 새 access·refresh 토큰을 서명한다 (저장소 없음, 순수 함수)
 package auth
 
 import (
 	"errors"
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // @func refreshRotate
 // @error 401
-// @description refresh token 1회용 회전 (Verify → Consume → Issue+Refresh+Create)
+// @description refresh token 을 검증하고 같은 claims 로 새 access·refresh 토큰을 서명한다 (폐기 확인·저장은 호출 op 가 model 로)
 
-// RefreshRotate is a do performing the one-time-use refresh rotation on the
-// package-level RefreshStore (see Init):
+// RefreshRotate is a do that touches no storage. It verifies the input
+// refresh-token (HS256 signature, expiry, typ = "refresh"), then signs a new
+// access token (AccessTTL) and refresh token (RefreshTTL) carrying the same
+// claims. The token's own exp, jti and typ are dropped before re-signing, so
+// claims are exactly what the issuer signed.
 //
-//  1. verify the input refresh-token (HS256 signature + expiry);
-//  2. store.Consume — atomic "revoke + return claims". Reuse surfaces as
-//     ErrRefreshTokenReused; when detect-reuse-logout-all is true, every
-//     active token sharing the same claim set is revoked first;
-//  3. sign a new access token (AccessTTL) and refresh token (RefreshTTL)
-//     carrying the claims unchanged;
-//  4. store.Create — persist the new refresh row under the same claims.
+// It writes claims (map[string]any, numbers as in VerifyToken: int64 when
+// integral, else float64), old-hash (sha256 hex of the input token),
+// access-token, refresh-token, refresh-hash (sha256 hex of the new refresh
+// token) and expires-at (the new refresh token's expiry).
 //
-// It writes access-token, refresh-token and expires-at (the new refresh
-// token's expiry). Claims are passed through as raw JSON and never decoded,
-// so the function stays claim-schema-agnostic. Every failure stops the
+// Revocation is the calling op's job through its model: revoke the row of
+// old-hash if it is still active (none → 401, which also catches reuse),
+// then store refresh-hash with expires-at. Every failure here stops the
 // workflow (callers map it to 401).
 func RefreshRotate(ctx toulmin.Context, specs toulmin.Specs) error {
 	refreshToken, err := toulmin.Arg[string](ctx, specs, "refresh-token")
 	if err != nil {
 		return err
 	}
-	detectReuseLogoutAll, err := toulmin.OptArg[bool](ctx, specs, "detect-reuse-logout-all")
+	claims, err := parseToken(refreshToken)
 	if err != nil {
-		return err
-	}
-	store := currentStore()
-	if store == nil {
-		return errors.New("auth: refresh store not configured")
-	}
-	if refreshToken == "" {
-		return errors.New("auth: empty refresh token")
-	}
-	if _, err := parseToken(refreshToken); err != nil {
 		return fmt.Errorf("auth: verify refresh token: %w", err)
 	}
-
-	goCtx := toulmin.GoContext(ctx)
-	claimsRaw, err := store.Consume(goCtx, refreshToken)
-	if errors.Is(err, ErrRefreshTokenReused) && detectReuseLogoutAll {
-		revokeReuseFamily(goCtx, store, claimsRaw)
+	if claims["typ"] != refreshTyp {
+		return errors.New("auth: access token used as refresh token")
 	}
-	if err != nil {
-		return err
-	}
+	delete(claims, "exp")
+	delete(claims, "jti")
+	delete(claims, "typ")
 
 	cfg := currentConfig()
-	access, _, err := signToken(cfg, cfg.AccessTTL, "AccessTTL", claimsRaw)
+	access, _, err := signToken(cfg, cfg.AccessTTL, "AccessTTL", claims)
 	if err != nil {
 		return fmt.Errorf("auth: issue access token: %w", err)
 	}
-	refresh, exp, err := signToken(cfg, cfg.RefreshTTL, "RefreshTTL", claimsRaw)
+	refresh, exp, err := signToken(cfg, cfg.RefreshTTL, "RefreshTTL", claims)
 	if err != nil {
 		return fmt.Errorf("auth: issue refresh token: %w", err)
 	}
-	if err := store.Create(goCtx, refresh, claimsRaw, exp); err != nil {
-		return fmt.Errorf("auth: persist new refresh token: %w", err)
-	}
 
+	if err := specs.Set(ctx, "claims", plainNumbers(map[string]any(claims))); err != nil {
+		return err
+	}
+	if err := specs.Set(ctx, "old-hash", refreshTokenHash(refreshToken)); err != nil {
+		return err
+	}
 	if err := specs.Set(ctx, "access-token", access); err != nil {
 		return err
 	}
 	if err := specs.Set(ctx, "refresh-token", refresh); err != nil {
+		return err
+	}
+	if err := specs.Set(ctx, "refresh-hash", refreshTokenHash(refresh)); err != nil {
 		return err
 	}
 	return specs.Set(ctx, "expires-at", exp)

@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
-// argNum reads the input name (see toulmin.Specs.Get) as a float64. TANGL
+// argNum reads the input name (see toulmin.Specs.Get) as a float64. TANGO
 // numeric literals arrive as int64 while ctx facts may be float64 or int, so
 // all three are accepted. A missing input or any other type (nil included) is
 // an error, and so is NaN or ±Inf (every comparison with NaN is false).

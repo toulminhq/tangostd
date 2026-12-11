@@ -5,7 +5,7 @@ package file
 import (
 	"io"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // Download is the file-download do (@func download, @error 404): it reads

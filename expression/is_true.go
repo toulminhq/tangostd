@@ -1,10 +1,10 @@
 //ff:func feature=expression type=rule control=sequence
-//ff:what IsTrue — rule: value equals true (tangl `x` 이면 = equals true): +1, else -1
+//ff:what IsTrue — rule: value equals true (tango `x` 이면 = equals true): +1, else -1
 package expression
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// IsTrue is tangl's bare boolean condition (`x` 이면), which tangl
+// IsTrue is tango's bare boolean condition (`x` 이면), which tango
 // parses as `x` equals "true": +1 when value's "%v" form is exactly "true"
 // (bool true or the string "true"), else -1. A missing value is -1.
 func IsTrue(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {

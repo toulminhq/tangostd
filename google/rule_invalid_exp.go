@@ -5,7 +5,7 @@ package google
 import (
 	"errors"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // invalidExp rebuts googleVouches when the exp claim is not an integer.

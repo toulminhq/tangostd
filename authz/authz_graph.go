@@ -2,7 +2,7 @@
 //ff:what newAuthzGraph — authz 판정 그래프: 일반 규칙 denyByDefault 를 OPA 허용(policyAllows)이 반박하고 DISABLE_AUTHZ(authzDisabled)가 무효로 한다
 package authz
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // authzGraph is the judgment Check evaluates. A variable so a test can swap
 // in a graph whose evaluation fails.

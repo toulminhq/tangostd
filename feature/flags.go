@@ -2,7 +2,7 @@
 //ff:what Flags: 피처 플래그 레지스트리
 package feature
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // Flags manages feature flag graphs.
 type Flags struct {

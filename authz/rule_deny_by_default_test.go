@@ -5,7 +5,7 @@ package authz
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // TestDenyByDefault covers denyByDefault's single branch.

@@ -7,7 +7,7 @@ State transition framework built on toulmin defeats graph. Each transition is a 
 ## Install
 
 ```go
-import "github.com/park-jun-woo/tanglstd/state"
+import "github.com/toulminhq/tangostd/state"
 ```
 
 ## Quick Start
@@ -38,7 +38,7 @@ verdict, _ := m.Can(req, ctx)
 
 ## Rules
 
-`func(ctx toulmin.Context, specs toulmin.Specs) (float64, any)` — +1 holds, -1 does not; evidence is nil or the input error. Rules read no fixed ctx keys: every runtime fact is a named input (`toulmin.InSpec`, a ctx path or a literal). A criterion input can also come as its typed Spec (TANGL criterion clause or Go `.With`), found by type among specs; the typed Spec wins.
+`func(ctx toulmin.Context, specs toulmin.Specs) (float64, any)` — +1 holds, -1 does not; evidence is nil or the input error. Rules read no fixed ctx keys: every runtime fact is a named input (`toulmin.InSpec`, a ctx path or a literal). A criterion input can also come as its typed Spec (TANGO criterion clause or Go `.With`), found by type among specs; the typed Spec wins.
 
 | Rule | Inputs (`in:`) | Typed Spec | +1 when |
 |---|---|---|---|
@@ -46,7 +46,7 @@ verdict, _ := m.Can(req, ctx)
 | `IsOwner` | `user-id: any`, `resource-owner-id: any` | `*OwnerSpec` (accepted, no criterion) | user-id == resource-owner-id (by value) |
 | `IsExpired` | `expires-at: time.Time` | `*ExpirySpec` for `expires-at` | now is after expires-at |
 
-All inputs are required (without the typed Spec); a missing or mistyped input gives -1 with the error as evidence. `Funcs` (`toulmin.Registry`) lists every rule above by Go function name with this Usage for TANGL documents.
+All inputs are required (without the typed Spec); a missing or mistyped input gives -1 with the error as evidence. `Funcs` (`toulmin.Registry`) lists every rule above by Go function name with this Usage for TANGO documents.
 
 Value comparison (`IsOwner`, `IsCurrentState`): the compared inputs are `any` — a string, `json.Number`, integer or float — and equal by value whatever the Go type: `int64(5)`, `"5"` and `json.Number("5")` are the same; `"05"`, `"5.0"` and `json.Number("5e0")` are not `5` (strings are not trimmed or parsed). A nil or empty value never matches (-1, evidence nil); any other type (bool, struct, slice, …) is a mistyped input.
 

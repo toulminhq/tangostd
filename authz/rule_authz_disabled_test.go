@@ -5,7 +5,7 @@ package authz
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // TestAuthzDisabled covers both branches of authzDisabled.

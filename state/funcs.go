@@ -1,10 +1,10 @@
 //ff:type feature=state type=model
-//ff:what Funcs — the state package's TANGL-callable functions (rules)
+//ff:what Funcs — the state package's TANGO-callable functions (rules)
 package state
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 // The criterion input expires-at is also accepted as the typed Spec
 // ExpirySpec (see IsExpired). The states and IDs compared by IsCurrentState
 // and IsOwner are any: a string, json.Number, integer or float, equal by

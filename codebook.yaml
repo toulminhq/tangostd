@@ -23,10 +23,11 @@ required:
     storage: "object storage upload/delete/presign (ported from ssac pkg/storage)"
     text: "slug, truncation, and HTML sanitizing (ported from ssac pkg/text)"
     client: "request client description: User-Agent parsing into browser/OS/device (from nisabit mail.ClientInfo)"
-    response: "TANGL HTTP response built in ctx[\"response\"]: kind (JSON, no content, redirect, file), status, body, headers, cookies"
+    response: "TANGO HTTP response built in ctx[\"response\"]: kind (JSON, no content, redirect, file), status, body, headers, cookies"
     mfa: "TOTP enrollment and check with a user-bound encrypted secret, and backup codes (from nisabit internal/mfa)"
     google: "Google ID token: tokeninfo lookup and claims validation (from nisabit internal/external, internal/googleauth)"
-    expression: "TANGL comparison and boolean conditions as rule funcs (empty, equals, in list, numeric order, true)"
+    expression: "TANGO comparison and boolean conditions as rule funcs (empty, equals, in list, numeric order, true)"
+    rules: "repository-wide rule tests at the root (no SQL DB access, no DB-wrapping injected store)"
   type:
     model: "domain struct (Claim, Ground, Rule, Node, Graph)"
     engine: "core evaluation logic"

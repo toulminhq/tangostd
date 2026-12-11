@@ -2,7 +2,7 @@
 //ff:what IsMemberLevel — rule: 멤버십(membership)이 기준 등급과 같으면 +1(근거 할인), 아니면 -1
 package price
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsMemberLevel is a rule: +1 with the level's discount as evidence when
 // membership is non-empty and equals the wanted level, -1 otherwise. The

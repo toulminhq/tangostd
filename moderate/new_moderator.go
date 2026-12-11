@@ -2,7 +2,7 @@
 //ff:what NewModerator: Moderator 생성
 package moderate
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // NewModerator creates a Moderator with the given graph.
 func NewModerator(g *toulmin.Graph) *Moderator {

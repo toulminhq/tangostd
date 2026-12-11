@@ -1,10 +1,10 @@
 //ff:type feature=google type=model
-//ff:what Funcs — the google package's TANGL-callable functions (FetchTokeninfo, ValidateClaims)
+//ff:what Funcs — the google package's TANGO-callable functions (FetchTokeninfo, ValidateClaims)
 package google
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 var Funcs = toulmin.Registry{
 	"FetchTokeninfo": {Fn: FetchTokeninfo, Usage: `
 in:

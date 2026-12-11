@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	toulminerrors "github.com/park-jun-woo/tanglstd/errors"
+	toulminerrors "github.com/toulminhq/tangostd/errors"
 )
 
 // openLocalRoot checks that key names a path inside the root — a relative

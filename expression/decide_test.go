@@ -1,11 +1,11 @@
 //ff:func feature=expression type=util control=iteration dimension=1
-//ff:what TestDecide — 판정을 +1·-1로 돌려주고 not이면 뒤집으며, Fact의 Expected·Actual을 tangl 증인처럼 채운다
+//ff:what TestDecide — 판정을 +1·-1로 돌려주고 not이면 뒤집으며, Fact의 Expected·Actual을 tango 증인처럼 채운다
 package expression
 
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // TestDecide covers every branch of decide: with and without a right side,

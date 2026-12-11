@@ -4,7 +4,7 @@ TTL 기반 키-값 캐시 — 성능을 위한 휘발성 데이터 저장.
 
 ## 개요
 
-`tanglstd/cache`는 TANGL 업무가 do로 부르는 `Set`·`Get`·`Delete`와, 그 뒤의 저장소 계약
+`tangostd/cache`는 TANGO 업무가 do로 부르는 `Set`·`Get`·`Delete`와, 그 뒤의 저장소 계약
 `CacheModel`을 제공한다. 모델의 `Set`은 값을 JSON으로 직렬화해 저장하고 `Get`은 그 JSON을 `dst`로
 역직렬화한다. 그래서 넣은 값이 같은 값으로 나온다(문자열 `"v"`는 `"v"`로, 따옴표 없이).
 서비스 부팅 시 `cache.Init(model)`로 기본 모델을 주입하면 do 함수들이 그 모델을 쓴다.
@@ -21,9 +21,9 @@ TTL 기반 키-값 캐시 — 성능을 위한 휘발성 데이터 저장.
 
 - `Init(model CacheModel)` — 패키지 기본 모델 주입 (default_model.go). do 함수를 부르기 전에 한 번 호출한다.
 - `NewMemoryCache() CacheModel` — in-process 맵 + `sync.RWMutex`. `Get` 때 만료를 비교하는 lazy expiration, 재시작 시 소멸. 개발/시험·단일 인스턴스용.
-- PostgreSQL 구현은 이 패키지에 없다. `interface.yaml`(포트·canonical DDL/쿼리)로부터 yongol이 생성한다.
+- 백엔드는 DB가 아니어야 한다(memory, redis 등). DB 구현(postgres 등)은 두지 않는다 — DB는 yongol model이 맡는다(루트 README "DB 접근 금지").
 
-## TANGL do
+## TANGO do
 
 | 함수 | in | out | 동작 |
 |---|---|---|---|

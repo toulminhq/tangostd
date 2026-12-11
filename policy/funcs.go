@@ -1,10 +1,10 @@
 //ff:type feature=policy type=model
-//ff:what Funcs — the policy package's TANGL-callable functions (rules)
+//ff:what Funcs — the policy package's TANGO-callable functions (rules)
 package policy
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 // Criteria inputs header, role and list are also accepted as the typed Specs
 // HeaderSpec, RoleSpec and IPListSpec (see each rule's doc). The IDs and roles
 // compared by IsOwner and IsInRole are any: a string, json.Number, integer or

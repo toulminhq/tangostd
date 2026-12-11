@@ -2,7 +2,7 @@
 //ff:what Delete — do: removes key from the default FileModel
 package file
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // Delete is the file-delete do (@func delete): it removes key from the
 // FileModel set by Init. A file that is already missing is success (HTTP

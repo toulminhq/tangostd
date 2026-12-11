@@ -8,7 +8,7 @@ import (
 	"image/png"
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestOgImage(t *testing.T) {

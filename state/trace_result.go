@@ -2,7 +2,7 @@
 //ff:what TraceResult: 전이 판정 결과 + 근거
 package state
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // TraceResult holds the transition evaluation result with trace.
 type TraceResult struct {

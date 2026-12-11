@@ -1,10 +1,10 @@
 //ff:type feature=feature type=model
-//ff:what Funcs — the feature package's TANGL-callable rules (IsBetaUser, IsRegion, ...)
+//ff:what Funcs — the feature package's TANGO-callable rules (IsBetaUser, IsRegion, ...)
 package feature
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 // Criteria inputs (region, key/value, percentage) may also arrive as the
 // typed Specs RegionSpec, AttributeSpec and PercentageSpec.
 var Funcs = toulmin.Registry{

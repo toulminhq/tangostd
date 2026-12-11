@@ -2,7 +2,7 @@
 //ff:what NotEqualsIgnoreCase — rule: negation of EqualsIgnoreCase: +1, else -1
 package expression
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // NotEqualsIgnoreCase is the inverse of EqualsIgnoreCase, so a missing value
 // is +1.

@@ -2,7 +2,7 @@
 //ff:what HasApprovalRole — rule: 결재자 역할(approver-role)이 비어 있지 않고 기준 역할과 같으면 +1, 아니면 -1
 package approve
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // HasApprovalRole is a rule: +1 when approver-role is not empty and equals
 // the wanted role, -1 otherwise (an approver without a role never matches an

@@ -2,7 +2,7 @@
 //ff:what IsLegacyBrowser — rule: 입력 legacy-browser 가 true 면 +1, 아니면 -1
 package feature
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsLegacyBrowser is a rule: +1 when the input legacy-browser is true, -1
 // otherwise. legacy-browser is optional — missing counts as false (evidence

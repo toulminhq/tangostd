@@ -5,7 +5,7 @@ package auth
 import (
 	"errors"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // VerifyToken is a do: it verifies the input token as an HS256-signed,

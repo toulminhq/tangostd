@@ -2,7 +2,7 @@
 //ff:what IsInternalStaff — rule: 입력 internal 이 true 면 +1, 아니면 -1
 package feature
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsInternalStaff is a rule: +1 when the input internal is true, -1
 // otherwise. internal is optional — missing counts as false (evidence nil); a

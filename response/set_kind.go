@@ -2,7 +2,7 @@
 //ff:what setKind — stores a response-kind Value, keeping the Headers and Cookies already added
 package response
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // setKind stores next as the response, carrying over the current Headers and
 // Cookies (Header/Cookie dos may run before or after the kind do).

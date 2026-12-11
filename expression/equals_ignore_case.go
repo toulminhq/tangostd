@@ -2,7 +2,7 @@
 //ff:what EqualsIgnoreCase — rule: value equals target in "%v" form ignoring Unicode case: +1, else -1
 package expression
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // EqualsIgnoreCase is Equals with Unicode case folding (strings.EqualFold on
 // the "%v" forms): +1 when value is present and its "%v" form equals

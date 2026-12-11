@@ -1,17 +1,19 @@
 //ff:func feature=auth type=util control=sequence
-//ff:what HashRefreshToken — refresh token 의 sha256 hex 다이제스트 (RefreshStore 구현체 공용)
+//ff:what HashRefreshToken — do: refresh token 의 sha256 hex 를 hash 로 낸다 (Logout op 가 이 해시로 model 행을 폐기)
 package auth
 
-import (
-	"crypto/sha256"
-	"encoding/hex"
-)
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// HashRefreshToken returns the sha256 hex digest of a refresh-token string.
-// Shared by RefreshStore implementations so the DB never stores plaintext.
-// Exported so yongol-generated postgres RefreshStore implementations can
-// hash tokens identically to the memory reference implementation.
-func HashRefreshToken(token string) string {
-	sum := sha256.Sum256([]byte(token))
-	return hex.EncodeToString(sum[:])
+// HashRefreshToken is a do: it writes the sha256 hex digest of the input
+// token to hash — the same value RefreshToken and RefreshRotate emit as hash
+// / refresh-hash / old-hash. The calling op stores and looks up refresh
+// tokens through its model by this hash only; this function touches no
+// storage. A Logout op hashes the presented refresh token with it and
+// revokes the matching row through the model.
+func HashRefreshToken(ctx toulmin.Context, specs toulmin.Specs) error {
+	token, err := toulmin.Arg[string](ctx, specs, "token")
+	if err != nil {
+		return err
+	}
+	return specs.Set(ctx, "hash", refreshTokenHash(token))
 }

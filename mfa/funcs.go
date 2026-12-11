@@ -1,10 +1,10 @@
 //ff:type feature=mfa type=model
-//ff:what Funcs — the mfa package's TANGL-callable functions (NewTotpSecret, CheckTotp, GenerateBackupCodes, HashBackupCode)
+//ff:what Funcs — the mfa package's TANGO-callable functions (NewTotpSecret, CheckTotp, GenerateBackupCodes, HashBackupCode)
 package mfa
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 var Funcs = toulmin.Registry{
 	"NewTotpSecret": {Fn: NewTotpSecret, Usage: `
 in:

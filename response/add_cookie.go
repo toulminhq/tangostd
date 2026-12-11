@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // addCookie appends c to the current Value's Cookies (copied, so an earlier

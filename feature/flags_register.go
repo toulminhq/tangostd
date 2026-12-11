@@ -2,7 +2,7 @@
 //ff:what Register: 피처 graph 등록
 package feature
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // Register adds a feature graph to the registry.
 func (f *Flags) Register(name string, g *toulmin.Graph) {

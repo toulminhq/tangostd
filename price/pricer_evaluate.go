@@ -2,7 +2,7 @@
 //ff:what Evaluate: 할인 판정 + 합산 + cap 적용 + 최종 가격
 package price
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // Evaluate runs the discount graph and computes the final price.
 func (p *Pricer) Evaluate(req *PurchaseRequest, pctx *PriceContext) (*PriceResult, error) {

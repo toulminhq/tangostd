@@ -2,7 +2,7 @@
 //ff:what HasActivePromotion — rule: 할인 이름의 프로모션(promotions)이 활성이면 +1(근거 할인), 아니면 -1
 package price
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // HasActivePromotion is a rule: +1 with the discount as evidence when
 // promotions holds an active promotion named like the discount, -1

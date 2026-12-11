@@ -5,7 +5,7 @@ package google
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func validate(t *testing.T, info map[string]any) (map[string]any, error) {
@@ -13,7 +13,7 @@ func validate(t *testing.T, info map[string]any) (map[string]any, error) {
 	ctx := toulmin.NewContext()
 	err := ValidateClaims(ctx, toulmin.Specs{
 		toulmin.InSpec{Name: "tokeninfo", Value: info},
-		toulmin.InSpec{Name: "client-id-env", Value: "TANGLSTD_GOOGLE_TEST_CLIENT_ID"},
+		toulmin.InSpec{Name: "client-id-env", Value: "TANGOSTD_GOOGLE_TEST_CLIENT_ID"},
 		toulmin.OutSpec{Name: "google", Path: []string{"g"}},
 	})
 	g, _ := ctx.Get("g")

@@ -2,7 +2,7 @@
 //ff:what IsAuthenticated: 입력 user 가 있으면 +1, 없으면 -1
 package policy
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsAuthenticated is a rule: +1 when the input user is present and non-nil,
 // -1 otherwise (evidence nil). user is optional and may be of any type.

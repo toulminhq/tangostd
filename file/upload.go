@@ -5,7 +5,7 @@ package file
 import (
 	"strings"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // Upload is the file-upload do (@func upload): it stores body under key in

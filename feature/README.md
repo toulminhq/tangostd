@@ -7,7 +7,7 @@ Feature flag framework built on toulmin defeats graph. Toggle, percentage rollou
 ## Install
 
 ```go
-import "github.com/park-jun-woo/tanglstd/feature"
+import "github.com/toulminhq/tangostd/feature"
 ```
 
 ## Quick Start
@@ -45,7 +45,7 @@ Every rule has the signature `func(toulmin.Context, toulmin.Specs) (float64, any
 | `HasAttribute` | `attributes: map[string]any`, `key: string`, `value: any` | attributes has key and attributes[key] == value (same comparable type; slices and maps never match) |
 | `IsUserInPercentage` | `user-id: string`, `percentage: float64` | deterministic hash of user-id < percentage (e.g. 0.3 = 30%) |
 
-The criteria `region`, `key`/`value` and `percentage` may instead come as the typed Spec `*RegionSpec`, `*AttributeSpec` or `*PercentageSpec` (TANGL 기준 clause or Go `.With`); the rule finds it by type among the InSpecs and it wins over the named input. `percentage` accepts float64 or int64.
+The criteria `region`, `key`/`value` and `percentage` may instead come as the typed Spec `*RegionSpec`, `*AttributeSpec` or `*PercentageSpec` (TANGO 기준 clause or Go `.With`); the rule finds it by type among the InSpecs and it wins over the named input. `percentage` accepts float64 or int64.
 
 `Flags` puts the user context into the ctx under the keys `featureName`, `user`, `id`, `region`, `attributes`. Bind the inputs to them:
 
@@ -61,7 +61,7 @@ g.Rule(feature.HasAttribute).
     With(&feature.AttributeSpec{Key: "plan", Value: "pro"})
 ```
 
-All rules above are registered in `Funcs` (a `toulmin.Registry`, keyed by function name) for TANGL documents.
+All rules above are registered in `Funcs` (a `toulmin.Registry`, keyed by function name) for TANGO documents.
 
 ### Spec Types
 

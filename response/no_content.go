@@ -5,7 +5,7 @@ package response
 import (
 	"net/http"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // NoContent answers 204 No Content (Kind KindNoContent), keeping added

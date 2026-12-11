@@ -16,7 +16,7 @@ Go 표준 `log/slog` 핸들러는 `HandlerOptions.ReplaceAttr`에 콜백을 꽂�
 
 ### 변수
 
-- `DefaultKeys map[string]bool` — 기본 민감 키 집합 (소문자 기준). 현재 포함: `password`, `password_hash`, `passwordhash`, `secret`, `token`, `access_token`, `refresh_token`, `api_key`, `apikey`, `ssn`, `credit_card`, `cvv`, `authorization`, `id_token`, `client_secret`, `private_key`, `secret_enc`, `cookie`, `set-cookie`, 그리고 TANGL 이름 꼴인 kebab-case(`password-hash`, `access-token`, `refresh-token`, `api-key`, `credit-card`, `id-token`, `client-secret`, `private-key`, `secret-enc`).
+- `DefaultKeys map[string]bool` — 기본 민감 키 집합 (소문자 기준). 현재 포함: `password`, `password_hash`, `passwordhash`, `secret`, `token`, `access_token`, `refresh_token`, `api_key`, `apikey`, `ssn`, `credit_card`, `cvv`, `authorization`, `id_token`, `client_secret`, `private_key`, `secret_enc`, `cookie`, `set-cookie`, 그리고 TANGO 이름 꼴인 kebab-case(`password-hash`, `access-token`, `refresh-token`, `api-key`, `credit-card`, `id-token`, `client-secret`, `private-key`, `secret-enc`).
 
 ### 함수
 
@@ -24,7 +24,7 @@ Go 표준 `log/slog` 핸들러는 `HandlerOptions.ReplaceAttr`에 콜백을 꽂�
 
 ### `Funcs`
 
-`var Funcs = toulmin.Registry{}` — TANGL 문서가 부를 수 있는 rule/do 함수 목록. 이 패키지에는 rule/do 함수가 없어 비어 있다.
+`var Funcs = toulmin.Registry{}` — TANGO 문서가 부를 수 있는 rule/do 함수 목록. 이 패키지에는 rule/do 함수가 없어 비어 있다.
 
 ## 사용 예시
 
@@ -34,7 +34,7 @@ Go 표준 `log/slog` 핸들러는 `HandlerOptions.ReplaceAttr`에 콜백을 꽂�
 import (
     "log/slog"
     "os"
-    "github.com/park-jun-woo/tanglstd/redact"
+    "github.com/toulminhq/tangostd/redact"
 )
 
 func initLogger() *slog.Logger {

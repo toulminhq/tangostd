@@ -18,7 +18,7 @@
 | PublishTx | `ErrTxUnsupported` | 호출자 트랜잭션 안에서 INSERT |
 | 영속성 | 없음 | DB 저장, `status`/`processed_at` 추적 |
 
-## TANGL 함수 (`Funcs`)
+## TANGO 함수 (`Funcs`)
 
 ### Publish (do)
 
@@ -33,7 +33,7 @@ payload를 JSON으로 직렬화해 활성 Backend에 발행한다.
 
 out 없음. Backend에 넘기는 Go context는 `toulmin.GoContext(ctx)`다.
 
-트랜잭션: 그 Go context에 `WithTx`로 실은 트랜잭션(nil 아님)이 있으면 `Backend.PublishTx`로 그 트랜잭션 안에서 발행한다(outbox — 롤백하면 메시지도 사라진다). 없으면 지금처럼 `Backend.Publish`로 바로 발행한다. TANGL 문서는 늘 `Publish` 하나만 부르고, 트랜잭션은 호스트(생성 코드)가 Go context로 넘긴다. 맥락 키를 쓰지 않으므로 TANGL 입력·Usage는 그대로다.
+트랜잭션: 그 Go context에 `WithTx`로 실은 트랜잭션(nil 아님)이 있으면 `Backend.PublishTx`로 그 트랜잭션 안에서 발행한다(outbox — 롤백하면 메시지도 사라진다). 없으면 지금처럼 `Backend.Publish`로 바로 발행한다. TANGO 문서는 늘 `Publish` 하나만 부르고, 트랜잭션은 호스트(생성 코드)가 Go context로 넘긴다. 맥락 키를 쓰지 않으므로 TANGO 입력·Usage는 그대로다.
 
 에러(업무가 멈춘다):
 - `Init`/`SetBackend` 전 → `ErrNotInitialized`
@@ -63,10 +63,10 @@ out 없음. Backend에 넘기는 Go context는 `toulmin.GoContext(ctx)`다.
 
 ### PublishTx
 
-비즈니스 트랜잭션과 같은 tx로 큐 INSERT를 한다. tx가 rollback되면 이벤트도 사라지고, commit되어야 폴링 worker에 보인다. "DB 반영 성공 + 이벤트 발행 실패" 불일치를 없애는 outbox 패턴이다. TANGL 업무 단계는 트랜잭션 객체를 다루지 않으므로 Go API로 둔다.
+비즈니스 트랜잭션과 같은 tx로 큐 INSERT를 한다. tx가 rollback되면 이벤트도 사라지고, commit되어야 폴링 worker에 보인다. "DB 반영 성공 + 이벤트 발행 실패" 불일치를 없애는 outbox 패턴이다. TANGO 업무 단계는 트랜잭션 객체를 다루지 않으므로 Go API로 둔다.
 
 - memory 백엔드는 `ErrTxUnsupported` (동기 호출은 tx 의미를 보장할 수 없음).
-- TANGL에서 부르는 `Publish` do도 Go context에 `WithTx` 트랜잭션이 있으면 이 경로를 탄다(아래 예시).
+- TANGO에서 부르는 `Publish` do도 Go context에 `WithTx` 트랜잭션이 있으면 이 경로를 탄다(아래 예시).
 - 옵션(`WithDelay`, `WithPriority`)은 `Publish` do의 `delay`/`priority`와 같은 뜻.
 
 ### 에러
@@ -126,7 +126,7 @@ publish → dispatch가 같은 분산 trace에 이어진다.
 
 ## 사용 예시
 
-### TANGL 업무 단계에서 발행
+### TANGO 업무 단계에서 발행
 
 Go로 쓰면 생성 코드와 같은 꼴이다:
 
@@ -156,7 +156,7 @@ if err := queue.PublishTx(ctx, tx, "order.created", struct {
 if err := tx.Commit(ctx); err != nil { return err }
 ```
 
-### TANGL `Publish` do를 트랜잭션 안에서
+### TANGO `Publish` do를 트랜잭션 안에서
 
 호스트가 트랜잭션을 연 뒤 `WithTx`로 Go context에 싣고, 그 context를 품은 toulmin Context(`toulmin.GoContext`가 꺼낼 수 있는 꼴)로 업무 단계를 실행한다.
 

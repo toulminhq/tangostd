@@ -4,7 +4,7 @@ package expression
 
 import "strings"
 
-// inCommaList mirrors tangl's eval.compareIn: lhs is a member when it equals
+// inCommaList mirrors tango's eval.compareIn: lhs is a member when it equals
 // one of rhs's comma-separated items after trimming spaces. Empty items are
 // skipped, so "" is not a member of "" or "a,,b".
 func inCommaList(lhs, rhs string) bool {

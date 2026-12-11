@@ -2,7 +2,7 @@
 //ff:what authzDisabled — except: DISABLE_AUTHZ=1 이면 +1 (기본 거부를 무효로 한다)
 package authz
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // authzDisabled undercuts denyByDefault when the "disabled" fact
 // (DISABLE_AUTHZ=1) is set: no policy, input or evaluation is needed then.

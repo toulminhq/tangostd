@@ -2,7 +2,7 @@
 //ff:what buildPriceContext: PurchaseRequest + PriceContext → toulmin.Context 변환
 package price
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // buildPriceContext converts a PurchaseRequest and PriceContext into a toulmin.Context.
 func buildPriceContext(req *PurchaseRequest, pc *PriceContext) toulmin.Context {

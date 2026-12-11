@@ -5,7 +5,7 @@ package authz
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // TestCheckInput covers every branch of checkInput: each input's error

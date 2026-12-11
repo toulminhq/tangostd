@@ -5,7 +5,7 @@ package approve
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // TestIsBudgetFrozenInputs covers every branch of IsBudgetFrozen: frozen and

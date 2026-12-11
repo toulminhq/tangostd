@@ -5,7 +5,7 @@ package mfa
 import (
 	"crypto/rand"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // GenerateBackupCodes is a do. Inputs: user-id (int64), key-env and domain.

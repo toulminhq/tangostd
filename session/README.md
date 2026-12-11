@@ -4,9 +4,9 @@ TTL 기반 키-값 세션 저장소 — 로그인/장바구니 등 사용자 상
 
 ## 개요
 
-`tanglstd/session`은 TANGL 업무가 do로 부르는 `Set`·`Get`·`Delete`와, 그 뒤의 저장소 계약
-`SessionModel`을 제공한다. 구조는 `tanglstd/cache`와 같지만 의미가 다르다: 캐시는 "성능용
-휘발성", 세션은 "사용자에 귀속된 상태"다. 그래서 모델·생성자·테이블이 따로 있어 두
+`tangostd/session`은 TANGO 업무가 do로 부르는 `Set`·`Get`·`Delete`와, 그 뒤의 저장소 계약
+`SessionModel`을 제공한다. 구조는 `tangostd/cache`와 같지만 의미가 다르다: 캐시는 "성능용
+휘발성", 세션은 "사용자에 귀속된 상태"다. 그래서 모델·생성자가 따로 있어 두
 저장소를 서로 다른 백엔드로 운영할 수 있다.
 
 ## 모델/인터페이스 (Go API)
@@ -21,13 +21,13 @@ TTL 기반 키-값 세션 저장소 — 로그인/장바구니 등 사용자 상
 
 - `Init(model SessionModel)` — 패키지 기본 모델 주입 (default_model.go). do 함수를 부르기 전에 한 번 호출한다.
 - `NewMemorySession() SessionModel` — in-process 맵 + `sync.RWMutex`, lazy expiration, 재시작 시 소멸.
-- PostgreSQL 구현은 이 패키지에 없다. `interface.yaml`로부터 yongol이 생성한다.
+- 백엔드는 DB가 아니어야 한다(memory, redis 등). DB 구현(postgres 등)은 두지 않는다 — DB는 yongol model이 맡는다(루트 README "DB 접근 금지").
 
 do의 `value`는 `string`이지만 모델의 `Set`은 `value any`를 받는다. Go 코드에서 구조체를
 저장하려면 주입한 모델을 직접 부르고, 읽을 때도 같은 꼴의 `dst`로 `Get`한다. `Set`의 JSON 직렬화와
 `Get`의 역직렬화가 짝을 이루므로 넣은 값이 같은 값으로 나온다(문자열 `"v"`는 `"v"`로, 따옴표 없이).
 
-## TANGL do
+## TANGO do
 
 | 함수 | in | out | 동작 |
 |---|---|---|---|

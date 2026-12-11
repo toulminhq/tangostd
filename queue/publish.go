@@ -5,7 +5,7 @@ package queue
 import (
 	"encoding/json"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // Publish is the publish do. It serializes payload to JSON and hands it to

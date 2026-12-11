@@ -5,7 +5,7 @@ package price
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // TestDiscountArg covers every branch of discountArg: an attached typed

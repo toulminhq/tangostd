@@ -9,7 +9,7 @@ User is `any` — the framework does not impose a concrete User type. Field acce
 ## Install
 
 ```go
-import "github.com/park-jun-woo/tanglstd/policy"
+import "github.com/toulminhq/tangostd/policy"
 ```
 
 ## Quick Start
@@ -37,7 +37,7 @@ mux.Handle("/admin/users", policy.Guard(g, buildCtx)(adminHandler))
 
 ## Rules
 
-`func(ctx toulmin.Context, specs toulmin.Specs) (float64, any)` — +1 holds, -1 does not; evidence is nil or the input error. Rules read no fixed ctx keys: every runtime fact is a named input (`toulmin.InSpec`, a ctx path or a literal). A criterion input can also come as its typed Spec (TANGL criterion clause or Go `.With`), found by type among specs; the typed Spec wins.
+`func(ctx toulmin.Context, specs toulmin.Specs) (float64, any)` — +1 holds, -1 does not; evidence is nil or the input error. Rules read no fixed ctx keys: every runtime fact is a named input (`toulmin.InSpec`, a ctx path or a literal). A criterion input can also come as its typed Spec (TANGO criterion clause or Go `.With`), found by type among specs; the typed Spec wins.
 
 | Rule | Inputs (`in:`) | Typed Spec | +1 when |
 |---|---|---|---|
@@ -48,7 +48,7 @@ mux.Handle("/admin/users", policy.Guard(g, buildCtx)(adminHandler))
 | `IsRateLimited` | `rate-limiter: RateLimiter`, `client-ip: string` | — | rate-limiter reports client-ip as limited |
 | `HasHeader` | `header: string`, `headers: map[string]string` | `*HeaderSpec` for `header` | headers[header] is non-empty |
 
-`user`, `headers` and `rate-limiter` are optional (missing → -1, or no headers); the others are required, and a missing or mistyped input gives -1 with the error as evidence. `Funcs` (`toulmin.Registry`) lists every rule above by Go function name with this Usage for TANGL documents.
+`user`, `headers` and `rate-limiter` are optional (missing → -1, or no headers); the others are required, and a missing or mistyped input gives -1 with the error as evidence. `Funcs` (`toulmin.Registry`) lists every rule above by Go function name with this Usage for TANGO documents.
 
 Value comparison (`IsOwner`, `IsInRole`): the compared inputs are `any` — a string, `json.Number`, integer or float — and equal by value whatever the Go type: `int64(5)`, `"5"` and `json.Number("5")` are the same; `"05"`, `"5.0"` and `json.Number("5e0")` are not `5` (strings are not trimmed or parsed). A nil or empty value never matches (-1, evidence nil); any other type (bool, struct, slice, …) is a mistyped input.
 

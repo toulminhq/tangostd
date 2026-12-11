@@ -2,7 +2,7 @@
 //ff:what Moderator: 모더레이션 판정 실행
 package moderate
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // Moderator evaluates content moderation rules.
 type Moderator struct {

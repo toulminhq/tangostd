@@ -4,7 +4,7 @@ package text
 
 import (
 	"github.com/gosimple/slug"
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // @func generateSlug

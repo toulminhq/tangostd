@@ -2,7 +2,7 @@
 //ff:what NewPricer: Pricer 생성
 package price
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // NewPricer creates a Pricer. totalCap is optional (nil for no cap).
 func NewPricer(g *toulmin.Graph, totalCap *DiscountSpec) *Pricer {

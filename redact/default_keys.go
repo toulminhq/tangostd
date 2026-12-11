@@ -7,7 +7,7 @@ package redact
 // DDL `-- @sensitive` column names.
 //
 // Keys are all lowercase; ReplaceAttr lowercases the incoming attr.Key
-// before lookup. Each key is listed in snake_case and, where TANGL names it
+// before lookup. Each key is listed in snake_case and, where TANGO names it
 // that way, kebab-case (refresh-token, password-hash, secret-enc).
 var DefaultKeys = map[string]bool{
 	"password":      true,
@@ -23,7 +23,7 @@ var DefaultKeys = map[string]bool{
 	"credit_card":   true,
 	"cvv":           true,
 	"authorization": true,
-	// TANGL input and output names are kebab-case.
+	// TANGO input and output names are kebab-case.
 	"password-hash": true,
 	"access-token":  true,
 	"refresh-token": true,

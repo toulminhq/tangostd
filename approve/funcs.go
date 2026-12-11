@@ -1,10 +1,10 @@
 //ff:type feature=approve type=model
-//ff:what Funcs — approve 패키지의 TANGL 호출 함수 (결재 rule)
+//ff:what Funcs — approve 패키지의 TANGO 호출 함수 (결재 rule)
 package approve
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 // role and level are also taken from a typed *ApproverSpec, max from a typed
 // *ThresholdSpec, when one is attached.
 var Funcs = toulmin.Registry{

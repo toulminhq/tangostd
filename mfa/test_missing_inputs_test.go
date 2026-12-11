@@ -5,7 +5,7 @@ package mfa
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func missingInputs(t *testing.T, fn func(toulmin.Context, toulmin.Specs) error, all toulmin.Specs) {

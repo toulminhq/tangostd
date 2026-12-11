@@ -2,7 +2,7 @@
 //ff:what NewFlags: 빈 Flags 레지스트리 생성
 package feature
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // NewFlags creates an empty feature flag registry.
 func NewFlags() *Flags {

@@ -2,7 +2,7 @@
 //ff:what Add: 전이 graph 등록
 package state
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // Add registers a transition graph.
 func (m *Machine) Add(from, event, to string, g *toulmin.Graph) {

@@ -2,7 +2,7 @@
 //ff:what mailOptions — 선택 입력 로그 이름(labelName)·default-from·default-base-url 을 읽는다
 package mail
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // mailOptions reads the optional inputs SendAccountMail and
 // SendSecurityNotice share: the log label named labelName, default-from and

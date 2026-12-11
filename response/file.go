@@ -2,7 +2,7 @@
 //ff:what File — do: 파일을 내려받기(attachment)·바로 보기(inline) 응답으로 (경로 또는 내용)
 package response
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // File answers a file (Kind KindFile, Status 0 = OpenAPI success status):
 //

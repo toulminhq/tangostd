@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // TestPolicyAllows covers every branch of policyAllows with the facts Check

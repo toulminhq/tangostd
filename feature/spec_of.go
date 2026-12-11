@@ -2,7 +2,7 @@
 //ff:what specOf — finds the first Spec of type T in specs by type, not by position
 package feature
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // specOf returns the first element of specs whose dynamic type is T, so a
 // typed criterion Spec (e.g. *RegionSpec) is found wherever it sits among

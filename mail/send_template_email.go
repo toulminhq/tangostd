@@ -11,7 +11,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // @func sendTemplateEmail

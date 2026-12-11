@@ -7,7 +7,7 @@ Content moderation framework built on toulmin defeats graph. Hate speech, spam, 
 ## Install
 
 ```go
-import "github.com/park-jun-woo/tanglstd/moderate"
+import "github.com/toulminhq/tangostd/moderate"
 ```
 
 ## Quick Start
@@ -56,7 +56,7 @@ Every rule has the signature `func(toulmin.Context, toulmin.Specs) (float64, any
 | `IsAdultChannel` | `age-gated: bool` (optional) | age-gated is true |
 | `HasMinPosts` | `post-count: int64`, `min-posts: int64` | post-count >= min-posts |
 
-The criteria `classifier`, `min-score` and `min-posts` may instead come as the typed Spec `*ClassifierSpec`, `*TrustScoreSpec` or `*MinPostsSpec` (TANGL 기준 clause or Go `.With`); the rule finds it by type among the InSpecs and it wins over the named input. The numeric inputs accept int64, int or float64.
+The criteria `classifier`, `min-score` and `min-posts` may instead come as the typed Spec `*ClassifierSpec`, `*TrustScoreSpec` or `*MinPostsSpec` (TANGO 기준 clause or Go `.With`); the rule finds it by type among the InSpecs and it wins over the named input. The numeric inputs accept int64, int or float64.
 
 `Moderator.Review` puts the content into the ctx under the keys `body`, `mediaURLs`, `contentType`, `contentMetadata`, `author` (`*Author`), `channel` (`*Channel`), `metadata`. Bind the inputs to them:
 
@@ -75,7 +75,7 @@ g.Rule(moderate.HasMinPosts).
     With(toulmin.InSpec{Name: "min-posts", Value: int64(10)})
 ```
 
-All rules above are registered in `Funcs` (a `toulmin.Registry`, keyed by function name) for TANGL documents.
+All rules above are registered in `Funcs` (a `toulmin.Registry`, keyed by function name) for TANGO documents.
 
 ### Spec Types
 

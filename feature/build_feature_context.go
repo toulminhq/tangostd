@@ -2,7 +2,7 @@
 //ff:what buildFeatureContext: feature name + UserContext → toulmin.Context 변환
 package feature
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // buildFeatureContext converts a feature name and UserContext into a toulmin.Context.
 func buildFeatureContext(name string, uc *UserContext) toulmin.Context {

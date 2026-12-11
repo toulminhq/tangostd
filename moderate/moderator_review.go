@@ -2,7 +2,7 @@
 //ff:what Review: 콘텐츠 모더레이션 판정
 package moderate
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // Review evaluates the content and returns a ReviewResult.
 // verdict > 0.3 → allow, 0 < verdict <= 0.3 → flag, verdict <= 0 → block.

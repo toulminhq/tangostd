@@ -2,7 +2,7 @@
 //ff:what buildStateContext: TransitionRequest + TransitionContext → toulmin.Context 변환
 package state
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // buildStateContext converts a TransitionRequest and TransitionContext into a toulmin.Context.
 func buildStateContext(req *TransitionRequest, tc *TransitionContext) toulmin.Context {

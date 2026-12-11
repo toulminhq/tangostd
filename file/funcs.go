@@ -1,10 +1,10 @@
 //ff:type feature=file type=model
-//ff:what Funcs — the file package's TANGL-callable functions (Upload, Download, Delete)
+//ff:what Funcs — the file package's TANGO-callable functions (Upload, Download, Delete)
 package file
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 var Funcs = toulmin.Registry{
 	"Upload": {Fn: Upload, Usage: `
 in:

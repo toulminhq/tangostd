@@ -2,7 +2,7 @@
 //ff:what AddStep: 승인 단계 등록
 package approve
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // AddStep registers an approval step.
 func (f *Flow) AddStep(name string, g *toulmin.Graph) *Flow {

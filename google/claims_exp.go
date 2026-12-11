@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // claimsExp parses the tokeninfo exp claim (Unix seconds as a string,

@@ -1,106 +1,90 @@
 //ff:func feature=auth type=util control=iteration dimension=1
-//ff:what TestRefreshRotate — 정상 회전·재사용 감지(전체 폐기)·각 실패 지점의 오류를 확인한다
+//ff:what TestRefreshRotate — 같은 claims 로 새 토큰을 서명해 claims·해시와 함께 내고, 검증·서명·출력 실패는 멈춘다
 package auth
 
 import (
-	"context"
 	"encoding/json"
-	"errors"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestRefreshRotate(t *testing.T) {
 	useJWTConfig(t)
 	ctx := toulmin.NewContext()
-	claims := sampleClaim{UserID: 1, Email: "a@b.c", Role: "admin", OrgID: 42}
+	claims := map[string]any{"user_id": int64(9007199254740993), "role": "admin", "org_id": 42}
 	in := func(tok string) toulmin.InSpec { return toulmin.InSpec{Name: "refresh-token", Value: tok} }
 	outs := []toulmin.Spec{
+		toulmin.OutSpec{Name: "claims", Path: []string{"claims"}},
+		toulmin.OutSpec{Name: "old-hash", Path: []string{"old"}},
 		toulmin.OutSpec{Name: "access-token", Path: []string{"access"}},
 		toulmin.OutSpec{Name: "refresh-token", Path: []string{"refresh"}},
+		toulmin.OutSpec{Name: "refresh-hash", Path: []string{"refresh-hash"}},
 		toulmin.OutSpec{Name: "expires-at", Path: []string{"exp"}},
+	}
+	tok, _, err := signToken(currentConfig(), 2*time.Hour, "RefreshTTL", claims)
+	if err != nil {
+		t.Fatal(err)
 	}
 
 	if err := RefreshRotate(ctx, toulmin.Specs{}); err == nil {
 		t.Fatal("expected missing-input error")
 	}
-	if err := RefreshRotate(ctx, toulmin.Specs{in("x"), toulmin.InSpec{Name: "detect-reuse-logout-all", Value: "yes"}}); err == nil {
-		t.Fatal("expected detect-reuse-logout-all type error")
-	}
-	if err := RefreshRotate(ctx, toulmin.Specs{in("x")}); err == nil || !strings.Contains(err.Error(), "store not configured") {
-		t.Fatalf("no store: %v", err)
-	}
-
-	store := NewMemoryRefreshStore()
-	useStore(t, store)
-	if err := RefreshRotate(ctx, toulmin.Specs{in("")}); err == nil || err.Error() != "auth: empty refresh token" {
-		t.Fatalf("empty token: %v", err)
-	}
 	if err := RefreshRotate(ctx, toulmin.Specs{in("garbage.not.jwt")}); err == nil || !strings.HasPrefix(err.Error(), "auth: verify refresh token:") {
 		t.Fatalf("invalid JWT: %v", err)
 	}
-	unstored, _, _ := signToken(currentConfig(), time.Hour, "RefreshTTL", claims)
-	if err := RefreshRotate(ctx, toulmin.Specs{in(unstored)}); !errors.Is(err, ErrRefreshTokenNotFound) {
-		t.Fatalf("unstored token: %v", err)
+	access0, _, _ := signToken(currentConfig(), time.Minute, "AccessTTL", claims)
+	if err := RefreshRotate(ctx, toulmin.Specs{in(access0)}); err == nil || err.Error() != "auth: access token used as refresh token" {
+		t.Fatalf("access token as refresh: %v", err)
 	}
 
-	// Happy path: outputs written, new refresh row persisted, old one consumed.
-	tok := storedRefresh(t, store, claims, 2*time.Hour)
+	// Happy path: same claims re-signed, hashes of the old and new tokens.
 	if err := RefreshRotate(ctx, append(toulmin.Specs{in(tok)}, outs...)); err != nil {
 		t.Fatalf("RefreshRotate: %v", err)
 	}
-	access, _ := ctx.Get("access")
-	newRefresh, _ := ctx.Get("refresh")
-	exp, _ := ctx.Get("exp")
-	got, err := parseToken(access.(string))
-	if err != nil || got["user_id"] != json.Number("1") || got["org_id"] != json.Number("42") {
-		t.Fatalf("new access claims: %v, %v", got, err)
+	got := map[string]any{}
+	for _, k := range []string{"claims", "old", "access", "refresh", "refresh-hash", "exp"} {
+		got[k], _ = ctx.Get(k)
 	}
-	if e, ok := exp.(time.Time); !ok || e.Before(time.Now().Add(59*time.Minute)) {
-		t.Fatalf("expires-at: %v", exp)
+	c := got["claims"].(map[string]any)
+	if len(c) != 3 || c["user_id"] != int64(9007199254740993) || c["org_id"] != int64(42) || c["role"] != "admin" {
+		t.Fatalf("claims (exp/jti/typ dropped, numbers as VerifyToken): %v", c)
 	}
-	if raw, err := store.Consume(context.Background(), newRefresh.(string)); err != nil || !strings.Contains(string(raw), `"user_id":1`) {
-		t.Fatalf("new refresh not persisted: %s, %v", raw, err)
+	if got["old"] != refreshTokenHash(tok) {
+		t.Fatalf("old-hash: %v", got["old"])
 	}
-
-	// Reuse without detection: only the reuse error.
-	if err := RefreshRotate(ctx, toulmin.Specs{in(tok)}); !errors.Is(err, ErrRefreshTokenReused) {
-		t.Fatalf("reuse: %v", err)
+	newRefresh := got["refresh"].(string)
+	if newRefresh == tok || got["refresh-hash"] != refreshTokenHash(newRefresh) {
+		t.Fatalf("refresh-hash: %v", got["refresh-hash"])
 	}
-	// Reuse with detection: the whole claim family is revoked.
-	sibling := storedRefresh(t, store, claims, 3*time.Hour)
-	detect := toulmin.InSpec{Name: "detect-reuse-logout-all", Value: true}
-	if err := RefreshRotate(ctx, toulmin.Specs{in(tok), detect}); !errors.Is(err, ErrRefreshTokenReused) {
-		t.Fatalf("reuse with detection: %v", err)
+	if e, ok := got["exp"].(time.Time); !ok || e.Before(time.Now().Add(59*time.Minute)) {
+		t.Fatalf("expires-at must be about now+1h: %v", got["exp"])
 	}
-	if _, err := store.Consume(context.Background(), sibling); !errors.Is(err, ErrRefreshTokenReused) {
-		t.Fatalf("sibling not revoked: %v", err)
+	a, err := parseToken(got["access"].(string))
+	if err != nil || a["user_id"] != json.Number("9007199254740993") || a["typ"] != nil {
+		t.Fatalf("new access claims: %v, %v", a, err)
+	}
+	r, err := parseToken(newRefresh)
+	if err != nil || r["org_id"] != json.Number("42") || r["typ"] != refreshTyp {
+		t.Fatalf("new refresh claims: %v, %v", r, err)
 	}
 
 	// Output failures, one per output.
 	for i := range outs {
 		bad := append(toulmin.Specs{}, outs...)
 		bad[i] = toulmin.OutSpec{Name: outs[i].(toulmin.OutSpec).Name}
-		if err := RefreshRotate(ctx, append(toulmin.Specs{in(storedRefresh(t, store, claims, time.Duration(4+i)*time.Hour))}, bad...)); err == nil {
+		if err := RefreshRotate(ctx, append(toulmin.Specs{in(tok)}, bad...)); err == nil {
 			t.Errorf("expected output error for %s", outs[i].(toulmin.OutSpec).Name)
 		}
 	}
 
-	// Signing and persistence failures via a stub store.
-	raw, _ := json.Marshal(claims)
-	useStore(t, &stubStore{consumeRaw: json.RawMessage(`"scalar"`)})
+	// Signing failures: a TTL removed after the token was issued.
+	Configure(Config{SecretEnv: "JWT_SECRET", RefreshTTL: time.Hour})
 	if err := RefreshRotate(ctx, toulmin.Specs{in(tok)}); err == nil || !strings.HasPrefix(err.Error(), "auth: issue access token:") {
 		t.Fatalf("access signing: %v", err)
 	}
-	boom := errors.New("db down")
-	useStore(t, &stubStore{consumeRaw: raw, createErr: boom})
-	if err := RefreshRotate(ctx, toulmin.Specs{in(tok)}); !errors.Is(err, boom) || !strings.HasPrefix(err.Error(), "auth: persist new refresh token:") {
-		t.Fatalf("persist: %v", err)
-	}
-	useStore(t, &stubStore{consumeRaw: raw})
 	Configure(Config{SecretEnv: "JWT_SECRET", AccessTTL: time.Minute})
 	if err := RefreshRotate(ctx, toulmin.Specs{in(tok)}); err == nil || !strings.HasPrefix(err.Error(), "auth: issue refresh token:") {
 		t.Fatalf("refresh signing: %v", err)

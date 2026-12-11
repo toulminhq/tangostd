@@ -5,11 +5,11 @@ package moderate
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // classify returns the classifier's score of the input body for category.
-// The classifier is the *ClassifierSpec anywhere in specs (TANGL 기준 clause
+// The classifier is the *ClassifierSpec anywhere in specs (TANGO 기준 clause
 // or Go .With); without one it is the input classifier. A missing or
 // mistyped input, or a nil classifier, is an error.
 func classify(ctx toulmin.Context, specs toulmin.Specs, category string) (float64, error) {

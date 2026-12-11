@@ -2,11 +2,11 @@
 //ff:what IsInRole: user 가 있고 user-role 이 기준 role(RoleSpec 또는 in role)과 값이 같으면 +1
 package policy
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsInRole is a rule: +1 when the input user is present and user-role equals
 // the required role by value, -1 otherwise. The required role is input role;
-// it is also accepted as the typed Spec RoleSpec (TANGL criterion clause or
+// it is also accepted as the typed Spec RoleSpec (TANGO criterion clause or
 // Go .With), which is looked up by type among specs and wins over input role.
 // Roles may be strings, json.Numbers, integers or floats compared like
 // IsOwner's IDs (int64 2 = "2"). user is optional (missing or nil gives -1,

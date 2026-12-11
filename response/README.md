@@ -1,6 +1,6 @@
 # response
 
-TANGL 업무가 만드는 HTTP 응답. do 함수들이 예약 맥락 키 `"response"`에 `response.Value` 하나를 쌓고, 호스트(yongol 다리)가 업무 실행 뒤 `response.From(ctx)`로 꺼내 응답한다. 레거시 yongol `@response { user: user }`는 `{user: 맥락["user"]} 로 `response`.`JSON` 한다`와 1:1이다.
+TANGO 업무가 만드는 HTTP 응답. do 함수들이 예약 맥락 키 `"response"`에 `response.Value` 하나를 쌓고, 호스트(yongol 다리)가 업무 실행 뒤 `response.From(ctx)`로 꺼내 응답한다. 레거시 yongol `@response { user: user }`는 `{user: 맥락["user"]} 로 `response`.`JSON` 한다`와 1:1이다.
 
 ## 값 (`Value`)
 
@@ -43,9 +43,9 @@ type FileData struct {
 | `ClearCookie` | do | `name` (필수), `path`, `domain` | 쿠키 지우기 (Max-Age=0) |
 | `Header` | do | `name`, `value` (필수) | 응답 헤더 더하기 (`Add`) |
 
-- `JSON`: 인자 이름이 그대로 응답 필드 이름이다. 이름은 op마다 다르므로 Usage `in:`이 와일드카드이고 tangl은 인자 이름을 대조하지 않는다. 맥락에 없는 참조는 `nil`(JSON `null`), 출력 블록은 무시한다.
+- `JSON`: 인자 이름이 그대로 응답 필드 이름이다. 이름은 op마다 다르므로 Usage `in:`이 와일드카드이고 tango은 인자 이름을 대조하지 않는다. 맥락에 없는 참조는 `nil`(JSON `null`), 출력 블록은 무시한다.
 - `JSONStatus`: 상태가 본문 밖 입력이므로 본문 필드 이름을 예약하지 않는다.
-- `Cookie` 기본값은 tanglstd `auth` 세션 쿠키와 같다: `Path=/`, `Secure`, `HttpOnly`, `SameSite=Lax`, Domain 없음(host-only). `max-age` 0·없음은 세션 쿠키, 음수는 삭제. `same-site`는 `lax`·`strict`·`none`(대소문자 무시)이고 `none`은 `secure`가 필요하다. TANGL에는 불·음수 리터럴이 없으므로 `secure`·`http-only`를 끄려면 맥락의 bool을 넘기고, 지우기는 `ClearCookie`를 쓴다.
+- `Cookie` 기본값은 tangostd `auth` 세션 쿠키와 같다: `Path=/`, `Secure`, `HttpOnly`, `SameSite=Lax`, Domain 없음(host-only). `max-age` 0·없음은 세션 쿠키, 음수는 삭제. `same-site`는 `lax`·`strict`·`none`(대소문자 무시)이고 `none`은 `secure`가 필요하다. TANGO에는 불·음수 리터럴이 없으므로 `secure`·`http-only`를 끄려면 맥락의 bool을 넘기고, 지우기는 `ClearCookie`를 쓴다.
 - `ClearCookie`: 브라우저는 이름·path·domain으로 쿠키를 찾으므로 설정할 때와 같은 `path`·`domain`을 준다.
 
 ```markdown

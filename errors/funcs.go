@@ -1,10 +1,10 @@
 //ff:type feature=errors type=model
-//ff:what Funcs — the errors package's TANGL-callable functions (Response)
+//ff:what Funcs — the errors package's TANGO-callable functions (Response)
 package errors
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 var Funcs = toulmin.Registry{
 	"Response": {Fn: Response, Usage: `
 in:

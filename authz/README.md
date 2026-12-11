@@ -15,7 +15,7 @@ OPA(Open Policy Agent) 정책 기반 인가 검사 패키지. ssac `pkg/authz`�
 3. `DISABLE_AUTHZ=1`이면 정책 로딩을 건너뛴다(테스트/로컬 개발용). 이때 `Check`도 항상 `+1`이다.
 4. 업무 단계에서 `Check`를 부른다 → `owners`를 OPA `data.owners`로, 나머지 입력을 `input`으로 넣고 `data.authz.allow`를 평가한다.
 
-## TANGL 함수 (`Funcs`)
+## TANGO 함수 (`Funcs`)
 
 ### Check (rule)
 
@@ -82,7 +82,7 @@ if err := authz.Init("", []authz.OwnershipMapping{
 }
 ```
 
-Go에서 직접 부르기(TANGL이 생성하는 호출과 같은 꼴):
+Go에서 직접 부르기(TANGO이 생성하는 호출과 같은 꼴):
 
 ```go
 v, ev := authz.Check(ctx, toulmin.Specs{

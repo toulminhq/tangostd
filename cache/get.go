@@ -2,7 +2,7 @@
 //ff:what Get — do: reads key from the cache model and writes it to out value; a miss writes nothing
 package cache
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // @func get
 // @description 캐시에서 key로 value를 조회한다. 없거나 만료되면 value를 쓰지 않는다

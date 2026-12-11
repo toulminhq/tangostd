@@ -2,12 +2,12 @@
 //ff:what IsUserInPercentage — rule: 입력 user-id 의 결정론적 해시가 기준 비율(PercentageSpec 또는 입력 percentage) 안이면 +1, 아니면 -1
 package feature
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsUserInPercentage is a rule: +1 when the deterministic hash of the input
 // user-id falls below the rollout percentage (0.0–1.0), -1 otherwise. Uses
 // hashPercentage, not rand. The percentage comes from a *PercentageSpec
-// anywhere in specs (TANGL 기준 clause or Go .With); without one it is the
+// anywhere in specs (TANGO 기준 clause or Go .With); without one it is the
 // input percentage (float64 or int64; also accepted as the typed Spec
 // PercentageSpec). A missing or mistyped input is -1 with the input error as
 // evidence.

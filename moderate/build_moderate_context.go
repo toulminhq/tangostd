@@ -2,7 +2,7 @@
 //ff:what buildModerateContext: Content + ContentContext → toulmin.Context 변환
 package moderate
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // buildModerateContext converts a Content and ContentContext into a toulmin.Context.
 func buildModerateContext(content *Content, cc *ContentContext) toulmin.Context {

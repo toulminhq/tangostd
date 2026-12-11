@@ -4,10 +4,10 @@ package expression
 
 import "fmt"
 
-// isMember mirrors tangl's eval.isInVals and extends it to arrays: a missing
+// isMember mirrors tango's eval.isInVals and extends it to arrays: a missing
 // or nil lhs is never a member; an rhs exposing StringList()
 // (toulmin.StringListSpec) or a []string is matched exactly against the lhs
-// "%v" form; a []any (a TANGL array literal) matches when one element equals
+// "%v" form; a []any (a TANGO array literal) matches when one element equals
 // lhs by the Equals rule; any other rhs is a comma-separated list in its "%v"
 // form (items trimmed).
 func isMember(lhs any, ok bool, rhs any) bool {

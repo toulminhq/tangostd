@@ -1,10 +1,10 @@
 //ff:func feature=expression type=rule control=sequence
-//ff:what IsNotAtMost — rule: negation of IsAtMost (tangl 이하가 아니면): +1, else -1
+//ff:what IsNotAtMost — rule: negation of IsAtMost (tango 이하가 아니면): +1, else -1
 package expression
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// IsNotAtMost is tangl's not "is at most" (이하가 아니면): the inverse of IsAtMost,
+// IsNotAtMost is tango's not "is at most" (이하가 아니면): the inverse of IsAtMost,
 // so a missing or unparsable side is +1.
 func IsNotAtMost(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
 	return judge(ctx, specs, "is at most", "target", true)

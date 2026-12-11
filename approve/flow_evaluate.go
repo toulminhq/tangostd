@@ -2,7 +2,7 @@
 //ff:what Evaluate: 전체 흐름 판정 (모든 단계 통과해야 승인)
 package approve
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // Evaluate runs all steps sequentially. All steps must pass (verdict > 0).
 // Stops at the first failing step.

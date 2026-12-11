@@ -2,7 +2,7 @@
 //ff:what keyInputs — 입력 key-env(마스터 키 환경 변수 이름)·domain(키 분리 이름)을 읽는다
 package mfa
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // keyInputs reads the inputs every mfa function shares: key-env, the NAME of
 // the environment variable holding the 64-hex master key, and domain, the

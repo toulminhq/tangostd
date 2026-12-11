@@ -1,11 +1,11 @@
 //ff:func feature=expression type=rule control=sequence
-//ff:what IsIn — rule: value is a member of list (tangl 중 하나면): +1, else -1
+//ff:what IsIn — rule: value is a member of list (tango 중 하나면): +1, else -1
 package expression
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// IsIn is tangl's "is in": +1 when value is present and is an item of list.
-// list may be an array — a []any (TANGL array literal), whose elements are
+// IsIn is tango's "is in": +1 when value is present and is an item of list.
+// list may be an array — a []any (TANGO array literal), whose elements are
 // compared with value by the Equals rule ("%v" form, so int64(2) is in
 // ["2"]), or a []string — or a toulmin.StringListSpec (anything with
 // StringList()); string-list items are matched exactly against value's "%v"

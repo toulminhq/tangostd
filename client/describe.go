@@ -5,7 +5,7 @@ package client
 import (
 	"strings"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // Describe is a do: it describes the requesting client for session and

@@ -5,7 +5,7 @@ package queue
 import (
 	"context"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // goContext is a toulmin Context that also implements context.Context, the

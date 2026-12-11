@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
-// numArg reads the required input name as a number. TANGL numeric literals
+// numArg reads the required input name as a number. TANGO numeric literals
 // arrive as int64; Go callers and the Pricer context pass float64 (base
 // price) or int (quantity). Anything else, nil included, is an error, and so
 // is NaN or ±Inf (every comparison with NaN is false).

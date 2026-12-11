@@ -1,11 +1,11 @@
 //ff:func feature=expression type=util control=iteration dimension=1
-//ff:what TestIsNotLessThan — holds, fails, boundary, missing value, mismatched types, ctx path and CtxRef (tangl 보다 작지 않으면)
+//ff:what TestIsNotLessThan — holds, fails, boundary, missing value, mismatched types, ctx path and CtxRef (tango 보다 작지 않으면)
 package expression
 
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestIsNotLessThan(t *testing.T) {

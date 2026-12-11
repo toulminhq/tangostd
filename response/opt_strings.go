@@ -2,7 +2,7 @@
 //ff:what optStrings — reads optional string inputs by name (missing → "")
 package response
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // optStrings reads each named optional string input (toulmin.OptArg); the
 // first input of another type is an error.

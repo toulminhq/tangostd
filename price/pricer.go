@@ -2,7 +2,7 @@
 //ff:what Pricer: 할인 판정 + 최종 가격 계산
 package price
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // Pricer evaluates discount rules and computes the final price.
 type Pricer struct {

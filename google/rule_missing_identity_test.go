@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // TestMissingIdentity covers both branches of missingIdentity.

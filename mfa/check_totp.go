@@ -5,7 +5,7 @@ package mfa
 import (
 	"strings"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // CheckTotp is a do. Inputs: user-id (int64), secret-enc (NewTotpSecret's

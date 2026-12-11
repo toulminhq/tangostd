@@ -2,9 +2,9 @@
 //ff:what Response — do: stops a workflow with a *ServiceError carrying an HTTP status and message
 package errors
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Response is the TANGL refusal do:
+// Response is the TANGO refusal do:
 //
 //	`X` 이 아니면 {code: 403, message: "exam_close"} 로 `error`.`Response` 한다
 //

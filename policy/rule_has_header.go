@@ -2,7 +2,7 @@
 //ff:what HasHeader: headers 에 기준 header(HeaderSpec 또는 in header) 값이 비어 있지 않으면 +1
 package policy
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // HasHeader is a rule: +1 when headers holds a non-empty value for the
 // header name, -1 otherwise. The header name is input header; it is also

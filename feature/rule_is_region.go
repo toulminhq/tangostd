@@ -2,11 +2,11 @@
 //ff:what IsRegion — rule: 입력 user-region 이 기준 지역(RegionSpec 또는 입력 region)과 같으면 +1, 아니면 -1
 package feature
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsRegion is a rule: +1 when the input user-region equals the target
 // region, -1 otherwise. The target region comes from a *RegionSpec anywhere
-// in specs (TANGL 기준 clause or Go .With); without one it is the input
+// in specs (TANGO 기준 clause or Go .With); without one it is the input
 // region (also accepted as the typed Spec RegionSpec). A missing or
 // mistyped input is -1 with the input error as evidence.
 func IsRegion(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {

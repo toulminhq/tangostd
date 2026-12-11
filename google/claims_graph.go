@@ -2,7 +2,7 @@
 //ff:what newClaimsGraph — Google ID 토큰 claims 판정 그래프: 일반 규칙 googleVouches 를 aud·iss·exp·만료·email_verified·신원 반박 규칙이 공격한다
 package google
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // claimsGraph is the claims judgment checkClaims evaluates. A variable so a
 // test can swap in a graph whose evaluation fails.

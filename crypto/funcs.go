@@ -1,10 +1,10 @@
 //ff:type feature=crypto type=model
-//ff:what Funcs — the crypto package's TANGL-callable functions (Encrypt, Decrypt, GenerateOTP, VerifyOTP, HashToken)
+//ff:what Funcs — the crypto package's TANGO-callable functions (Encrypt, Decrypt, GenerateOTP, VerifyOTP, HashToken)
 package crypto
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 var Funcs = toulmin.Registry{
 	"Encrypt": {Fn: Encrypt, Usage: `
 in:

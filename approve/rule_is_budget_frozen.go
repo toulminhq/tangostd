@@ -5,7 +5,7 @@ package approve
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // IsBudgetFrozen is a rule: +1 when budget is frozen, -1 otherwise. A

@@ -4,7 +4,7 @@
 
 ## 개요
 
-`tanglstd/config`는 인프라 설정값(DB DSN, 외부 API 키 등)을 환경 변수에서 읽는 두 개의
+`tangostd/config`는 인프라 설정값(DB DSN, 외부 API 키 등)을 환경 변수에서 읽는 두 개의
 단순 함수만 제공한다: `Get`(비어있으면 `""`)과 `MustGet`(비어있으면 panic).
 내부적으로 `os.Getenv`를 그대로 호출할 뿐이며, 파일 파싱/타입 변환/디폴트값
 머지 기능은 일부러 포함하지 않았다.
@@ -16,9 +16,9 @@ SSaC DSL의 예약 소스 중 `config.*`는 **입력으로 허용되지 않는�
 주변 환경에서 한 번 읽어야 하는 값"이기 때문이다. 따라서 생성된 함수 본체나
 부팅 훅에서 `config.MustGet("DB_DSN")` 혹은 `os.Getenv` 를 직접 호출한다.
 
-이 패키지는 TANGL 업무 단계가 아니라 **수기로 작성하는 init/main 코드**에서 쓰이는
+이 패키지는 TANGO 업무 단계가 아니라 **수기로 작성하는 init/main 코드**에서 쓰이는
 Go 유틸이다. 그래서 rule/do 꼴 함수가 없고, `Funcs`(funcs.go)는 빈
-`toulmin.Registry{}`다 — 환경변수를 TANGL 입력으로 열지 않는다.
+`toulmin.Registry{}`다 — 환경변수를 TANGO 입력으로 열지 않는다.
 
 ## 공개 API
 

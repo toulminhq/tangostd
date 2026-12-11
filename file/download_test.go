@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	toulminerrors "github.com/park-jun-woo/tanglstd/errors"
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
+	toulminerrors "github.com/toulminhq/tangostd/errors"
 )
 
 func TestDownload(t *testing.T) {

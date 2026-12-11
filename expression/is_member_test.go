@@ -5,7 +5,7 @@ package expression
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // TestIsMember covers every branch of isMember: no value, a nil lhs, and each

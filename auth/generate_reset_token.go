@@ -2,7 +2,7 @@
 //ff:what GenerateResetToken — do: NewOpaqueToken 과 같다 (ssac @func generateResetToken 이름 유지)
 package auth
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // @func generateResetToken
 // @description 비밀번호 리셋용 32바이트 랜덤 hex 토큰을 생성한다

@@ -2,7 +2,7 @@
 //ff:what IsAlreadyDiscounted — rule: 요청 메타데이터(request-metadata)의 discounted가 true면 +1, 아니면 -1
 package price
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsAlreadyDiscounted is a rule: +1 when request-metadata["discounted"] is
 // true, -1 otherwise (no key, a non-bool value or a typed nil map count as not

@@ -5,7 +5,7 @@ package mail
 import (
 	"log/slog"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // SendSecurityNotice is a do for security notices that carry no token (e.g.

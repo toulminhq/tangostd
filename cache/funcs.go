@@ -1,10 +1,10 @@
 //ff:type feature=cache type=model
-//ff:what Funcs — the cache package's TANGL-callable functions (Set, Get, Delete)
+//ff:what Funcs — the cache package's TANGO-callable functions (Set, Get, Delete)
 package cache
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 var Funcs = toulmin.Registry{
 	"Set": {Fn: Set, Usage: `
 in:

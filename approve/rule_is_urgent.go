@@ -2,7 +2,7 @@
 //ff:what IsUrgent — rule: 요청 메타데이터(request-metadata)의 urgent가 true면 +1, 아니면 -1
 package approve
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsUrgent is a rule: +1 when request-metadata["urgent"] is true, -1
 // otherwise (no key, a non-bool value or a typed nil map count as not urgent). A

@@ -7,7 +7,7 @@ import (
 	"mime"
 	"net/smtp"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // @func sendEmail

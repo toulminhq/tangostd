@@ -4,7 +4,7 @@
 
 ## 개요
 
-세 함수를 toulmin do 꼴(`func(ctx toulmin.Context, specs toulmin.Specs) error`)로 제공한다: URL-safe slug 변환(`GenerateSlug`), XSS 방지 HTML 새니타이즈(`SanitizeHTML`), 유니코드 안전 말줄임(`TruncateText`). 입력은 이름 붙은 in으로 받고, 출력은 호출 자리가 선언한 out으로 쓴다(`specs.Set`). TANGL 문서에서 부를 수 있는 함수 목록은 `Funcs`(toulmin.Registry)다. 외부 라이브러리는 `github.com/gosimple/slug`와 `github.com/microcosm-cc/bluemonday`(UGC 정책)이다.
+세 함수를 toulmin do 꼴(`func(ctx toulmin.Context, specs toulmin.Specs) error`)로 제공한다: URL-safe slug 변환(`GenerateSlug`), XSS 방지 HTML 새니타이즈(`SanitizeHTML`), 유니코드 안전 말줄임(`TruncateText`). 입력은 이름 붙은 in으로 받고, 출력은 호출 자리가 선언한 out으로 쓴다(`specs.Set`). TANGO 문서에서 부를 수 있는 함수 목록은 `Funcs`(toulmin.Registry)다. 외부 라이브러리는 `github.com/gosimple/slug`와 `github.com/microcosm-cc/bluemonday`(UGC 정책)이다.
 
 | 함수 | 꼴 | in | out |
 |---|---|---|---|
@@ -43,8 +43,8 @@
 
 ```go
 import (
-    "github.com/park-jun-woo/tanglstd/text"
-    "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+    "github.com/toulminhq/tangostd/text"
+    "github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 ctx := toulmin.NewContext()

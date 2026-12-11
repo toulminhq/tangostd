@@ -2,7 +2,7 @@
 //ff:what optBool — reads an optional bool input, def when it is missing
 package response
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // optBool reads the bool input name; a missing input (or absent ctx path)
 // gives def, a nil value false, another type an error.

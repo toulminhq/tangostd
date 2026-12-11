@@ -2,7 +2,7 @@
 //ff:what IsCurrentState: current-state 가 전이 요청의 from 과 값이 같으면 +1
 package state
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsCurrentState is a rule: +1 when current-state equals from (the
 // transition request's source state) by value, -1 otherwise. States may be

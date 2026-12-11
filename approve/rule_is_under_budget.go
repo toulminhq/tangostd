@@ -5,11 +5,11 @@ package approve
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // IsUnderBudget is a rule: +1 when amount is at or below the budget's
-// Remaining, -1 otherwise. amount may be float64, int64 (TANGL literal) or
+// Remaining, -1 otherwise. amount may be float64, int64 (TANGO literal) or
 // int. A missing, mistyped or nil input is -1 with an error as evidence.
 func IsUnderBudget(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
 	amount, err := numArg(ctx, specs, "amount")

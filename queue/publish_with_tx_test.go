@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestPublishWithTx(t *testing.T) {

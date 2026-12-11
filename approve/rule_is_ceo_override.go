@@ -2,7 +2,7 @@
 //ff:what IsCEOOverride — rule: 결재자 역할(approver-role)이 "ceo"이면 +1, 아니면 -1
 package approve
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsCEOOverride is a rule: +1 when approver-role is "ceo", -1 otherwise. A
 // missing or mistyped input is -1 with the input error as evidence.

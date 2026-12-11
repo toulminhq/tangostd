@@ -8,7 +8,7 @@ import (
 	stdimage "image"
 
 	"github.com/disintegration/imaging"
-	toulminerrors "github.com/park-jun-woo/tanglstd/errors"
+	toulminerrors "github.com/toulminhq/tangostd/errors"
 )
 
 // maxPixels is the largest image (width × height) Thumbnail and OgImage

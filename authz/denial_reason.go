@@ -5,7 +5,7 @@ package authz
 import (
 	"errors"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // denialReason returns the evidence error of the counter (policyAllows) in a

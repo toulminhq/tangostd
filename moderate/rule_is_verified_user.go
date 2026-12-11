@@ -2,7 +2,7 @@
 //ff:what IsVerifiedUser — rule: 입력 verified 가 true 면 +1, 아니면 -1
 package moderate
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsVerifiedUser is a rule: +1 when the input verified is true, -1
 // otherwise. verified is optional — missing counts as false (evidence nil); a

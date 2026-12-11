@@ -1,10 +1,10 @@
 //ff:type feature=auth type=model
-//ff:what Funcs — auth 패키지의 TANGL 호출 함수 (비밀번호·리셋 토큰·JWT 발급/검증·refresh 회전·로그아웃)
+//ff:what Funcs — auth 패키지의 TANGO 호출 함수 (비밀번호·리셋 토큰·JWT 발급/검증·refresh 회전·refresh 해시)
 package auth
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
-// Funcs lists the functions TANGL documents may call from this package.
+// Funcs lists the functions TANGO documents may call from this package.
 var Funcs = toulmin.Registry{
 	"HashPassword": {Fn: HashPassword, Usage: `
 in:
@@ -40,6 +40,13 @@ in:
 out:
   refresh-token: string
   expires-at: time.Time
+  hash: string
+`},
+	"HashRefreshToken": {Fn: HashRefreshToken, Usage: `
+in:
+  token: string
+out:
+  hash: string
 `},
 	"VerifyToken": {Fn: VerifyToken, Usage: `
 in:
@@ -47,25 +54,15 @@ in:
 out:
   claims: map[string]any
 `},
-	"CreateRefresh": {Fn: CreateRefresh, Usage: `
-in:
-  token: string
-  claims: any
-  expires-at: time.Time
-`},
-	"Logout": {Fn: Logout, Usage: `
-in:
-  refresh-token: string
-out:
-  success: bool
-`},
 	"RefreshRotate": {Fn: RefreshRotate, Usage: `
 in:
   refresh-token: string
-  detect-reuse-logout-all: bool
 out:
+  claims: map[string]any
+  old-hash: string
   access-token: string
   refresh-token: string
+  refresh-hash: string
   expires-at: time.Time
 `},
 }

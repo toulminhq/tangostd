@@ -2,13 +2,13 @@
 //ff:what HasMinPosts — rule: 입력 post-count 가 기준 수(MinPostsSpec 또는 입력 min-posts) 이상이면 +1, 아니면 -1
 package moderate
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // HasMinPosts is a rule: +1 when the input post-count is at least the
 // minimum post count, -1 otherwise. The minimum comes from a *MinPostsSpec
-// anywhere in specs (TANGL 기준 clause or Go .With); without one it is the
+// anywhere in specs (TANGO 기준 clause or Go .With); without one it is the
 // input min-posts (also accepted as the typed Spec MinPostsSpec). Both
-// numbers accept int64 (TANGL literals), int or float64. A missing or
+// numbers accept int64 (TANGO literals), int or float64. A missing or
 // mistyped input is -1 with the input error as evidence. With Moderator, bind
 // post-count to the author: InSpec{Name: "post-count", Path: []string{"author", "PostCount"}}.
 func HasMinPosts(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {

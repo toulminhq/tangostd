@@ -5,7 +5,7 @@ package policy
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestIsIPInList_Branches(t *testing.T) {

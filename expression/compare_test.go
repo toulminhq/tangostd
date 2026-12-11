@@ -1,12 +1,12 @@
 //ff:func feature=expression type=util control=iteration dimension=1
-//ff:what TestCompare — 각 연산자가 tangl처럼 판정하고, tangl의 여덟 연산자 밖의 연산자는 false
+//ff:what TestCompare — 각 연산자가 tango처럼 판정하고, tango의 여덟 연산자 밖의 연산자는 false
 package expression
 
 import "testing"
 
 // TestCompare covers every case of compare: each operator on a matching and
-// a non-matching input, and an operator outside tangl's eight (false, as in
-// tangl's compareVals).
+// a non-matching input, and an operator outside tango's eight (false, as in
+// tango's compareVals).
 func TestCompare(t *testing.T) {
 	cases := []struct {
 		name string

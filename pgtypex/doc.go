@@ -32,7 +32,7 @@
 // # Version pin discipline
 //
 // pgx v5 and oapi-codegen runtime types are imported transitively through
-// this package. SaaS go.mod files MUST pin the same major versions tanglstd
+// this package. SaaS go.mod files MUST pin the same major versions tangostd
 // pins, otherwise `pgtype.UUID` from a different major would be a different
 // Go type and the bridges would not type-check at the call site. yongol
 // validate enforces this with a "bridge import drift" rule.

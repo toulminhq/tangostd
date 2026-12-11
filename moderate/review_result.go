@@ -2,7 +2,7 @@
 //ff:what ReviewResult: 모더레이션 판정 결과
 package moderate
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // ReviewResult holds the moderation evaluation result.
 type ReviewResult struct {

@@ -4,7 +4,7 @@ OpenAPI 표면 타입 (`runtime/types.UUID`, `time.Time`, `string`, `int64`, …
 
 ## 변경이력
 
-- 2026-12-05: toulmin `go/pkg/pgtypex` 에서 tanglstd `pgtypex` 로 옮김.
+- 2026-12-05: toulmin `go/pkg/pgtypex` 에서 tangostd `pgtypex` 로 옮김.
 - 2026-12-05: ssac `pkg/pgtypex` 에서 toulmin `go/pkg/pgtypex` 로 옮김. 빈 `Funcs` 레지스트리 추가.
 - 2026-04-30: 초기 패키지. 12 PG wrapper 타입 (UUID / Text / Int8 / Int4 / Int2 / Bool / Timestamptz / Timestamp / Date / Numeric / Interval / Float8 / Float4) × 5 함수 family + slice / UUIDToString.
 
@@ -30,9 +30,9 @@ NUMERIC ↔ string 은 정밀도 보존을 위해 `pgtype.Numeric.MarshalJSON` �
 
 INTERVAL ↔ string 은 ISO 8601 duration (`PT1H30M0S`) 표기를 사용한다. `pgtype.Interval` 의 `Microseconds + Days + Months` 를 합쳐 변환하되, `Months` 는 days 로 환산할 수 없으므로 별도 컴포넌트로 직렬화한다.
 
-## Funcs (TANGL registry)
+## Funcs (TANGO registry)
 
-`funcs.go` 의 `var Funcs = toulmin.Registry{}` 는 비어 있다. 본 패키지는 생성 코드가 Go 에서 직접 부르는 변환 도우미만 두며, TANGL 업무 단계로 부를 rule/do 꼴 함수가 없다. `funcs_test.go` 의 `Funcs.Check(".")` 가 이를 강제한다 (R2).
+`funcs.go` 의 `var Funcs = toulmin.Registry{}` 는 비어 있다. 본 패키지는 생성 코드가 Go 에서 직접 부르는 변환 도우미만 두며, TANGO 업무 단계로 부를 rule/do 꼴 함수가 없다. `funcs_test.go` 의 `Funcs.Check(".")` 가 이를 강제한다 (R2).
 
 ## 사용 예시
 
@@ -40,7 +40,7 @@ INTERVAL ↔ string 은 ISO 8601 duration (`PT1H30M0S`) 표기를 사용한다. 
 import (
     "github.com/jackc/pgx/v5/pgtype"
     "github.com/oapi-codegen/runtime/types"
-    "github.com/park-jun-woo/tanglstd/pgtypex"
+    "github.com/toulminhq/tangostd/pgtypex"
 )
 
 // request → sqlc 인자
@@ -67,5 +67,5 @@ authz.Check(authz.CheckRequest{
 
 ## 외부 의존성
 
-- `github.com/jackc/pgx/v5/pgtype` — sqlc pgx/v5 wrapper 타입 출처. 메이저 업그레이드 시 SaaS go.mod 와 tanglstd go.mod 동시 마이그레이션 필요.
+- `github.com/jackc/pgx/v5/pgtype` — sqlc pgx/v5 wrapper 타입 출처. 메이저 업그레이드 시 SaaS go.mod 와 tangostd go.mod 동시 마이그레이션 필요.
 - `github.com/oapi-codegen/runtime/types` — `types.UUID` (= `[16]byte`) 출처. 메이저 업그레이드는 동일 절차.

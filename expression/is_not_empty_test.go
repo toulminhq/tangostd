@@ -1,11 +1,11 @@
 //ff:func feature=expression type=util control=iteration dimension=1
-//ff:what TestIsNotEmpty — holds, fails, boundary, missing value, mismatched types, ctx path and CtxRef (tangl 비어 있지 않으면)
+//ff:what TestIsNotEmpty — holds, fails, boundary, missing value, mismatched types, ctx path and CtxRef (tango 비어 있지 않으면)
 package expression
 
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestIsNotEmpty(t *testing.T) {

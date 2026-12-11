@@ -2,7 +2,7 @@
 //ff:what IsAdultChannel — rule: 입력 age-gated 가 true 면 +1, 아니면 -1
 package moderate
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsAdultChannel is a rule: +1 when the input age-gated is true, -1
 // otherwise. age-gated is optional — missing counts as false (evidence nil);

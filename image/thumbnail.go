@@ -6,7 +6,7 @@ import (
 	"bytes"
 
 	"github.com/disintegration/imaging"
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // @func thumbnail

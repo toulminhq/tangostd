@@ -13,13 +13,13 @@ import (
 
 // refreshTyp is the `typ` claim of every refresh token. Access and refresh
 // tokens share the signing secret, so without it a refresh token — longer
-// lived, and still valid after Logout revokes its store row — would pass
-// VerifyToken as an access token.
+// lived, and still valid after the caller revokes its hash row — would pass
+// VerifyToken as an access token. RefreshRotate requires it.
 const refreshTyp = "refresh"
 
 // signToken signs claims as an HS256 JWT whose `exp` is now + ttl and whose
 // `jti` is 16 random bytes in hex, so two tokens signed from the same claims
-// in the same second still differ (refresh-store rows never collide). ttlName
+// in the same second still differ (stored refresh hashes never collide). ttlName
 // names the Config field in the "not configured" error. The secret is checked
 // before the TTL, as in the original IssueToken / RefreshToken. A refresh
 // token (ttlName "RefreshTTL") also carries `typ` = refreshTyp so VerifyToken

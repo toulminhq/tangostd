@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // TestEmailNotVerified covers both branches of emailNotVerified.

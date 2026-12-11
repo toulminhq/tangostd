@@ -6,7 +6,7 @@ AES-256-GCM 대칭 암·복호화와 TOTP 기반 OTP 생성·검증 패키지 (s
 
 민감 데이터 저장 시 쓸 AES-256-GCM 암호화와, 2단계 인증(2FA)용 TOTP(RFC 6238) 시크릿 발급·코드 검증을 제공한다. 암호화 키는 32바이트 hex 문자열(64자)로 받고, 암호문은 base64로 인코딩된 `nonce || sealed` 구조로 주고받는다. OTP는 `otpauth://` URL을 함께 내므로 QR 코드 렌더링에 바로 쓸 수 있다.
 
-함수는 toulmin rule/do 꼴이다. 입력은 이름 붙은 in으로 받고, 출력은 호출 자리가 선언한 out으로 쓴다(`specs.Set`). TANGL 문서에서 부를 수 있는 함수 목록은 `Funcs`(toulmin.Registry)다.
+함수는 toulmin rule/do 꼴이다. 입력은 이름 붙은 in으로 받고, 출력은 호출 자리가 선언한 out으로 쓴다(`specs.Set`). TANGO 문서에서 부를 수 있는 함수 목록은 `Funcs`(toulmin.Registry)다.
 
 | 함수 | 꼴 | in | out |
 |---|---|---|---|

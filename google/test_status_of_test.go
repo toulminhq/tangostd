@@ -5,7 +5,7 @@ package google
 import (
 	stderrors "errors"
 
-	toulminerrors "github.com/park-jun-woo/tanglstd/errors"
+	toulminerrors "github.com/toulminhq/tangostd/errors"
 )
 
 func statusOf(err error) int {

@@ -2,7 +2,7 @@
 //ff:what IsDirectManager — rule: 결재자(approver-id)가 요청자(requester-id)의 직속 상위자면 +1, 아니면 -1
 package approve
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsDirectManager is a rule: +1 when org-tree reports approver-id as the
 // direct manager of requester-id, -1 otherwise. A missing, mistyped or nil

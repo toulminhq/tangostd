@@ -5,7 +5,7 @@ package price
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // discountArg returns the attached typed *DiscountSpec, else the discount

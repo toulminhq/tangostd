@@ -1,5 +1,5 @@
 //ff:func feature=redact type=util control=iteration dimension=1
-//ff:what TestDefaultKeysKebab — TANGL kebab-case 비밀 키·쿠키·ID 토큰은 가려지고, 평범한 키는 그대로다
+//ff:what TestDefaultKeysKebab — TANGO kebab-case 비밀 키·쿠키·ID 토큰은 가려지고, 평범한 키는 그대로다
 package redact
 
 import (

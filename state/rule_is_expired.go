@@ -5,11 +5,11 @@ package state
 import (
 	"time"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 // IsExpired is a rule: +1 when the current time is after expires-at, -1
-// otherwise. expires-at is also accepted as the typed Spec ExpirySpec (TANGL
+// otherwise. expires-at is also accepted as the typed Spec ExpirySpec (TANGO
 // criterion clause or Go .With), looked up by type among specs; it wins over
 // input expires-at. Without an ExpirySpec, expires-at is required: a missing
 // or mistyped input gives -1 with the input error as evidence.

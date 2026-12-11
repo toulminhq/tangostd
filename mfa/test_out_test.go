@@ -2,6 +2,6 @@
 //ff:what out — 시험 도우미: 이름과 같은 맥락 키로 쓰는 OutSpec
 package mfa
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 func out(name string) toulmin.OutSpec { return toulmin.OutSpec{Name: name, Path: []string{name}} }

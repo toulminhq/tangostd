@@ -2,6 +2,6 @@
 //ff:what isAdmin — test helper admin function stub
 package state
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 func isAdmin(ctx toulmin.Context, specs toulmin.Specs) (float64, any) { return 1, nil }

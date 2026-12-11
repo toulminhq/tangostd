@@ -2,7 +2,7 @@
 //ff:what IsRateLimited: rate-limiter 가 client-ip 를 제한 중이면 +1
 package policy
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsRateLimited is a rule: +1 when rate-limiter reports client-ip as limited,
 // -1 otherwise. rate-limiter is optional (missing or nil gives -1, evidence

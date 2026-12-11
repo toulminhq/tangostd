@@ -2,7 +2,7 @@
 //ff:what IsOwner: user 가 있고 user-id 가 resource-owner 와 값이 같으면 +1 (int64 5 = "5" = json.Number "5")
 package policy
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // IsOwner is a rule: +1 when the input user is present and user-id equals
 // resource-owner by value, -1 otherwise. Each ID may be a string,

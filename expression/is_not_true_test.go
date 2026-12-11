@@ -1,11 +1,11 @@
 //ff:func feature=expression type=util control=iteration dimension=1
-//ff:what TestIsNotTrue — holds, fails, boundary, missing value, mismatched types, ctx path and CtxRef (tangl `x` 이 아니고)
+//ff:what TestIsNotTrue — holds, fails, boundary, missing value, mismatched types, ctx path and CtxRef (tango `x` 이 아니고)
 package expression
 
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+	"github.com/toulminhq/toulmingo/pkg/toulmin"
 )
 
 func TestIsNotTrue(t *testing.T) {

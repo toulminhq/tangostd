@@ -2,7 +2,7 @@
 //ff:what Step: 단일 승인 단계
 package approve
 
-import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+import "github.com/toulminhq/toulmingo/pkg/toulmin"
 
 // Step holds a single approval step.
 type Step struct {

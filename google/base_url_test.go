@@ -6,7 +6,7 @@ import "testing"
 
 // TestBaseURL covers every branch of baseURL.
 func TestBaseURL(t *testing.T) {
-	const env = "TANGLSTD_GOOGLE_TEST_BASE_URL"
+	const env = "TANGOSTD_GOOGLE_TEST_BASE_URL"
 	cases := []struct {
 		name    string
 		envName string
