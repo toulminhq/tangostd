@@ -1,0 +1,6 @@
+version: 1
+package: cache
+description: "TTL 기반 key-value 캐시. 백엔드는 Init 으로 주입하는 CacheModel (memory, redis 등 DB 가 아닌 것)."
+
+# 본 패키지는 query port 를 노출하지 않는다 (캐시 백엔드는 DB 가 아니다 — 루트 README "DB 접근 금지").
+ports: []

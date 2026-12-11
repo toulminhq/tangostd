@@ -1,0 +1,6 @@
+version: 1
+package: session
+description: "TTL 기반 사용자 상태 저장소 (login / cart 등). 백엔드는 Init 으로 주입하는 SessionModel (memory, redis 등 DB 가 아닌 것)."
+
+# 본 패키지는 query port 를 노출하지 않는다 (세션 백엔드는 DB 가 아니다 — 루트 README "DB 접근 금지").
+ports: []
