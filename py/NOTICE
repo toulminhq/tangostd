@@ -1,0 +1,74 @@
+tangostd (Python)
+Copyright (c) 2026 park-jun-woo
+
+This product is licensed under the MIT License. See the LICENSE file for the
+full license text.
+
+================================================================================
+This product includes software developed by third parties.
+================================================================================
+
+--------------------------------------------------------------------------------
+Python (PyPI package: tangostd)
+--------------------------------------------------------------------------------
+The following runtime dependencies (project.dependencies) are imported by the
+library code. Their transitive dependencies are distributed under their own
+licenses.
+
+* toulmin  (toulmin engine core, Python port)
+    License:     MIT
+    URL:         https://github.com/park-jun-woo/toulmin
+
+* bcrypt
+    License:     Apache-2.0
+    URL:         https://github.com/pyca/bcrypt
+    Used by:     auth
+
+* PyJWT
+    License:     MIT
+    URL:         https://github.com/jpadilla/pyjwt
+    Used by:     auth
+
+* cryptography
+    License:     Apache-2.0 OR BSD-3-Clause
+    URL:         https://github.com/pyca/cryptography
+    Used by:     crypto, mfa
+
+* pyotp
+    License:     MIT
+    URL:         https://github.com/pyauth/pyotp
+    Used by:     crypto
+
+* boto3
+    License:     Apache-2.0
+    URL:         https://github.com/boto/boto3
+    Used by:     file, storage
+
+* Pillow
+    License:     MIT-CMU (HPND)
+    URL:         https://github.com/python-pillow/Pillow
+    Used by:     image
+
+* Jinja2
+    License:     BSD-3-Clause
+    URL:         https://github.com/pallets/jinja
+    Used by:     mail
+
+* opentelemetry-api
+    License:     Apache-2.0
+    URL:         https://github.com/open-telemetry/opentelemetry-python
+    Used by:     queue
+
+* nh3
+    License:     MIT
+    URL:         https://github.com/messense/nh3
+    Used by:     text
+
+* python-slugify
+    License:     MIT
+    URL:         https://github.com/un33k/python-slugify
+    Used by:     text
+    Note:        depends on text-unidecode (Artistic License / GPL dual
+                 license).
+
+The optional "dev" dependency (pytest) is test-only and is not distributed.

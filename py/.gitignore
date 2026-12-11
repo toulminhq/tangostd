@@ -1,0 +1,8 @@
+/venv/
+/*.egg-info/
+/src/*.egg-info/
+**/__pycache__/
+
+# 로컬 도구/환경 상태 (커밋 안 함)
+/.venv/
+/.coverage

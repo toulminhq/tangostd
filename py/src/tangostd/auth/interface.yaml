@@ -1,0 +1,6 @@
+version: 1
+package: auth
+description: "JWT 발급/검증 + refresh token 회전 + 비밀번호 해싱. 순수 crypto (DB-free). refresh token 해시의 저장·폐기·사용자 조회는 호출하는 TANGO op 가 model 로 한다."
+
+# 본 패키지는 query port 를 노출하지 않는다 (DB 는 yongol model 이 맡는다 — 루트 README "DB 접근 금지").
+ports: []

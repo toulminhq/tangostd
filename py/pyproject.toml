@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tangostd"
+version = "0.10.0"
+description = "TANGO standard function packages for Python, built on the toulmin engine"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = [
+    # 개발 중에는 로컬 toulmin/py 포트를 참조한다(배포용 의존 방식은 미정).
+    "toulmin @ {root:parent:parent:uri}/toulmin/py",
+    "bcrypt>=4",            # auth
+    "PyJWT>=2.8",           # auth
+    "cryptography>=42",     # crypto, mfa
+    "pyotp>=2.9",           # crypto
+    "boto3>=1.34",          # file, storage
+    "Pillow>=10",           # image
+    "Jinja2>=3.1",          # mail
+    "opentelemetry-api>=1.20",  # queue
+    "nh3>=0.2",             # text
+    "python-slugify>=8",    # text
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tangostd"]
+exclude = ["**/test_*.py"]
+
+[tool.pytest.ini_options]
+# 설치 없이 시험을 돌리도록 tangostd와 로컬 toulmin 포트를 경로에 넣는다.
+pythonpath = ["src", "../../toulmin/py/src"]
+testpaths = ["src", "tests"]
