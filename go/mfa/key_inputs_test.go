@@ -18,7 +18,7 @@ func TestKeyInputs(t *testing.T) {
 	}{
 		{"missing key-env", toulmin.Backing{in("domain", "nisabit")}, "", "", true},
 		{"missing domain", toulmin.Backing{in("key-env", testKeyEnv)}, "", "", true},
-		{"both", keySpecs(), testKeyEnv, "nisabit", false},
+		{"both", keyBacking(), testKeyEnv, "nisabit", false},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

@@ -12,7 +12,7 @@ import (
 func TestBackupCodes(t *testing.T) {
 	t.Setenv(testKeyEnv, testKey)
 	ctx := toulmin.NewContext()
-	if err := GenerateBackupCodes(ctx, keySpecs(in("user-id", int64(5)), out("codes"), out("hashes"))); err != nil {
+	if err := GenerateBackupCodes(ctx, keyBacking(in("user-id", int64(5)), out("codes"), out("hashes"))); err != nil {
 		t.Fatal(err)
 	}
 	c, _ := ctx.Get("codes")
@@ -27,22 +27,22 @@ func TestBackupCodes(t *testing.T) {
 			t.Fatalf("bad code %q", code)
 		}
 		seen[code] = true
-		if err := HashBackupCode(ctx, keySpecs(in("user-id", int64(5)), in("code", " "+strings.ToUpper(code)+"\t"), out("hash"))); err != nil {
+		if err := HashBackupCode(ctx, keyBacking(in("user-id", int64(5)), in("code", " "+strings.ToUpper(code)+"\t"), out("hash"))); err != nil {
 			t.Fatal(err)
 		}
 		if got, _ := ctx.Get("hash"); got != hashes[i] {
 			t.Fatalf("hash of %q must ignore case and spacing", code)
 		}
-		_ = HashBackupCode(ctx, keySpecs(in("user-id", int64(6)), in("code", code), out("hash")))
+		_ = HashBackupCode(ctx, keyBacking(in("user-id", int64(6)), in("code", code), out("hash")))
 		if got, _ := ctx.Get("hash"); got == hashes[i] {
 			t.Fatal("hash must be bound to the user")
 		}
 	}
-	gen := keySpecs(in("user-id", int64(5)))
-	hash := keySpecs(in("user-id", int64(5)), in("code", "x"))
+	gen := keyBacking(in("user-id", int64(5)))
+	hash := keyBacking(in("user-id", int64(5)), in("code", "x"))
 	missingInputs(t, GenerateBackupCodes, gen)
 	missingInputs(t, HashBackupCode, hash)
-	if err := HashBackupCode(ctx, keySpecs(in("user-id", int64(5)), in("code", 1))); err == nil {
+	if err := HashBackupCode(ctx, keyBacking(in("user-id", int64(5)), in("code", 1))); err == nil {
 		t.Fatal("expected code type error")
 	}
 	if err := GenerateBackupCodes(ctx, append(gen, badOut("codes"))); err == nil {

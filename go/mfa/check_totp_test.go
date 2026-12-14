@@ -23,7 +23,7 @@ func TestCheckTotp(t *testing.T) {
 	defer func() { now = time.Now }()
 	step := fixed.Unix() / 30
 	check := func(uid int64, code string, last int64, rest ...toulmin.Spec) (bool, int64, error) {
-		backing := keySpecs(in("user-id", uid), in("secret-enc", enc), in("code", code), in("last-used-step", last), out("failed"), out("step"))
+		backing := keyBacking(in("user-id", uid), in("secret-enc", enc), in("code", code), in("last-used-step", last), out("failed"), out("step"))
 		err := CheckTotp(ctx, append(backing, rest...))
 		f, _ := ctx.Get("failed")
 		s, _ := ctx.Get("step")
@@ -50,7 +50,7 @@ func TestCheckTotp(t *testing.T) {
 	if _, _, err := check(43, totpCode(raw, step), 0); err == nil {
 		t.Fatal("a secret moved to another user must not decrypt")
 	}
-	all := keySpecs(in("user-id", int64(42)), in("secret-enc", enc), in("code", "000000"), in("last-used-step", int64(0)))
+	all := keyBacking(in("user-id", int64(42)), in("secret-enc", enc), in("code", "000000"), in("last-used-step", int64(0)))
 	for i := range all {
 		if err := CheckTotp(ctx, append(append(toulmin.Backing{}, all[:i]...), all[i+1:]...)); err == nil {
 			t.Fatalf("expected error without %s", all[i].(toulmin.InSpec).Name)

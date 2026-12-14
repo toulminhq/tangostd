@@ -1,5 +1,5 @@
 //ff:func feature=state type=rule control=sequence
-//ff:what TestIsExpired_EmptySpecs — tests IsExpired returns -1 with an input error when no expiry is given
+//ff:what TestIsExpired_EmptyBacking — tests IsExpired returns -1 with an input error when no expiry is given
 package state
 
 import (
@@ -8,7 +8,7 @@ import (
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
-func TestIsExpired_EmptySpecs(t *testing.T) {
+func TestIsExpired_EmptyBacking(t *testing.T) {
 	ctx := toulmin.NewContext()
 	got, evidence := IsExpired(ctx, toulmin.Backing{})
 	if got != -1 {

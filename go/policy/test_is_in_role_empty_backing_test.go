@@ -1,5 +1,5 @@
 //ff:func feature=policy type=rule control=sequence
-//ff:what TestIsInRole_EmptySpecs — covers IsInRole with no role criterion (neither RoleSpec nor input role)
+//ff:what TestIsInRole_EmptyBacking — covers IsInRole with no role criterion (neither RoleSpec nor input role)
 package policy
 
 import (
@@ -8,7 +8,7 @@ import (
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
-func TestIsInRole_EmptySpecs(t *testing.T) {
+func TestIsInRole_EmptyBacking(t *testing.T) {
 	ctx := toulmin.NewContext()
 	ctx.Set("user", &testUser{Role: "admin"})
 	ctx.Set("role", "admin")

@@ -15,7 +15,7 @@ func TestNewTotpSecret(t *testing.T) {
 	ctx := toulmin.NewContext()
 	args := toulmin.Backing{in("user-id", int64(42)), in("account-name", "a@b.c"), in("issuer", "nisabit")}
 	outs := toulmin.Backing{out("secret"), out("secret-enc"), out("otpauth-uri")}
-	if err := NewTotpSecret(ctx, keySpecs(append(append(toulmin.Backing{}, args...), outs...)...)); err != nil {
+	if err := NewTotpSecret(ctx, keyBacking(append(append(toulmin.Backing{}, args...), outs...)...)); err != nil {
 		t.Fatal(err)
 	}
 	secret, _ := ctx.Get("secret")
@@ -31,22 +31,22 @@ func TestNewTotpSecret(t *testing.T) {
 	if raw, err := b32.DecodeString(secret.(string)); err != nil || len(raw) != 20 {
 		t.Fatalf("secret %q: %v", secret, err)
 	}
-	all := keySpecs(args...)
+	all := keyBacking(args...)
 	for i := range all {
 		if err := NewTotpSecret(ctx, append(append(toulmin.Backing{}, all[:i]...), all[i+1:]...)); err == nil {
 			t.Fatalf("expected error without %s", all[i].(toulmin.InSpec).Name)
 		}
 	}
-	if err := NewTotpSecret(ctx, keySpecs(in("user-id", int64(0)), args[1], args[2])); err == nil {
+	if err := NewTotpSecret(ctx, keyBacking(in("user-id", int64(0)), args[1], args[2])); err == nil {
 		t.Fatal("expected error for user id 0")
 	}
 	for _, bad := range []string{"secret", "secret-enc", "otpauth-uri"} {
-		if err := NewTotpSecret(ctx, keySpecs(args[0], args[1], args[2], badOut(bad))); err == nil {
+		if err := NewTotpSecret(ctx, keyBacking(args[0], args[1], args[2], badOut(bad))); err == nil {
 			t.Fatalf("expected output error for %s", bad)
 		}
 	}
 	t.Setenv(testKeyEnv, "")
-	if err := NewTotpSecret(ctx, keySpecs(args...)); err == nil {
+	if err := NewTotpSecret(ctx, keyBacking(args...)); err == nil {
 		t.Fatal("missing key must be an error")
 	}
 }

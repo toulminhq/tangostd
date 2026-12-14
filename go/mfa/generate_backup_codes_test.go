@@ -20,7 +20,7 @@ func TestGenerateBackupCodesSkipsDuplicates(t *testing.T) {
 	rand.Reader = bytes.NewReader(stream)
 	defer func() { rand.Reader = saved }()
 	ctx := toulmin.NewContext()
-	if err := GenerateBackupCodes(ctx, keySpecs(in("user-id", int64(1)), out("codes"))); err != nil {
+	if err := GenerateBackupCodes(ctx, keyBacking(in("user-id", int64(1)), out("codes"))); err != nil {
 		t.Fatal(err)
 	}
 	c, _ := ctx.Get("codes")
