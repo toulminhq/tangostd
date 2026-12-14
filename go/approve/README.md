@@ -21,9 +21,10 @@ in := func(name, key string) toulmin.InSpec {
     return toulmin.InSpec{Name: name, Path: []string{key}}
 }
 
-g := toulmin.NewGraph("expense:manager")
+g := toulmin.NewGraph("expense:budget")
 budget := g.Rule(approve.IsUnderBudget).With(in("amount", "amount")).With(in("budget", "budget"))
-role := g.Rule(approve.HasApprovalRole).
+manager := toulmin.NewGraph("expense:manager")
+manager.Rule(approve.HasApprovalRole).
     With(in("approver-role", "approverRole")).
     With(&approve.ApproverSpec{Role: "manager"})
 frozen := g.Counter(approve.IsBudgetFrozen).With(in("budget", "budget"))
@@ -31,7 +32,9 @@ urgent := g.Except(approve.IsUrgent).With(in("request-metadata", "requestMetadat
 frozen.Attacks(budget)
 urgent.Attacks(frozen)
 
-f := approve.NewFlow("expense").AddStep("manager", g)
+f := approve.NewFlow("expense").
+    AddStep("manager", manager).
+    AddStep("budget", g)
 
 result, _ := f.Evaluate(req, func(step string) *approve.ApprovalContext {
     return &approve.ApprovalContext{
@@ -83,6 +86,8 @@ f := approve.NewFlow("expense").
     AddStep("finance", finGraph)
 ```
 
-- Steps run sequentially — all must pass (verdict > 0)
+- Steps run sequentially. Each must pass (verdict > 0).
+- Use a separate step for each required condition. In the Quick Start example, the manager role and the budget check are both mandatory.
+- The engine omits inactive warrants (rule verdict −1). An empty result rejects the step. When a step has multiple active warrants, the lowest final verdict determines its result. The trace includes all returned warrants in registration order.
 - Stops at first rejection
 - Each step gets its own `ApprovalContext` via `StepContextFunc`

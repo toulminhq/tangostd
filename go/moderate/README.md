@@ -4,6 +4,10 @@
 
 Content moderation framework built on toulmin defeats graph. Hate speech, spam, NSFW detection as rebuttals. News context, education, trusted users as defeaters. AI classifiers plug in via spec. Audit trail is built-in. Framework independent (net/http).
 
+## Combining results in Go
+
+The lowest verdict among active warrants determines the outcome. An empty result denies the request. Traced evaluations include all returned warrants. The engine omits inactive warrants, so registering independent positive rules does not require every condition to hold. For mandatory conditions, use a single warrant that checks them together or separate checks that must each pass.
+
 ## Install
 
 ```go

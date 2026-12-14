@@ -29,14 +29,15 @@ func GuardDebug(g *toulmin.Graph, ctxFn ContextFunc) func(http.Handler) http.Han
 				w.Write([]byte(`{"error":"forbidden"}`))
 				return
 			}
-			w.Header().Set("X-Policy-Verdict", formatVerdict(results[0].Verdict))
-			w.Header().Set("X-Policy-Trace", formatTrace(results[0].Trace))
-			if results[0].Verdict <= 0 {
+			verdict, trace := policyVerdict(results)
+			w.Header().Set("X-Policy-Verdict", formatVerdict(verdict))
+			w.Header().Set("X-Policy-Trace", formatTrace(trace))
+			if verdict <= 0 {
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusForbidden)
 				body, _ := json.Marshal(map[string]string{
 					"error": "forbidden",
-					"trace": formatTrace(results[0].Trace),
+					"trace": formatTrace(trace),
 				})
 				w.Write(body)
 				return

@@ -6,6 +6,20 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // Funcs lists the functions TANGO documents may call from this package.
 var Funcs = toulmin.Registry{
+	"CountExceeds": {Fn: CountExceeds, Usage: `
+in:
+  value: any
+  max: int64
+`},
+	"HasDuplicates": {Fn: HasDuplicates, Usage: `
+in:
+  list: any
+`},
+	"HasKey": {Fn: HasKey, Usage: `
+in:
+  value: any
+  key: string
+`},
 	"IsEmpty": {Fn: IsEmpty, Usage: `
 in:
   value: any

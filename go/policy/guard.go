@@ -22,7 +22,8 @@ func Guard(g *toulmin.Graph, ctxFn ContextFunc) func(http.Handler) http.Handler 
 				w.Write([]byte(`{"error":"policy evaluation failed"}`))
 				return
 			}
-			if len(results) == 0 || results[0].Verdict <= 0 {
+			verdict, _ := policyVerdict(results)
+			if verdict <= 0 {
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusForbidden)
 				w.Write([]byte(`{"error":"forbidden"}`))

@@ -64,7 +64,7 @@ The ssac runtime ported to the rule/do form. Only functions in each package's `v
 | `client` | — | `Describe` | — |
 | `config` | — | — | `Get`, `MustGet` |
 | `crypto` | `VerifyOTP` | `Encrypt`, `Decrypt`, `GenerateOTP`, `HashToken` | — |
-| `expression` | `IsEmpty`, `IsNotEmpty`, `Equals`, `NotEquals`, `EqualsIgnoreCase`, `NotEqualsIgnoreCase`, `IsIn`, `IsNotIn`, `IsGreaterThan`, `IsNotGreaterThan`, `IsLessThan`, `IsNotLessThan`, `IsAtLeast`, `IsNotAtLeast`, `IsAtMost`, `IsNotAtMost`, `IsTrue`, `IsNotTrue` | — | — |
+| `expression` | `CountExceeds`, `HasDuplicates`, `HasKey`, `IsEmpty`, `IsNotEmpty`, `Equals`, `NotEquals`, `EqualsIgnoreCase`, `NotEqualsIgnoreCase`, `IsIn`, `IsNotIn`, `IsGreaterThan`, `IsNotGreaterThan`, `IsLessThan`, `IsNotLessThan`, `IsAtLeast`, `IsNotAtLeast`, `IsAtMost`, `IsNotAtMost`, `IsTrue`, `IsNotTrue` | — | — |
 | `errors` | — | `Response` | `ServiceError`, `New`, `Wrap`, `WithDetails` |
 | `file` | — | `Upload`, `Download`, `Delete` | `Init`, `FileModel`, `NewLocalFile`, `NewS3File` |
 | `google` | — | `FetchTokeninfo`, `ValidateClaims` | `Init` |

@@ -19,13 +19,11 @@ func (f *Flags) EvaluateTrace(name string, uctx *UserContext) (*FeatureResult, e
 	if err != nil {
 		return nil, err
 	}
-	if len(results) == 0 {
-		return &FeatureResult{Name: name, Enabled: false, Verdict: -1}, nil
-	}
+	verdict, trace := flagVerdict(results)
 	return &FeatureResult{
 		Name:    name,
-		Enabled: results[0].Verdict > 0,
-		Verdict: results[0].Verdict,
-		Trace:   results[0].Trace,
+		Enabled: verdict > 0,
+		Verdict: verdict,
+		Trace:   trace,
 	}, nil
 }

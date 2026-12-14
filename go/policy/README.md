@@ -6,6 +6,10 @@ Policy judgment built on toulmin defeats graph. Authentication, authorization, I
 
 User is `any` — the framework does not impose a concrete User type. Field access is done via `RequestContext` fields.
 
+## Combining results in Go
+
+The lowest verdict among active warrants determines the outcome. An empty result denies the request. Traced evaluations include all returned warrants. The engine omits inactive warrants, so registering independent positive rules does not require every condition to hold. For mandatory conditions, use a single warrant that checks them together or separate checks that must each pass.
+
 ## Install
 
 ```go
@@ -21,14 +25,13 @@ in := func(name, key string) toulmin.InSpec {
 }
 
 g := toulmin.NewGraph("admin:users")
-auth := g.Rule(policy.IsAuthenticated).With(in("user", "user"))
 admin := g.Rule(policy.IsInRole).With(&policy.RoleSpec{Role: "admin"}).
     With(in("user", "user")).With(in("user-role", "role"))
 blocked := g.Counter(policy.IsIPInList).With(&policy.IPListSpec{Purpose: "blocklist"}).
     With(in("client-ip", "clientIP"))
 allowed := g.Except(policy.IsIPInList).With(&policy.IPListSpec{Purpose: "whitelist"}).
     With(in("client-ip", "clientIP"))
-blocked.Attacks(auth)
+blocked.Attacks(admin)
 allowed.Attacks(blocked)
 
 mux := http.NewServeMux()
@@ -130,8 +133,8 @@ r.GET("/admin", func(c *gin.Context) {
     ctx := toulmin.NewContext()
     ctx.Set("user", rc.User)          // the keys your rules' InSpecs point at
     ctx.Set("role", rc.Role)
-    results, _ := g.Evaluate(ctx)
-    if results[0].Verdict <= 0 {
+    results, err := g.Evaluate(ctx)
+    if err != nil || len(results) != 1 || results[0].Verdict <= 0 {
         c.AbortWithStatusJSON(403, gin.H{"error": "forbidden"})
         return
     }

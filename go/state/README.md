@@ -4,6 +4,10 @@
 
 State transition framework built on toulmin defeats graph. Each transition is a graph, exceptions are defeat edges, Mermaid diagrams are auto-generated.
 
+## Combining results in Go
+
+The lowest verdict among active warrants determines the outcome. An empty result denies the request. Traced evaluations include all returned warrants. The engine omits inactive warrants, so registering independent positive rules does not require every condition to hold. For mandatory conditions, use a single warrant that checks them together or separate checks that must each pass.
+
 ## Install
 
 ```go
@@ -21,8 +25,6 @@ in := func(name, key string) toulmin.InSpec {
 g := toulmin.NewGraph("proposal:accept")
 current := g.Rule(state.IsCurrentState).
     With(in("from", "from")).With(in("current-state", "currentState"))
-owner := g.Rule(state.IsOwner).
-    With(in("user-id", "userID")).With(in("resource-owner-id", "resourceOwnerID"))
 expired := g.Counter(state.IsExpired).With(&state.ExpirySpec{ExpiresAt: deadline})
 override := g.Except(isAdminOverride)
 expired.Attacks(current)

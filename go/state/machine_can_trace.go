@@ -20,14 +20,12 @@ func (m *Machine) CanTrace(req *TransitionRequest, tctx *TransitionContext) (*Tr
 	if err != nil {
 		return nil, err
 	}
-	if len(results) == 0 {
-		return &TraceResult{Verdict: -1, From: t.from, To: t.to, Event: t.event}, nil
-	}
+	verdict, trace := transitionVerdict(results)
 	return &TraceResult{
-		Verdict: results[0].Verdict,
+		Verdict: verdict,
 		From:    t.from,
 		To:      t.to,
 		Event:   t.event,
-		Trace:   results[0].Trace,
+		Trace:   trace,
 	}, nil
 }

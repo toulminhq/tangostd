@@ -15,8 +15,6 @@ func (f *Flags) IsEnabled(name string, uctx *UserContext) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if len(results) == 0 {
-		return false, nil
-	}
-	return results[0].Verdict > 0, nil
+	verdict, _ := flagVerdict(results)
+	return verdict > 0, nil
 }

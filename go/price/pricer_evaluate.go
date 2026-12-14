@@ -20,7 +20,7 @@ func (p *Pricer) Evaluate(req *PurchaseRequest, pctx *PriceContext) (*PriceResul
 			allTrace = append(allTrace, r.Trace...)
 		}
 		db, ok := r.Evidence.(*DiscountSpec)
-		if !ok || db == nil {
+		if r.Verdict <= 0 || !ok || db == nil {
 			continue
 		}
 		discount := calcDiscount(req.BasePrice, db)

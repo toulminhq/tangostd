@@ -16,8 +16,6 @@ func (m *Machine) Can(req *TransitionRequest, tctx *TransitionContext) (float64,
 	if err != nil {
 		return -1, err
 	}
-	if len(results) == 0 {
-		return -1, nil
-	}
-	return results[0].Verdict, nil
+	verdict, _ := transitionVerdict(results)
+	return verdict, nil
 }

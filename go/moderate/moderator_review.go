@@ -12,10 +12,7 @@ func (m *Moderator) Review(content *Content, cctx *ContentContext) (*ReviewResul
 	if err != nil {
 		return nil, err
 	}
-	if len(results) == 0 {
-		return &ReviewResult{Allowed: false, Verdict: -1, Action: ActionBlock}, nil
-	}
-	v := results[0].Verdict
+	v, trace := reviewVerdict(results)
 	var action Action
 	switch {
 	case v > 0.3:
@@ -29,6 +26,6 @@ func (m *Moderator) Review(content *Content, cctx *ContentContext) (*ReviewResul
 		Allowed: action == ActionAllow,
 		Verdict: v,
 		Action:  action,
-		Trace:   results[0].Trace,
+		Trace:   trace,
 	}, nil
 }

@@ -5,7 +5,8 @@ package approve
 import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // Evaluate runs all steps sequentially. All steps must pass (verdict > 0).
-// Stops at the first failing step.
+// Stops at the first failing step. Each required condition needs its own step
+// because the engine omits inactive warrants from the results.
 func (f *Flow) Evaluate(req *ApprovalRequest, ctxBuilder StepContextFunc) (*FlowResult, error) {
 	result := &FlowResult{Approved: true}
 	for _, step := range f.steps {
@@ -15,14 +16,7 @@ func (f *Flow) Evaluate(req *ApprovalRequest, ctxBuilder StepContextFunc) (*Flow
 		if err != nil {
 			return nil, err
 		}
-		var verdict float64
-		var trace []toulmin.TraceEntry
-		if len(results) > 0 {
-			verdict = results[0].Verdict
-			trace = results[0].Trace
-		} else {
-			verdict = -1
-		}
+		verdict, trace := stepVerdict(results)
 		result.Steps = append(result.Steps, StepResult{
 			Name:    step.Name,
 			Verdict: verdict,

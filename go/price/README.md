@@ -95,7 +95,7 @@ pricer := price.NewPricer(g, totalCap)  // totalCap optional
 result, err := pricer.Evaluate(req, ctx)
 ```
 
-1. Evaluates graph → collects activated discounts from evidence
+1. Collects discounts only when the final verdict is positive. A defeated discount stays in the trace and contributes nothing to the total.
 2. Computes each: BasePrice * Rate + Fixed, clamped by Min/Max
 3. Sums all discounts, applies totalCap if set
 4. Returns FinalPrice, TotalDiscount, AppliedDiscounts, Trace

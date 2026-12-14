@@ -2,11 +2,21 @@
 
 TANGO 조건식 규칙(`<조건> `이름` 이다`)이 하던 원자 판정을 rule 함수로 옮긴 패키지 (tango `pkg/eval` 조건식 평가기·`pkg/gen` `tangoCompareVal`에서 옮김).
 
-## 개요
+## 컬렉션 판정
+
+| Go RuleFunc | 입력 | 성립 조건 | Fact.Actual |
+|---|---|---|---|
+| `CountExceeds` | `value: any`, `max: int64` | 배열·슬라이스·맵의 원소 수가 음수 아닌 상한을 초과한다 | 실제 원소 수 |
+| `HasDuplicates` | `list: any` | 문자열 배열·슬라이스에서 같은 값이 다시 나온다 | 처음 반복된 문자열 또는 nil |
+| `HasKey` | `value: any`, `key: string` | 문자열 키 맵에 키가 있다. 값이 nil이나 false여도 성립한다 | 키 존재 여부 |
+
+세 함수는 성립 시 +1, 불성립 시 −1과 함께 `toulmin.Fact`를 반환한다. 필수 입력이 없거나 잘못된 경우 −1과 오류를 반환한다. 타입이 있는 nil 맵·슬라이스는 빈 컬렉션으로 다룬다. 문자열은 공백과 대소문자를 보존하며 숫자로 변환하지 않는다. `HasDuplicates`는 모든 원소가 문자열인 `[]any`도 지원한다.
+
+## 비교 규칙
 
 판정은 세 층으로 나뉜다. 원자 판정은 이 패키지의 rule이, 조합(그리고·또는·부정·근거·반박·예외)은 사안이, 결론은 evaluate가 맡는다. 그래서 논리(`그리고`·`또는`·`다음 중`)는 함수가 없고, 경로 사슬(`` `a` 의 `b` ``)은 인자의 맥락 참조(`맥락[…]` → `toulmin.CtxRef`)가 대신한다.
 
-의미는 tango의 지금 구현과 같다. `EqualsIgnoreCase`·`NotEqualsIgnoreCase`만 tango에 없는 판정이다(`%v` 꼴을 `strings.EqualFold`로 비교하고, 앞뒤 공백은 떼지 않는다. 근거의 연산자는 `equals ignoring case`).
+아래 비교 규칙은 tango의 현재 비교 방식을 따른다. `EqualsIgnoreCase`·`NotEqualsIgnoreCase`만 tango에 없는 판정이다(`%v` 꼴을 `strings.EqualFold`로 비교하고, 앞뒤 공백은 떼지 않는다. 근거의 연산자는 `equals ignoring case`).
 
 - 양쪽을 `fmt.Sprintf("%v", …)` 문자열로 바꿔 비교한다. 그래서 `int64(5)`는 `"5"`와 같고, `true`는 `"true"`와 같다.
 - 크기 비교는 양쪽 `%v` 꼴을 `float64`로 읽는다. 어느 한쪽이라도 숫자로 읽히지 않거나 `NaN`·무한(`"NaN"`, `"Inf"` 문자열 포함)이면 성립하지 않는다.
@@ -62,4 +72,4 @@ verdict, evidence := expression.IsIn(ctx, toulmin.Specs{
 
 ## 외부 의존성
 
-- `fmt`, `strconv`, `strings` (표준 라이브러리)
+- `fmt`, `reflect`, `strconv`, `strings`, `math` (표준 라이브러리)
