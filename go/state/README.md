@@ -40,7 +40,7 @@ verdict, _ := m.Can(req, ctx)
 
 ## Rules
 
-`func(ctx toulmin.Context, backing toulmin.Backing) (float64, any)` — +1 holds, -1 does not; evidence is nil or the input error. Rules read no fixed ctx keys: every runtime fact is a named input (`toulmin.InSpec`, a ctx path or a literal). A criterion input can also come as its typed Spec (TANGO criterion clause or Go `.With`), found by type among specs; the typed Spec wins.
+`func(ctx toulmin.Context, backing toulmin.Backing) (float64, any)` — +1 holds, -1 does not; evidence is nil or the input error. Rules read no fixed ctx keys: every runtime fact is a named input (`toulmin.InSpec`, a ctx path or a literal). A criterion input can also come as its typed Spec (TANGO criterion clause or Go `.With`), found by type in the backing; the typed Spec wins.
 
 | Rule | Inputs (`in:`) | Typed Spec | +1 when |
 |---|---|---|---|

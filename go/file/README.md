@@ -4,7 +4,7 @@
 
 ## 개요
 
-TANGO 문서는 `Funcs`에 등록된 do `Upload`·`Download`·`Delete`를 부른다. 세 do는 모두 `func(ctx toulmin.Context, backing toulmin.Backing) error` 꼴이며, 입력은 `specs`의 이름 붙은 in으로 받고 출력은 호출 자리가 선언한 out 경로에 `backing.Set`으로 쓴다. 오류를 돌려주면 업무가 멈춘다.
+TANGO 문서는 `Funcs`에 등록된 do `Upload`·`Download`·`Delete`를 부른다. 세 do는 모두 `func(ctx toulmin.Context, backing toulmin.Backing) error` 꼴이며, 입력은 `backing`의 이름 붙은 in으로 받고 출력은 호출 자리가 선언한 out 경로에 `backing.Set`으로 쓴다. 오류를 돌려주면 업무가 멈춘다.
 
 백엔드는 `FileModel` 인터페이스로 분리되어 있으며, 애플리케이션 부트스트랩에서 `file.Init(model)`을 호출해 패키지 기본 모델을 주입한다. 세 do는 이 기본 모델에 위임한다. Go `context.Context`는 `toulmin.GoContext(ctx)`로 얻는다(호스트가 요청 컨텍스트를 실어 보내면 그것, 아니면 `context.Background()`).
 

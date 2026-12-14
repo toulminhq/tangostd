@@ -20,9 +20,9 @@ Every rule and do function in the packages below follows this contract. New func
 | rule | `func(ctx toulmin.Context, backing toulmin.Backing) (float64, any)` | Judges only. Reads the context, never writes it. The verdict is in [-1, 1] (positive = holds); the second value is the evidence |
 | do | `func(ctx toulmin.Context, backing toulmin.Backing) error` | Executes. Writes only its declared outputs to the context. Failure is an `error` (`errors.ServiceError` when it carries HTTP meaning) |
 
-- **Input**: required via `toulmin.Arg[T](ctx, specs, "name")` (missing, absent path, unresolved `CtxRef` or nil is an error), optional via `toulmin.OptArg[T]` (missing or nil is the zero value). A required input for which nil is a meaningful value (comparison operands such as `expression.Equals`, `IsEmpty`) is read with `Specs.Get`. Values arrive as `InSpec{Name, Value}`; context references (`InSpec{Path}`, or `toulmin.CtxRef{Path}` anywhere inside a value) are resolved at read time.
+- **Input**: required via `toulmin.Arg[T](ctx, backing, "name")` (missing, absent path, unresolved `CtxRef` or nil is an error), optional via `toulmin.OptArg[T]` (missing or nil is the zero value). A required input for which nil is a meaningful value (comparison operands such as `expression.Equals`, `IsEmpty`) is read with `Backing.Get`. Values arrive as `InSpec{Name, Value}`; context references (`InSpec{Path}`, or `toulmin.CtxRef{Path}` anywhere inside a value) are resolved at read time.
 - **Output**: `backing.Set(ctx, "name", v)`. The actual context path is decided by the caller's `OutSpec{Name, Path}`.
-- **No hard-coded context keys.** All inputs and outputs go through specs. The only exception is the `response` package writing to `"response"` (`response.CtxKey`).
+- **No hard-coded context keys.** All inputs and outputs go through backing. The only exception is the `response` package writing to `"response"` (`response.CtxKey`).
 - **Registration**: one `var Funcs = toulmin.Registry{"F": {Fn: F, Usage: …}}` per package (R1, R3). Every exported rule and do must be in `Funcs`, and only what is in `Funcs` is callable from TANGO (R2, checked by `Registry.Check`).
 - **Usage**: YAML `in:`/`out:` mapping names to Go types. Names are lower-case kebab-case (`password-hash`). A single `"*": any` (`toulmin.WildcardName`) under `in:` accepts any input name.
 - **No value-returning `(any, error)` functions.** Results are emitted as do outputs. Rules are `(float64, any)`; the old `(bool, any)` form is deprecated and removed in the next cleanup.
@@ -53,7 +53,7 @@ Frameworks providing domain-specific rule functions and Spec types on top of the
 
 ## Runtime Packages (ported from ssac `pkg/`)
 
-The ssac runtime ported to the rule/do form. Only functions in each package's `var Funcs toulmin.Registry` are callable from TANGO (R2). Arguments and outputs are passed as `toulmin.InSpec`/`OutSpec`; functions read with `toulmin.Arg`, `OptArg`, `Specs.Get` and write with `Specs.Set`. Usage (YAML `in:`/`out:`, kebab-case name → Go type) lives in each `funcs.go`. A single `"*": any` under `in:` is a wildcard — it accepts any input name, so tango does not check argument names for that function (`response.JSON`).
+The ssac runtime ported to the rule/do form. Only functions in each package's `var Funcs toulmin.Registry` are callable from TANGO (R2). Arguments and outputs are passed as `toulmin.InSpec`/`OutSpec`; functions read with `toulmin.Arg`, `OptArg`, `Backing.Get` and write with `Backing.Set`. Usage (YAML `in:`/`out:`, kebab-case name → Go type) lives in each `funcs.go`. A single `"*": any` under `in:` is a wildcard — it accepts any input name, so tango does not check argument names for that function (`response.JSON`).
 
 | Package | rule | do | Go API |
 |---|---|---|---|
