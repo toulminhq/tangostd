@@ -13,7 +13,7 @@ def init(policy_path: str, ownerships: list[OwnershipMapping] | None) -> None:
 
     ownerships는 늘 저장한다. DISABLE_AUTHZ=1이면 정책을 읽지 않는다. policy_path가
     비면 OPA_POLICY_PATH를 쓴다. 둘 다 없거나 파일을 읽지 못하면 오류.
-    Python 포트에는 rego 평가기가 없어 Check를 옮기지 않았으므로, 읽은 정책은 저장만 한다.
+    저장한 정책은 Check가 OPA CLI로 평가한다.
     """
     _state["ownerships"] = ownerships
     if os.environ.get("DISABLE_AUTHZ") == "1":

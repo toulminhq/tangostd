@@ -2,6 +2,7 @@
 #include "feature_internal.h"
 
 #include <stdlib.h>
+#include "../internal/internal.h"
 #include <string.h>
 
 /* Flags: NewFlags, Register, IsEnabled, EvaluateTrace, List, buildFeatureContext, FeatureResult 해제 */
@@ -104,7 +105,7 @@ toulmin_error *tangostd_feature_flags_is_enabled(tangostd_feature_flags *f, cons
     if (err) return err;
     size_t n;
     const toulmin_eval_result *items = toulmin_results_items(res, &n);
-    *out = n > 0 && items[0].verdict > 0;
+    *out = n > 0 && tangostd__minimum(items, n) > 0;
     toulmin_results_destroy(res);
     toulmin_map_context_destroy(ctx);
     return NULL;
@@ -134,10 +135,12 @@ toulmin_error *tangostd_feature_flags_evaluate_trace(tangostd_feature_flags *f, 
         r->enabled = false;
         r->verdict = -1;
     } else {
-        r->enabled = items[0].verdict > 0;
-        r->verdict = items[0].verdict;
-        r->trace = items[0].trace;
-        r->n_trace = items[0].n_trace;
+        r->verdict = tangostd__minimum(items, n);
+        r->enabled = r->verdict > 0;
+        if (!tangostd__merge_trace(items, n, &r->trace, &r->n_trace)) {
+            tangostd_feature_feature_result_free(r);
+            return toulmin_errorf("out of memory");
+        }
     }
     *out = r;
     return NULL;
@@ -148,6 +151,7 @@ void tangostd_feature_feature_result_free(tangostd_feature_feature_result *r) {
     toulmin_results_destroy(r->results_);
     toulmin_map_context_destroy(r->ctx_);
     free(r->name);
+    free((void *)r->trace);
     free(r);
 }
 

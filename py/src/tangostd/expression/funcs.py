@@ -20,7 +20,34 @@ from .is_true import is_true
 from .is_not_true import is_not_true
 
 # Funcs: TANGO 문서가 이 패키지에서 부를 수 있는 함수 목록.
+from .collections import each, count_exceeds, has_key, has_duplicates, matches_pattern
+
 Funcs = Registry({
+    "Each": FuncEntry(fn=each, usage="""
+in:
+  items: any
+  do: any
+"""),
+    "CountExceeds": FuncEntry(fn=count_exceeds, usage="""
+in:
+  value: any
+  max: int64
+"""),
+    "HasKey": FuncEntry(fn=has_key, usage="""
+in:
+  value: any
+  key: string
+"""),
+    "HasDuplicates": FuncEntry(fn=has_duplicates, usage="""
+in:
+  list: any
+"""),
+    "MatchesPattern": FuncEntry(fn=matches_pattern, usage="""
+in:
+  value: string
+  pattern: string
+"""),
+
     "IsEmpty": FuncEntry(fn=is_empty, usage="""
 in:
   value: any

@@ -130,7 +130,20 @@ static void test_base64_time(void) {
     ASSERT_FALSE(tangostd__parse_rfc3339("2026-01-02 03:04:05Z", &t));
 }
 
+static void test_verdict(void) {
+    toulmin_trace_entry traces[]={{.name="one"},{.name="two"}};
+    toulmin_eval_result rows[]={{.verdict=0.8,.trace=traces,.n_trace=1},{.verdict=-0.5,.trace=traces+1,.n_trace=1}};
+    const toulmin_trace_entry *out=NULL;
+    size_t n=0;
+    ASSERT_TRUE(tangostd__minimum(NULL,0)==-1 && tangostd__minimum(rows,2)==-0.5);
+    ASSERT_TRUE(tangostd__merge_trace(rows,2,&out,&n) && n==2);
+    ASSERT_STR_EQ(out[0].name,"one");
+    ASSERT_STR_EQ(out[1].name,"two");
+    free((void *)out);
+}
+
 void run_tests(void) {
+    test_verdict();
     test_fmt_v();
     test_json_encode();
     test_json_decode();

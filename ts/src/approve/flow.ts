@@ -1,3 +1,4 @@
+import { minimum } from "../internal/verdict.js";
 import { newContext, type Context, type Graph, type TraceEntry } from "toulmin";
 import type { Budget, OrgTree } from "./types.js";
 
@@ -84,12 +85,7 @@ export class Flow {
     for (const step of this.steps) {
       const ctx = buildApproveContext(req, ctxBuilder(step.name));
       const results = step.graph.evaluate(ctx, { trace: true });
-      let verdict = -1;
-      let trace: TraceEntry[] = [];
-      if (results.length > 0) {
-        verdict = results[0].verdict;
-        trace = results[0].trace ?? [];
-      }
+      const { verdict, trace } = minimum(results);
       result.steps.push({ name: step.name, verdict, trace });
       if (verdict <= 0) {
         result.approved = false;

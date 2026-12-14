@@ -109,7 +109,7 @@ void                    tangostd_state_machine_free(tangostd_state_machine *m);
 toulmin_status tangostd_state_machine_add(tangostd_state_machine *m, const char *from, const char *event,
                                           const char *to, toulmin_graph *g);
 
-/* Can: 전이 가능 여부. *out_verdict에 첫 결과의 verdict(결과가 없으면 -1).
+/* Can: 전이 가능 여부. *out_verdict에 활성 결과의 최소 verdict(결과가 없으면 -1).
    등록되지 않은 전이("no transition registered for <from>:<event>")나 평가 오류는 오류 + *out_verdict = -1.
    오류는 호출자가 toulmin_error_free로 놓는다. */
 toulmin_error *tangostd_state_machine_can(tangostd_state_machine *m, const tangostd_state_transition_request *req,

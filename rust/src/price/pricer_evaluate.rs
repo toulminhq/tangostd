@@ -5,7 +5,7 @@ use super::calc_discount::calc_discount;
 use super::{DiscountSpec, PriceContext, PriceResult, Pricer, PurchaseRequest};
 
 impl Pricer {
-    /// 할인 그래프를 평가하고 최종 가격을 계산한다(Go `Pricer.Evaluate`). 증거가 `DiscountSpec`인
+    /// 할인 그래프를 평가하고 최종 가격을 계산한다(Go `Pricer.Evaluate`). 판정이 양수이고 증거가 `DiscountSpec`인
     /// 결과마다 할인액을 더하고, total_cap의 max(양수일 때)와 기준가로 합계를 자른다.
     pub fn evaluate(
         &self,
@@ -23,6 +23,9 @@ impl Pricer {
         let mut total_discount = 0.0;
         for r in &results {
             all_trace.extend(r.trace.iter().cloned());
+            if r.verdict <= 0.0 {
+                continue;
+            }
             let Some(db) = r
                 .evidence
                 .as_ref()

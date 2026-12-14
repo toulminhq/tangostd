@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from .._verdict import minimum
+
 from typing import Any
 
 from toulmin import EvalOption, MapContext
@@ -32,7 +34,7 @@ class Moderator:
         results = self.graph.evaluate(_build_moderate_context(content, cctx), EvalOption(trace=True))
         if not results:
             return ReviewResult(allowed=False, verdict=-1, action=Action.BLOCK)
-        v = results[0].verdict
+        v, trace = minimum(results)
         if v > 0.3:
             action = Action.ALLOW
         elif v > 0:
@@ -40,7 +42,7 @@ class Moderator:
         else:
             action = Action.BLOCK
         return ReviewResult(allowed=action is Action.ALLOW, verdict=v, action=action,
-                            trace=list(results[0].trace or []))
+                            trace=trace)
 
 
 def new_moderator(g: Any) -> Moderator:

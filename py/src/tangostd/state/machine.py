@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from .._verdict import minimum
+
 from toulmin import EvalOption, Graph
 
 from .build_state_context import _build_state_context
@@ -35,7 +37,7 @@ class Machine:
         results = t.graph.evaluate(_build_state_context(req, tctx))
         if not results:
             return -1.0
-        return results[0].verdict
+        return minimum(results)[0]
 
     def can_trace(self, req: TransitionRequest, tctx: TransitionContext) -> TraceResult:
         """추적을 켜고 전이를 평가한다(Go CanTrace). 오류는 can과 같게 던진다."""
@@ -43,8 +45,9 @@ class Machine:
         results = t.graph.evaluate(_build_state_context(req, tctx), EvalOption(trace=True))
         if not results:
             return TraceResult(verdict=-1.0, from_=t.from_, to=t.to, event=t.event)
-        return TraceResult(verdict=results[0].verdict, from_=t.from_, to=t.to, event=t.event,
-                           trace=results[0].trace)
+        v, trace = minimum(results)
+        return TraceResult(verdict=v, from_=t.from_, to=t.to, event=t.event,
+                           trace=trace)
 
     def mermaid(self) -> str:
         """등록된 전이로 Mermaid stateDiagram-v2 글을 만든다(Go Mermaid)."""

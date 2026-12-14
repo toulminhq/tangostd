@@ -1033,3 +1033,22 @@ fn test_threshold_spec_validate() {
         );
     }
 }
+
+#[test]
+fn disputed_second_warrant_rejects() {
+    let g = Graph::new("two");
+    g.rule(cycle_a).unwrap();
+    let r = g.rule(cycle_b).unwrap();
+    g.counter(|_: &dyn Context, _: &[Rc<dyn Spec>]| Ok((true, None)))
+        .unwrap()
+        .attacks(&r)
+        .unwrap();
+    let mut f = new_flow("test");
+    f.add_step("review", g);
+    let got = f
+        .evaluate(&ApprovalRequest::default(), &|_| ApprovalContext::default())
+        .unwrap();
+    assert!(!got.approved);
+    assert_eq!(got.steps[0].verdict, 0.0);
+    assert!(got.steps[0].trace.len() >= 3);
+}

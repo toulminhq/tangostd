@@ -1202,3 +1202,63 @@ fn test_nil_spoof() {
         assert_eq!(run(rule, &ctx, &specs).0, want, "{name}");
     }
 }
+
+#[test]
+fn collection_evidence() {
+    let c = MapContext::new();
+    let (v, f) = run(
+        has_duplicates,
+        &c,
+        &[lit("list", strs(&["a", "b", "a", "b"]))],
+    );
+    assert_eq!(v, 1.0);
+    assert_eq!(fmt_v(f.unwrap().actual.as_ref()), "a");
+    assert!(run(
+        has_duplicates,
+        &c,
+        &[lit("list", vec![s("a"), s("a"), rc(false)])]
+    )
+    .1
+    .is_none());
+    let m = AnyMap::from([("k".into(), nil())]);
+    assert_eq!(
+        run(has_key, &c, &[lit("value", m.clone()), ls("key", "k")]).0,
+        1.0
+    );
+    assert_eq!(
+        run(count_exceeds, &c, &[lit("value", m), lit("max", 0i64)]).0,
+        1.0
+    );
+    assert_eq!(
+        run(
+            matches_pattern,
+            &c,
+            &[ls("value", "abc"), ls("pattern", "^a")]
+        )
+        .0,
+        1.0
+    );
+    let (v, e) = matches_pattern(&c, &[ls("value", "abc"), ls("pattern", "[")]).unwrap();
+    assert_eq!(v, -1.0);
+    assert!(e.unwrap().is::<Box<dyn Error>>());
+}
+#[test]
+fn each_callback_stops_and_isolates() {
+    fn visit(c: &dyn toulmin::Context, b: &[Rc<dyn Spec>]) -> Result<(), Box<dyn Error>> {
+        assert!(c.get("seen").is_none());
+        c.set("seen", rc(true));
+        if toulmin::arg::<i64>(c, b, "item")? == 2 {
+            return Err("stop".into());
+        }
+        Ok(())
+    }
+    let err = each(
+        &MapContext::new(),
+        &[
+            lit("items", vec![1i64, 2, 3]),
+            lit("do", visit as toulmin::DoFn),
+        ],
+    )
+    .unwrap_err();
+    assert_eq!(err.to_string(), "Each[1]: stop");
+}

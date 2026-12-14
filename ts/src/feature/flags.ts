@@ -1,3 +1,4 @@
+import { minimum } from "../internal/verdict.js";
 import { newContext, type Context, type Graph, type TraceEntry } from "toulmin";
 
 /** UserContext holds the per-request facts a feature graph is evaluated against. */
@@ -49,14 +50,14 @@ export class Flags {
   }
 
   /**
-   * isEnabled evaluates the feature for uc: true when the first result's
+   * isEnabled evaluates the feature for uc: true when the minimum active
    * verdict is above 0; false when the graph yields no result. Throws when the
    * feature is not registered or evaluation fails.
    */
   isEnabled(name: string, uc: UserContext): boolean {
     const results = this.graph(name).evaluate(buildFeatureContext(name, uc));
     if (results.length === 0) return false;
-    return results[0].verdict > 0;
+    return minimum(results).verdict > 0;
   }
 
   /**
@@ -66,7 +67,8 @@ export class Flags {
   evaluateTrace(name: string, uc: UserContext): FeatureResult {
     const results = this.graph(name).evaluate(buildFeatureContext(name, uc), { trace: true });
     if (results.length === 0) return { name, enabled: false, verdict: -1, trace: [] };
-    return { name, enabled: results[0].verdict > 0, verdict: results[0].verdict, trace: results[0].trace ?? [] };
+    const { verdict, trace } = minimum(results);
+    return { name, enabled: verdict > 0, verdict, trace };
   }
 
   /** list returns the enabled feature names in registration order. Throws on the first failure. */

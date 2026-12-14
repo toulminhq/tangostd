@@ -113,7 +113,7 @@ tangostd_approve_flow *tangostd_approve_new_flow(const char *name);
 tangostd_approve_flow *tangostd_approve_flow_add_step(tangostd_approve_flow *f, const char *name, toulmin_graph *g);
 void                   tangostd_approve_flow_free(tangostd_approve_flow *f);
 
-/* StepResult: 단계 판정 결과. trace는 이 결과가 소유한 평가 결과(results)의 첫 항목 trace를 가리킨다
+/* StepResult: 단계 판정 결과. trace는 이 결과가 소유한 평가 결과(results)의 전체 trace를 순서대로 합친다
    (결과가 없으면 NULL). results·ctx는 FlowResult가 소유한다(trace의 evidence·ground가 가리키는 것). */
 typedef struct tangostd_approve_step_result {
     char                      *name;

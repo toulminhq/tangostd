@@ -1,4 +1,4 @@
-import { FuncKind, specsGet, type Context, type Registry, type Specs } from "toulmin";
+import { InSpec, newContext, arg, FuncKind, specsGet, type Context, type Registry, type Specs } from "toulmin";
 import { decide, judge } from "./judge.js";
 
 export function IsEmpty(ctx: Context, specs: Specs): [number, unknown] {
@@ -89,10 +89,95 @@ in:
   value: any
   list: any
 `;
+function dictionary(x: unknown): x is Record<string, unknown> {
+  return x !== null && typeof x === "object" && [null, Object.prototype].includes(Object.getPrototypeOf(x));
+}
+
+export function CountExceeds(ctx: Context, specs: Specs): [number, unknown] {
+  try {
+    const value = arg(ctx, specs, "value"), max = arg(ctx, specs, "max");
+    if (typeof max !== "number" || !Number.isSafeInteger(max) || max < 0) throw new Error("max must be a nonnegative integer");
+    const count = Array.isArray(value) ? value.length : value instanceof Map ? value.size :
+      dictionary(value) ? Object.keys(value).length : undefined;
+    if (count === undefined) throw new Error("value must be an array or map");
+    return [count > max ? 1 : -1, { where: "value", expected: "count exceeds " + max, actual: count }];
+  } catch (e) { return [-1, e]; }
+}
+
+export function HasDuplicates(ctx: Context, specs: Specs): [number, unknown] {
+  try {
+    const list = arg(ctx, specs, "list");
+    if (!Array.isArray(list)) throw new Error("list must be a string collection");
+    const seen = new Set<string>();
+    let actual: string | null = null;
+    for (const [i, name] of list.entries()) {
+      if (typeof name !== "string") throw new Error("list[" + i + "] must be a string");
+      if (seen.has(name)) actual ??= name;
+      seen.add(name);
+    }
+    return [actual === null ? -1 : 1, { where: "list", expected: "duplicate string", actual }];
+  } catch (e) { return [-1, e]; }
+}
+
+export function HasKey(ctx: Context, specs: Specs): [number, unknown] {
+  try {
+    const value = arg(ctx, specs, "value"), key = arg(ctx, specs, "key");
+    if (typeof key !== "string") throw new Error("key must be a string");
+    if (value instanceof Map ? [...value.keys()].some(k => typeof k !== "string") : !dictionary(value)) {
+      throw new Error("value must be a map with string keys");
+    }
+    const actual = value instanceof Map ? value.has(key) : Object.hasOwn(value as object, key);
+    return [actual ? 1 : -1, { where: "value", expected: "has key " + key, actual }];
+  } catch (e) { return [-1, e]; }
+}
+
+export function MatchesPattern(ctx: Context, specs: Specs): [number, unknown] {
+  try {
+    const value = arg(ctx, specs, "value"), pattern = arg(ctx, specs, "pattern");
+    if (typeof value !== "string" || typeof pattern !== "string") throw new Error("expected string value and pattern");
+    return [new RegExp(pattern, "u").test(value) ? 1 : -1, value];
+  } catch (e) { return [-1, e]; }
+}
+
+export async function Each(ctx: Context, specs: Specs): Promise<void> {
+  const items = arg(ctx, specs, "items"), callback = arg(ctx, specs, "do");
+  if (!Array.isArray(items) || typeof callback !== "function") throw new Error("Each: expected array and callback");
+  for (const [index, item] of items.entries()) {
+    const child = newContext();
+    child.set("item", item);
+    try { await callback(child, [new InSpec({ name: "item", path: ["item"] })]); }
+    catch (cause) { throw new Error("Each[" + index + "]: " + cause, { cause }); }
+  }
+}
+
 const rule = FuncKind.Rule;
 
 /** Funcs lists the functions TANGO documents may call from this package. */
 export const Funcs: Registry = {
+  Each: { fn: Each, kind: FuncKind.Do, usage: `
+in:
+  items: any
+  do: any
+` },
+  CountExceeds: { fn: CountExceeds, kind: FuncKind.Rule, usage: `
+in:
+  value: any
+  max: int64
+` },
+  MatchesPattern: { fn: MatchesPattern, kind: FuncKind.Rule, usage: `
+in:
+  value: string
+  pattern: string
+` },
+  HasDuplicates: { fn: HasDuplicates, kind: FuncKind.Rule, usage: `
+in:
+  list: any
+` },
+  HasKey: { fn: HasKey, kind: FuncKind.Rule, usage: `
+in:
+  value: any
+  key: string
+` },
   IsEmpty: { fn: IsEmpty, kind: rule, usage: value },
   IsNotEmpty: { fn: IsNotEmpty, kind: rule, usage: value },
   Equals: { fn: Equals, kind: rule, usage: valueTarget },

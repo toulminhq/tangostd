@@ -47,10 +47,11 @@ expression.Funcs["IsEmpty"].fn is expression.is_empty  # True
 - `mail` templates use Jinja2 syntax (`{{ name }}`), not Go template syntax (`{{.name}}`).
 - Usage strings keep the Go type names (`int64`, `time.Time`, …). The matching Python types are `int`, `datetime` and so on.
 
+`authz.Check` uses the OPA v1 executable on PATH and denies access when evaluation fails. `MatchesPattern` uses google-re2.
+
 ## Not ported
 
 - `pgtypex`: pgx value conversion helpers for generated Go code. It has no rule or do.
-- `authz.Check`: needs an OPA rego engine, and no usable Python one is available. `authz.init`, `ownerships` and `OwnershipMapping` are ported.
 - net/http and gin parts:
   - `policy.Guard`, `GuardDebug`, `ContextFunc` and `RequestContext`.
   - `feature.Inject`, `Require` and `ActiveFeatures`.

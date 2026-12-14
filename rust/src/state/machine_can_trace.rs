@@ -25,10 +25,7 @@ impl Machine {
             ..Default::default()
         };
         let results = t.graph.evaluate(&ctx, Some(&opt))?;
-        let (verdict, trace) = match results.into_iter().next() {
-            Some(r) => (r.verdict, r.trace),
-            None => (-1.0, Vec::new()),
-        };
+        let (verdict, trace) = crate::internal::active_verdict(results);
         Ok(TraceResult {
             verdict,
             from: t.from.clone(),

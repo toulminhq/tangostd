@@ -103,7 +103,7 @@ static void test_funcs(void) {
     if (e) fprintf(stderr, "%s\n", toulmin_error_message(e));
     ASSERT_NULL(e);
     toulmin_error_free(e);
-    ASSERT_TRUE(tangostd_expression_funcs.n == 18);
+    ASSERT_TRUE(tangostd_expression_funcs.n == 23);
 }
 
 /* TestCompareNumeric */
@@ -656,7 +656,52 @@ static void test_numeric_op(void) {
         ASSERT_TRUE(tangostd__expression_numeric_op(c[i].op, c[i].fv, c[i].tv) == c[i].want);
 }
 
+static int visits;
+static toulmin_error *visit(toulmin_context *ctx,toulmin_spec *const *a,size_t n,void *data) {
+    (void)data;
+    ASSERT_NULL(ctx->get(ctx,"parent"));
+    toulmin_value *x=NULL;
+    toulmin_error *e=toulmin_arg(ctx,a,n,"item",TOULMIN_VALUE_STRING,&x);
+    ASSERT_NULL(e);
+    toulmin_value_release(x);
+    visits++;
+    return visits==2?toulmin_errorf("stop"):NULL;
+}
+static void test_collections(void) {
+    toulmin_context *ctx=toulmin_map_context_create();
+    ctx->set(ctx,"parent",&visits);
+    toulmin_value *map=toulmin_value_map();
+    toulmin_value_map_set(map,"flag",NULL);
+    toulmin_func_entry entry={"Visit",NULL,visit,NULL};
+    toulmin_spec *a[]={
+        toulmin_in_spec_value("value",map),toulmin_in_spec_value("key",S("flag")),
+        toulmin_in_spec_value("max",I(0)),toulmin_in_spec_value("list",LIST(2,S("a"),S("a"))),
+        toulmin_in_spec_value("items",LIST(3,S("a"),S("b"),S("c"))),
+        toulmin_in_spec_value("do",toulmin_value_ptr("toulmin.FuncEntry",&entry,NULL)),
+        toulmin_in_spec_value("value",S("a1")),toulmin_in_spec_value("pattern",S("^[a-z][0-9]$")),
+        toulmin_in_spec_value("list",LIST(3,S("a"),S("a"),I(1)))
+    };
+    void *ev=NULL;
+    double v;
+    ASSERT_TRUE(!tangostd_expression_has_key(ctx,a,2,NULL,&v,&ev) && v==1);
+    toulmin_value_release(ev);
+    ASSERT_TRUE(!tangostd_expression_count_exceeds(ctx,a,3,NULL,&v,&ev) && v==1);
+    toulmin_value_release(ev);
+    ASSERT_TRUE(!tangostd_expression_has_duplicates(ctx,a,4,NULL,&v,&ev) && v==1);
+    toulmin_value_release(ev);
+    ASSERT_TRUE(!tangostd_expression_has_duplicates(ctx,a+8,1,NULL,&v,&ev) && v==-1 && toulmin_value_as_error(ev));
+    toulmin_value_release(ev);
+    ASSERT_TRUE(!tangostd_expression_matches_pattern(ctx,a+6,2,NULL,&v,&ev) && v==1);
+    toulmin_value_release(ev);
+    toulmin_error *e=tangostd_expression_each(ctx,a+4,2,NULL);
+    ASSERT_TRUE(e && visits==2 && strstr(toulmin_error_message(e),"Each[1]"));
+    toulmin_error_free(e);
+    for (int i=0;i<9;i++) toulmin_spec_free(a[i]);
+    toulmin_map_context_destroy(ctx);
+}
+
 void run_tests(void) {
+    test_collections();
     test_funcs();
     test_compare_numeric();
     test_compare();

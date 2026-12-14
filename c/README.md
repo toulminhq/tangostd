@@ -80,15 +80,20 @@ The port follows C conventions and does not add an abstraction layer to hide the
 - **Pagination:** C has no generics, so `Page`/`Cursor` items are `toulmin_value` lists.
 - **redact:** `ReplaceAttr` is not an slog closure. It is a function that takes a (key, value) pair.
 
-## Not ported
+## C adapters
+
+- `expression.Each` accepts a pointer to a `toulmin_func_entry` tagged `toulmin.FuncEntry`. It runs the action in an isolated context for each item. `MatchesPattern` accepts POSIX extended expressions. Go-specific regular expression syntax may differ.
+- `authz.Check` uses `OPA_POLICY_PATH` and the `opa` CLI on PATH. Missing OPA, a failed query or a missing policy denies with error evidence. The Go development bypass `DISABLE_AUTHZ=1` is honored. Claims and owners use maps.
+- `storage` and `mail` take a `tangostd_storage_transport` or `tangostd_mail_transport` as user_data. The host handles S3 requests, signing and SMTP. The mail template subset handles dot and field substitutions. Account and security notifications preserve the Go best-effort delivery policy.
+- `image` loads `libgd.so.3` for PNG, GIF and JPEG input. It bounds the image size before decoding and center-crops with GD resampling. Output pixels can differ from Go Lanczos.
+- `text.GenerateSlug` uses iconv transliteration. `SanitizeHTML` preserves a conservative formatting subset and strips attributes.
+- Approval, feature, moderation and state adapters use the minimum active verdict and concatenate traces. Pricing applies only positive verdicts.
+
+## Other Go helpers outside the callable registries
 
 | Package | Not ported | Why |
 |---|---|---|
-| mail | all 4 Funcs | They call `net/smtp` directly with no injection point. No C SMTP library (such as libcurl) is installed. |
-| storage | all 3 Funcs | AWS SDK (S3) |
-| image | all 2 Funcs | No libpng, libjpeg or libgd development headers are installed. |
-| authz | Check, Init, Ownerships, OwnershipMapping | OPA/rego |
-| text | GenerateSlug, SanitizeHTML | No C equivalent of gosimple/slug or bluemonday is installed. |
+| authz | Init, Ownerships, OwnershipMapping | Policy files are selected via environment. |
 | pgtypex | whole package | pgx/oapi type conversion |
 | policy | Guard, GuardDebug, ContextFunc, RequestContext | net/http |
 | feature | ActiveFeatures, Inject, Require, ContextFunc | net/http |

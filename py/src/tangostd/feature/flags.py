@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from .._verdict import minimum
+
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -55,13 +57,13 @@ class Flags:
         return g
 
     def is_enabled(self, name: str, uctx: UserContext) -> bool:
-        """기능이 켜져 있는지(첫 결과의 verdict > 0, 결과 없으면 False, Go IsEnabled).
+        """기능이 켜져 있는지(활성 결과의 최소 verdict > 0, 결과 없으면 False, Go IsEnabled).
         등록되지 않은 이름은 KeyError, 그래프 평가 오류는 그대로 던진다."""
         g = self._graph(name)
         results = g.evaluate(_build_feature_context(name, uctx))
         if not results:
             return False
-        return results[0].verdict > 0
+        return minimum(results)[0] > 0
 
     def evaluate_trace(self, name: str, uctx: UserContext) -> FeatureResult:
         """기능 판정 결과를 trace와 함께 돌려준다(Go EvaluateTrace). 결과가 없으면
@@ -70,8 +72,8 @@ class Flags:
         results = g.evaluate(_build_feature_context(name, uctx), EvalOption(trace=True))
         if not results:
             return FeatureResult(name=name, enabled=False, verdict=-1)
-        r = results[0]
-        return FeatureResult(name=name, enabled=r.verdict > 0, verdict=r.verdict, trace=list(r.trace or []))
+        v, trace = minimum(results)
+        return FeatureResult(name=name, enabled=v > 0, verdict=v, trace=trace)
 
     def list(self, uctx: UserContext) -> list[str]:
         """켜진 기능 이름을 등록 순서대로 돌려준다(Go List). 오류는 그대로 던진다."""

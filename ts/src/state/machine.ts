@@ -1,3 +1,4 @@
+import { minimum } from "../internal/verdict.js";
 import { newContext, type Context, type Graph, type TraceEntry } from "toulmin";
 
 /** TransitionRequest represents a state transition request. */
@@ -74,7 +75,7 @@ export class Machine {
     const t = this.lookup(req);
     const results = t.graph.evaluate(buildStateContext(req, tctx));
     if (results.length === 0) return -1;
-    return results[0].verdict;
+    return minimum(results).verdict;
   }
 
   /** canTrace evaluates the transition with full trace. Throws like can. */
@@ -82,7 +83,7 @@ export class Machine {
     const t = this.lookup(req);
     const results = t.graph.evaluate(buildStateContext(req, tctx), { trace: true });
     if (results.length === 0) return { verdict: -1, from: t.from, to: t.to, event: t.event, trace: [] };
-    return { verdict: results[0].verdict, from: t.from, to: t.to, event: t.event, trace: results[0].trace ?? [] };
+    return { ...minimum(results), from: t.from, to: t.to, event: t.event };
   }
 
   /** mermaid returns a Mermaid stateDiagram-v2 string from registered transitions. */

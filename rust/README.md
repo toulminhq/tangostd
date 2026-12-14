@@ -47,6 +47,20 @@ assert_eq!(verdict, 1.0);
 assert!(tangostd::expression::FUNCS.0.contains_key("IsEmpty"));
 ```
 
+## Collection and policy rules
+
+`expression` includes `CountExceeds`, `HasKey`, `HasDuplicates`, `MatchesPattern` and
+the `Each` action. Invalid predicate inputs return −1 and an error as evidence.
+Use Rust regex syntax for patterns. `Each` takes a `toulmin::DoFn` callback
+and provides just the current `item` in a fresh context. The first callback
+error stops iteration and includes the item index.
+
+Approval steps, feature flags, moderation and state transitions take the
+minimum verdict across active warrants and retain all their traces. An
+empty result denies. Put independent required conditions in separate approval
+steps because the engine omits inactive warrants. Pricing applies discounts
+only for positive verdicts.
+
 ## Value types
 
 | Go | Rust |
@@ -75,7 +89,7 @@ assert!(tangostd::expression::FUNCS.0.contains_key("IsEmpty"));
 | HTML sanitize, slug (text) | `ammonia`, `slug` |
 | Image (image) | `image` |
 | JSON, random, encoding, logging | `serde_json`, `rand`, `base64`, `hex`, `log` |
-| Regex (NoDB tests only, dev-dependency) | `regex` |
+| Regex (MatchesPattern and NoDB tests) | `regex` |
 
 ## Differences from Go
 

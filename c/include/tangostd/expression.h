@@ -2,7 +2,7 @@
 #define TANGOSTD_EXPRESSION_H
 
 /* tangostd expression — Go github.com/toulminhq/tangostd/go/expression 대응.
-   TANGO 조건식의 원자 판정 rule 18개. 모두 toulmin_verdict_func 꼴이고 언제나 TOULMIN_OK를 돌려준다.
+   TANGO 조건식의 원자 판정 rule 22개. 모두 toulmin_verdict_func 꼴이고 언제나 TOULMIN_OK를 돌려준다.
    *out_verdict는 +1(성립) 또는 -1(불성립), *out_evidence는 toulmin_fact 맵
    {Where: "value", Expected: "<연산자>" 또는 "<연산자> <우변 %v>", Actual: value 또는 nil}
    (toulmin_value *, 호출자가 toulmin_value_release로 놓는다). 부정형도 근거를 뒤집지 않는다.
@@ -21,6 +21,19 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+/* Each: pass a pointer to a toulmin_func_entry with do_fn via
+   toulmin_value_ptr("toulmin.FuncEntry", &entry, NULL). */
+toulmin_error *tangostd_expression_each(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+        void *user_data);
+toulmin_status tangostd_expression_matches_pattern(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+        void *user_data, double *out_verdict, void **out_evidence);
+toulmin_status tangostd_expression_count_exceeds(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+        void *user_data, double *out_verdict, void **out_evidence);
+toulmin_status tangostd_expression_has_duplicates(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+        void *user_data, double *out_verdict, void **out_evidence);
+toulmin_status tangostd_expression_has_key(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+        void *user_data, double *out_verdict, void **out_evidence);
 
 /* in: value any */
 toulmin_status tangostd_expression_is_empty(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,

@@ -11,6 +11,7 @@ license = "MIT"
 dependencies = [
     # 개발 중에는 로컬 toulmin/py 포트를 참조한다(배포용 의존 방식은 미정).
     "toulmin @ {root:parent:parent:uri}/toulmin/py",
+    "google-re2>=1.1",
     "bcrypt>=4",            # auth
     "PyJWT>=2.8",           # auth
     "cryptography>=42",     # crypto, mfa

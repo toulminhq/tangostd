@@ -2,6 +2,7 @@
 #include "approve_internal.h"
 
 #include <stdlib.h>
+#include "../internal/internal.h"
 #include <string.h>
 
 /* ctx에 값을 넣는다(v를 가져간다). v가 NULL(할당 실패)이면 false. */
@@ -83,6 +84,7 @@ void tangostd_approve_flow_free(tangostd_approve_flow *f) {
 void tangostd_approve_flow_result_free(tangostd_approve_flow_result *r) {
     if (!r) return;
     for (size_t i = 0; i < r->n_steps; i++) {
+        free((void *)r->steps[i].trace);
         free(r->steps[i].name);
         toulmin_results_destroy(r->steps[i].results);
         toulmin_map_context_destroy(r->steps[i].ctx);
@@ -130,9 +132,11 @@ toulmin_error *tangostd_approve_flow_evaluate(const tangostd_approve_flow *f,
         size_t n = 0;
         const toulmin_eval_result *items = toulmin_results_items(sr->results, &n);
         if (n > 0) {
-            sr->verdict = items[0].verdict;
-            sr->trace = items[0].trace;
-            sr->n_trace = items[0].n_trace;
+            sr->verdict = tangostd__minimum(items, n);
+            if (!tangostd__merge_trace(items, n, &sr->trace, &sr->n_trace)) {
+                tangostd_approve_flow_result_free(result);
+                return toulmin_errorf("out of memory");
+            }
         } else {
             sr->verdict = -1;
         }

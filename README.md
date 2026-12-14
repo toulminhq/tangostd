@@ -8,7 +8,7 @@
 The TANGO standard function packages. Rule and do functions called from TANGO business documents, plus their Go APIs, built on the [toulmin](https://github.com/toulminhq/toulmin) engine. The engine core (the `toulmin` package) stays in the toulmin repository.
 
 - Module: `github.com/toulminhq/tangostd/go`
-- Go packages live directly under the `go/` folder, e.g. `github.com/toulminhq/tangostd/go/response`. Ports to other languages go in `ts/`, `py/`, `c/`, `rust/` (none yet).
+- Go packages live directly under the `go/` folder, e.g. `github.com/toulminhq/tangostd/go/response`. Native ports live in `ts/`, `py/`, `c/` and `rust/`. Their READMEs describe runtime dependencies.
 - Moved from toulmin `go/pkg/` (commit `10d098f`).
 
 ## Function Contract

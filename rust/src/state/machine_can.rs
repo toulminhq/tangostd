@@ -6,7 +6,7 @@ use super::transition_context::TransitionContext;
 use super::transition_request::TransitionRequest;
 
 impl Machine {
-    /// 전이가 허용되는지 판정해 첫 warrant의 verdict를 돌려준다. 결과가 없으면 -1.
+    /// 전이가 허용되는지 판정해 활성 warrant의 최저 verdict를 돌려준다. 결과가 없으면 -1.
     /// 등록되지 않은 전이나 평가 오류는 `Err`(Go는 `-1, err`).
     pub fn can(
         &self,
@@ -19,6 +19,6 @@ impl Machine {
         };
         let ctx = build_state_context(req, tctx);
         let results = t.graph.evaluate(&ctx, None)?;
-        Ok(results.first().map_or(-1.0, |r| r.verdict))
+        Ok(crate::internal::active_verdict(results).0)
     }
 }

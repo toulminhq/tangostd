@@ -97,4 +97,7 @@ toulmin_error *tangostd__opt_strings(toulmin_context *ctx, toulmin_spec *const *
 /* 문자열 목록 해제 도우미 */
 void tangostd__free_strv(char **v, size_t n);
 
+double tangostd__minimum(const toulmin_eval_result *items, size_t n);
+bool tangostd__merge_trace(const toulmin_eval_result *items, size_t n, const toulmin_trace_entry **out, size_t *len);
+
 #endif /* TANGOSTD_INTERNAL_H */

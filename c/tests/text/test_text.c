@@ -74,7 +74,25 @@ static void test_truncate_text(void) {
     toulmin_spec_free(out);
 }
 
+static void test_transforms(void) {
+    toulmin_context *c=new_ctx();
+    const char *path[]={"out"};
+    toulmin_spec *a[]={
+        toulmin_in_spec_value("text",toulmin_value_string("Hello World!")),
+        toulmin_out_spec("slug",path,1),
+        toulmin_in_spec_value("html",toulmin_value_string("<p onclick='x()'>hi</p><script>evil()</script>")),
+        toulmin_out_spec("sanitized",path,1)
+    };
+    ASSERT_NULL(tangostd_text_generate_slug(c,a,2,NULL));
+    ASSERT_STR_EQ(toulmin_value_as_string(c->get(c,"out"),NULL),"hello-world");
+    ASSERT_NULL(tangostd_text_sanitize_html(c,a+2,2,NULL));
+    ASSERT_STR_EQ(toulmin_value_as_string(c->get(c,"out"),NULL),"<p>hi</p>");
+    for (int i=0;i<4;i++) toulmin_spec_free(a[i]);
+    toulmin_map_context_destroy(c);
+}
+
 void run_tests(void) {
+    test_transforms();
     test_funcs();
     test_truncate_text();
 }

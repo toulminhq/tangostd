@@ -3,6 +3,11 @@
 
 /* Funcs — expression 패키지의 TANGO 호출 함수 (Go funcs.go와 같은 이름·Usage) */
 static const toulmin_func_entry entries[] = {
+    {"Each", NULL, tangostd_expression_each, "\nin:\n  items: any\n  do: any\n"},
+    {"MatchesPattern", tangostd_expression_matches_pattern, NULL, "\nin:\n  value: string\n  pattern: string\n"},
+    {"CountExceeds", tangostd_expression_count_exceeds, NULL, "\nin:\n  value: any\n  max: int64\n"},
+    {"HasDuplicates", tangostd_expression_has_duplicates, NULL, "\nin:\n  list: any\n"},
+    {"HasKey", tangostd_expression_has_key, NULL, "\nin:\n  value: any\n  key: string\n"},
     {"IsEmpty", tangostd_expression_is_empty, NULL, "\n"
      "in:\n"
      "  value: any\n"},

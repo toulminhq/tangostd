@@ -1,7 +1,8 @@
-"""authz — OPA 정책 인가(Go tangostd/authz)의 언어 중립 부분. rule Check는 옮기지 않았다."""
+"""authz — OPA 정책 인가(Go tangostd/authz)의 OPA CLI 연동."""
+from .check import check
 from .funcs import Funcs
 from .init import init
 from .ownership_mapping import OwnershipMapping
 from .ownerships import ownerships
 
-__all__ = ["Funcs", "OwnershipMapping", "init", "ownerships"]
+__all__ = ['check', "Funcs", "OwnershipMapping", "init", "ownerships"]

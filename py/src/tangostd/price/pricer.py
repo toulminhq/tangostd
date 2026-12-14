@@ -43,7 +43,7 @@ class Pricer:
             if r.trace:
                 all_trace.extend(r.trace)
             db = r.evidence
-            if not isinstance(db, DiscountSpec):
+            if r.verdict <= 0 or not isinstance(db, DiscountSpec):
                 continue
             total += _calc_discount(req.base_price, db)
             applied.append(db)

@@ -22,19 +22,12 @@ impl Flags {
             ..Default::default()
         };
         let results = g.evaluate(&ctx, Some(&opt))?;
-        let Some(first) = results.first() else {
-            return Ok(FeatureResult {
-                name: name.to_string(),
-                enabled: false,
-                verdict: -1.0,
-                trace: Vec::new(),
-            });
-        };
+        let (verdict, trace) = crate::internal::active_verdict(results);
         Ok(FeatureResult {
             name: name.to_string(),
-            enabled: first.verdict > 0.0,
-            verdict: first.verdict,
-            trace: first.trace.clone(),
+            enabled: verdict > 0.0,
+            verdict,
+            trace,
         })
     }
 }

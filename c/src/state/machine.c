@@ -144,7 +144,7 @@ toulmin_error *tangostd_state_machine_can(tangostd_state_machine *m, const tango
     if (err) return err;
     size_t n = 0;
     const toulmin_eval_result *items = toulmin_results_items(results, &n);
-    if (n > 0) *out_verdict = items[0].verdict;
+    if (n > 0) *out_verdict = tangostd__minimum(items, n);
     toulmin_results_destroy(results);
     toulmin_map_context_destroy(ctx);
     return NULL;
@@ -166,6 +166,7 @@ void tangostd_state_trace_result_free(tangostd_state_trace_result *r) {
     free(r->from);
     free(r->to);
     free(r->event);
+    free((void *)r->trace);
     free(r);
 }
 
@@ -201,9 +202,11 @@ toulmin_error *tangostd_state_machine_can_trace(tangostd_state_machine *m, const
     size_t n = 0;
     const toulmin_eval_result *items = toulmin_results_items(results, &n);
     if (n > 0) {
-        r->verdict = items[0].verdict;
-        r->trace = items[0].n_trace ? items[0].trace : NULL;
-        r->n_trace = items[0].n_trace;
+        r->verdict = tangostd__minimum(items, n);
+        if (!tangostd__merge_trace(items, n, &r->trace, &r->n_trace)) {
+            tangostd_state_trace_result_free(r);
+            return toulmin_errorf("out of memory");
+        }
     }
     *out = r;
     return NULL;

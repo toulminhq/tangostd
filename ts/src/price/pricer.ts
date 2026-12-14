@@ -69,7 +69,7 @@ export class Pricer {
     let totalDiscount = 0;
     for (const r of results) {
       if (r.trace && r.trace.length > 0) allTrace.push(...r.trace);
-      if (!(r.evidence instanceof DiscountSpec)) continue;
+      if (r.verdict <= 0 || !(r.evidence instanceof DiscountSpec)) continue;
       totalDiscount += calcDiscount(req.basePrice, r.evidence);
       applied.push(r.evidence);
     }

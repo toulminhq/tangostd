@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
-import type { Registry } from "toulmin";
+import { execFileSync } from "node:child_process";
+import { tString } from "../internal/check.js";
+import { FuncKind, arg, optArg, type Context, type Specs, type Registry } from "toulmin";
 import type { OwnershipMapping } from "./ownership-mapping.js";
 import { state } from "./state.js";
 
@@ -17,6 +19,8 @@ export type { OwnershipMapping } from "./ownership-mapping.js";
  */
 export function init(policyPath: string, ownerships: OwnershipMapping[] | null): void {
   state.ownerships = ownerships;
+  state.path = "";
+  state.policy = "";
 
   if (process.env.DISABLE_AUTHZ === "1") return;
 
@@ -31,6 +35,7 @@ export function init(policyPath: string, ownerships: OwnershipMapping[] | null):
   } catch (err) {
     throw new Error(`read OPA policy ${policyPath}: ${(err as Error).message}`, { cause: err });
   }
+  state.path = policyPath;
   state.policy = policyData;
 }
 
@@ -43,8 +48,40 @@ export function ownerships(): OwnershipMapping[] | null {
   return state.ownerships;
 }
 
-/**
- * Funcs is empty: Go's only rule, Check, evaluates an OPA/rego policy and has
- * no JS equivalent, so it is not ported.
- */
-export const Funcs: Registry = {};
+/** Evaluate a trusted policy with the OPA CLI. Missing OPA and every policy error deny access. */
+export function Check(ctx: Context, specs: Specs): [number, unknown] {
+  if (process.env.DISABLE_AUTHZ === "1") return [1, null];
+  try {
+    if (!state.path || !state.policy || readFileSync(state.path, "utf8") !== state.policy) {
+      throw new Error("OPA policy missing or changed since initialization");
+    }
+    const request = {
+      action: arg(ctx, specs, "action", tString),
+      resource: arg(ctx, specs, "resource", tString),
+      resource_id: optArg(ctx, specs, "resource-id", tString) ?? "",
+      claims: optArg(ctx, specs, "claim") ?? {},
+    };
+    const owners = optArg(ctx, specs, "owners") ?? {};
+    const record = (x: unknown) => x !== null && typeof x === "object" && [null, Object.prototype].includes(Object.getPrototypeOf(x));
+    if (!record(owners) || !Object.values(owners).every(record)) throw new Error("invalid owners");
+    const answer = execFileSync("opa", ["eval", "--data", state.path, "--stdin-input", "--format=json",
+      "r := input.request; o := input.owners; data.authz.allow == true with input as r with data.owners as o"], {
+      input: JSON.stringify({ request, owners }), encoding: "utf8", timeout: 10000, stdio: "pipe",
+    });
+    if (JSON.parse(answer).result?.[0]?.expressions?.at(-1)?.value !== true) throw new Error("forbidden");
+    return [1, null];
+  } catch (error) {
+    return [-1, new Error(error instanceof Error && "cmd" in error ? "OPA evaluation failed" : String(error))];
+  }
+}
+
+export const Funcs: Registry = {
+  Check: { fn: Check, kind: FuncKind.Rule, usage: `
+in:
+  action: string
+  resource: string
+  resource-id: string
+  claim: any
+  owners: map[string]map[string]any
+` },
+};

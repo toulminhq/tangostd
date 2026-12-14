@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from .._verdict import minimum
+
 from dataclasses import dataclass
 from typing import Any, Callable
 
@@ -56,7 +58,7 @@ class Flow:
             ctx = _build_approve_context(req, ctx_builder(step.name))
             results = step.graph.evaluate(ctx, EvalOption(trace=True))
             if results:
-                verdict, trace = results[0].verdict, results[0].trace
+                verdict, trace = minimum(results)
             else:
                 verdict, trace = -1.0, []
             result.steps.append(StepResult(name=step.name, verdict=verdict, trace=trace))

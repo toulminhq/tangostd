@@ -1,6 +1,5 @@
 //! tango 조건을 toulmin rule로 판정한다(Go `expression` 패키지): 비었는지, 같은지, 목록에
-//! 있는지, 수의 크기, bool. 모든 rule은 +1·-1과 `toulmin::Fact` 증거를 돌려주고 오류를 내지
-//! 않는다.
+//! 있는지, 수의 크기, bool. 잘못된 컬렉션 또는 패턴은 -1과 오류 증거를 반환한다.
 
 // 규약대로 rule 서명을 풀어 쓰므로 끈다.
 
@@ -9,6 +8,16 @@ use std::sync::LazyLock;
 
 use toulmin::{Func, FuncEntry, Registry};
 
+mod count_exceeds;
+pub use count_exceeds::count_exceeds;
+mod has_key;
+pub use has_key::has_key;
+mod has_duplicates;
+pub use has_duplicates::has_duplicates;
+mod matches_pattern;
+pub use matches_pattern::matches_pattern;
+mod each;
+pub use each::each;
 mod compare;
 mod compare_numeric;
 mod contains_equal;
@@ -65,6 +74,41 @@ mod tests;
 /// TANGO 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`).
 pub static FUNCS: LazyLock<Registry> = LazyLock::new(|| {
     Registry(BTreeMap::from([
+        (
+            "Each",
+            FuncEntry {
+                func: Func::Do(each),
+                usage: "\nin:\n  items: any\n  do: any\n",
+            },
+        ),
+        (
+            "CountExceeds",
+            FuncEntry {
+                func: Func::Rule(count_exceeds),
+                usage: "\nin:\n  value: any\n  max: int64\n",
+            },
+        ),
+        (
+            "HasKey",
+            FuncEntry {
+                func: Func::Rule(has_key),
+                usage: "\nin:\n  value: any\n  key: string\n",
+            },
+        ),
+        (
+            "HasDuplicates",
+            FuncEntry {
+                func: Func::Rule(has_duplicates),
+                usage: "\nin:\n  list: any\n",
+            },
+        ),
+        (
+            "MatchesPattern",
+            FuncEntry {
+                func: Func::Rule(matches_pattern),
+                usage: "\nin:\n  value: string\n  pattern: string\n",
+            },
+        ),
         (
             "Equals",
             FuncEntry {

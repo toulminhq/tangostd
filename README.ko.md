@@ -8,7 +8,7 @@
 TANGO 표준 함수 패키지. [toulmin](https://github.com/toulminhq/toulmin) 엔진 위에서 TANGO 업무 문서가 부르는 rule·do 함수와 그 Go API를 모았다. 엔진 코어(`toulmin` 패키지)는 toulmin 저장소에 남아 있다.
 
 - 모듈: `github.com/toulminhq/tangostd/go`
-- Go 패키지는 `go/` 폴더 바로 아래에 있다. 예: `github.com/toulminhq/tangostd/go/response`. 다른 언어 구현은 `ts/`·`py/`·`c/`·`rust/` 폴더에 둔다(아직 없음).
+- Go 패키지는 `go/` 폴더 바로 아래에 있다. 예: `github.com/toulminhq/tangostd/go/response`. 다른 언어 구현은 `ts/`·`py/`·`c/`·`rust/` 폴더에 둔다. 실행 의존성은 언어별 README에 적는다.
 - toulmin `go/pkg/`(커밋 `10d098f`)에서 옮겼다.
 
 ## 함수 규격

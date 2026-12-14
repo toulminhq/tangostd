@@ -400,3 +400,67 @@ mod tests {
         assert!(marshal(&std::time::Duration::ZERO).is_err());
     }
 }
+
+/// An empty graph denies. Preserve traces of all applicable warrants.
+pub(crate) fn active_verdict(results: Vec<toulmin::EvalResult>) -> (f64, Vec<toulmin::TraceEntry>) {
+    let verdict = results
+        .iter()
+        .map(|r| r.verdict)
+        .reduce(f64::min)
+        .unwrap_or(-1.0);
+    (verdict, results.into_iter().flat_map(|r| r.trace).collect())
+}
+
+#[test]
+fn disputed_warrant_denies_traced_and_plain_decisions() {
+    use crate::{feature, moderate, state};
+    use toulmin::{Context, Graph, Spec};
+    let graph = Graph::new("two");
+    graph
+        .rule(|_: &dyn Context, _: &[Rc<dyn Spec>]| Ok((true, None)))
+        .unwrap();
+    let disputed = graph
+        .rule(|_: &dyn Context, _: &[Rc<dyn Spec>]| Ok((true, None)))
+        .unwrap();
+    graph
+        .counter(|_: &dyn Context, _: &[Rc<dyn Spec>]| Ok((true, None)))
+        .unwrap()
+        .attacks(&disputed)
+        .unwrap();
+    let mut flags = feature::new_flags();
+    flags.register("x", graph.clone());
+    let user = feature::UserContext::default();
+    assert!(!flags.is_enabled("x", &user).unwrap());
+    let flag = flags.evaluate_trace("x", &user).unwrap();
+    assert!(!flag.enabled && flag.trace.len() >= 3);
+    assert_eq!(flag.verdict, 0.0);
+
+    let mut machine = state::new_machine();
+    machine.add("a", "go", "b", &graph);
+    let req = state::TransitionRequest {
+        from: "a".into(),
+        to: "b".into(),
+        event: "go".into(),
+    };
+    let ctx = state::TransitionContext {
+        current_state: "a".into(),
+        user: nil(),
+        resource: nil(),
+        metadata: AnyMap::new(),
+        user_id: String::new(),
+        resource_owner_id: String::new(),
+    };
+    assert_eq!(machine.can(&req, &ctx).unwrap(), 0.0);
+    let tr = machine.can_trace(&req, &ctx).unwrap();
+    assert_eq!(tr.verdict, 0.0);
+    assert!(tr.trace.len() >= 3);
+
+    let review = moderate::new_moderator(graph)
+        .review(
+            &moderate::Content::default(),
+            &moderate::ContentContext::default(),
+        )
+        .unwrap();
+    assert!(review.action == moderate::Action::Block && review.trace.len() >= 3);
+    assert_eq!(review.verdict, 0.0);
+}

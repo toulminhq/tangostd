@@ -87,6 +87,7 @@ toulmin_error *tangostd_price_pricer_evaluate(const tangostd_price_pricer *p, co
     for (size_t i = 0; i < n; i++) {
         if (items[i].n_trace) memcpy(r->trace + r->n_trace, items[i].trace, items[i].n_trace * sizeof *r->trace);
         r->n_trace += items[i].n_trace;
+        if (items[i].verdict <= 0) continue;
         const char *t = toulmin_value_ptr_type(items[i].evidence);
         if (!t || strcmp(t, TANGOSTD_PRICE_DISCOUNT_SPEC_TYPE) != 0) continue;
         const tangostd_price_discount_spec *db = toulmin_value_ptr_data(items[i].evidence);

@@ -118,14 +118,16 @@ toulmin_error *tangostd_moderate_moderator_review(tangostd_moderate_moderator *m
         *out = r;
         return NULL;
     }
-    double v = items[0].verdict;
+    double v = tangostd__minimum(items, n);
     if (v > 0.3) r->action = TANGOSTD_MODERATE_ACTION_ALLOW;
     else if (v > 0) r->action = TANGOSTD_MODERATE_ACTION_FLAG;
     else r->action = TANGOSTD_MODERATE_ACTION_BLOCK;
     r->allowed = v > 0.3;
     r->verdict = v;
-    r->trace = items[0].trace;
-    r->n_trace = items[0].n_trace;
+    if (!tangostd__merge_trace(items, n, &r->trace, &r->n_trace)) {
+        tangostd_moderate_review_result_free(r);
+        return toulmin_errorf("out of memory");
+    }
     *out = r;
     return NULL;
 }
@@ -134,5 +136,6 @@ void tangostd_moderate_review_result_free(tangostd_moderate_review_result *r) {
     if (!r) return;
     toulmin_results_destroy(r->results_);
     if (r->ctx_) toulmin_map_context_destroy(r->ctx_);
+    free((void *)r->trace);
     free(r);
 }

@@ -54,11 +54,17 @@ Every package exports `Funcs: Registry` (`{ fn, kind, usage }`), checked by toul
 - Go constructors `NewX` are `newX`; `Init`/`Configure` are `init`/`configure`; package `errors.New` is `newError`.
 - Error message texts follow Go where tests check them; some `%T`/`%q` renderings differ.
 
+## Runtime differences
+
+- `authz.Check` runs the trusted policy loaded by `init` with the `opa` CLI on PATH. Missing OPA, policy changes after initialization, malformed input and evaluation errors deny access and return error evidence. `DISABLE_AUTHZ=1` bypasses this check.
+- `mail.SendTemplateEmail`, `SendAccountMail` and `SendSecurityNotice` support Go-style dot and field substitutions, including nested fields. HTML interpolation is restricted to text content and escapes special characters. Unsupported actions or contexts throw. Go template functions and control structures are unavailable.
+- `expression.MatchesPattern` uses JavaScript Unicode regular expressions. Use patterns compatible with both ECMAScript and Go RE2. JavaScript does not guarantee RE2's linear runtime.
+- `expression.Each` calls the supplied callback in a fresh context with just `item`. The separate TANGEUL `for each` construct can read parent context fields.
+- Approval, feature, moderation and transition checks take the minimum active verdict and combine the traces. Price calculation retains all traces but applies only positive discount results.
+
 ## Not ported
 
 - `pgtypex` — pgx `pgtype` value conversions (Go/pgx-bound).
-- `authz.Check` — needs OPA/rego; no faithful JS equivalent. `authz.init`/`ownerships` are ported.
-- `mail.SendTemplateEmail`, `SendAccountMail`, `SendSecurityNotice` — depend on Go `text/template`/`html/template`.
 - net/http middleware: `policy.Guard`, `moderate.Guard`/`ExtractFunc`, `feature.Inject`/`Require`/`ActiveFeatures`.
 - gin cookie helpers in `auth`.
 - `redact.ReplaceAttr` (a `log/slog` hook); `Redacted` and `DefaultKeys` are ported.

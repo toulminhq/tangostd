@@ -127,7 +127,7 @@ extern const toulmin_registry tangostd_moderate_funcs;
 /* --- Moderator --- */
 typedef struct tangostd_moderate_moderator tangostd_moderate_moderator;
 
-/* ReviewResult. trace는 첫 결과의 trace(차용, 결과를 놓을 때까지 유효). */
+/* ReviewResult. trace는 전체 결과의 trace(차용, 결과를 놓을 때까지 유효). */
 typedef struct tangostd_moderate_review_result {
     bool                       allowed;
     double                     verdict;

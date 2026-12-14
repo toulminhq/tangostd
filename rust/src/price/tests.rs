@@ -1129,3 +1129,18 @@ fn test_pricer_total_cap() {
         .unwrap();
     assert!((result.total_discount - 25000.0).abs() <= 0.01);
 }
+
+#[test]
+fn disputed_discount_is_not_applied() {
+    let g = Graph::new("discount");
+    let r = g
+        .rule(|_: &dyn Context, _: &[Rc<dyn Spec>]| Ok((true, Some(rc(disc("C", 0.0, 100.0))))))
+        .unwrap();
+    g.counter(cycle_a).unwrap().attacks(&r).unwrap();
+    let got = new_pricer(g, None)
+        .evaluate(&base_req(), &PriceContext::default())
+        .unwrap();
+    assert!(got.applied_discounts.is_empty());
+    assert_eq!(got.total_discount, 0.0);
+    assert!(!got.trace.is_empty());
+}
