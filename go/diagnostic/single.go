@@ -4,6 +4,7 @@ package diagnostic
 
 import (
 	"fmt"
+
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 

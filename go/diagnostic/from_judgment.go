@@ -4,6 +4,7 @@ package diagnostic
 
 import (
 	"fmt"
+
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
@@ -57,7 +58,7 @@ func FromJudgment(ctx toulmin.Context, b toulmin.Backing) error {
 	if err = d.prepare(); err != nil {
 		return err
 	}
-	if items != nil {
+	if _, supplied := b.Get(ctx, "items"); supplied {
 		err = d.batch(rows, items)
 	} else {
 		err = d.single(rows, nil)

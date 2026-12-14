@@ -3,8 +3,9 @@
 package diagnostic
 
 import (
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 	"testing"
+
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
 func TestFromJudgment(t *testing.T) {

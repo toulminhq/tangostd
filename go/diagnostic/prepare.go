@@ -14,6 +14,10 @@ func (d *rendering) prepare() error {
 	msg := d.entry["message"]
 	if msg == "" {
 		msg = d.entry["summary"]
+		if msg != "" {
+			d.message = template.Must(template.New(d.code).Parse("{{.Summary}}"))
+			return nil
+		}
 	}
 	if msg == "" {
 		return fmt.Errorf("diagnostic: missing message for %q", d.code)
