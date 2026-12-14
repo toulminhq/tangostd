@@ -15,7 +15,7 @@ require (
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/oapi-codegen/runtime v1.9.1
 	github.com/pquerna/otp v1.5.0
-	github.com/toulminhq/toulmin/go v0.10.1-0.20261214131824-fd70f86294b0
+	github.com/toulminhq/toulmin/go v0.10.1-0.20261214151855-84f7dc320058
 	go.opentelemetry.io/otel v1.48.0
 	go.opentelemetry.io/otel/trace v1.48.0
 	golang.org/x/crypto v0.60.0
