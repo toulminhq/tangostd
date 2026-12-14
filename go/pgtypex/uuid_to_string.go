@@ -9,7 +9,7 @@ import (
 )
 
 // UUIDToString returns the canonical 8-4-4-4-12 form for a Valid pgtype.UUID
-// or "" for SQL NULL. yongol SSaC emit calls it at OPA Owners-map sites
+// or "" for SQL NULL. yongol SSaC emit calls it at Owners-map sites
 // where the resource id must be string-serialised regardless of its
 // underlying PG type.
 func UUIDToString(v pgtype.UUID) string {

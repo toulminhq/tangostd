@@ -1,4 +1,4 @@
-"""authz — OPA 정책 인가(Go tangostd/authz)의 OPA CLI 연동."""
+"""Host rule authorization."""
 from .check import check
 from .funcs import Funcs
 from .init import init

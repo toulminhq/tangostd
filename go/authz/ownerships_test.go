@@ -11,7 +11,7 @@ func TestOwnerships(t *testing.T) {
 		{Resource: "gig", Table: "gigs", Column: "client_id"},
 		{Resource: "proposal", Table: "proposals", Column: "freelancer_id"},
 	}
-	if err := Init("", maps); err != nil {
+	if err := Init(nil, maps); err != nil {
 		t.Fatal(err)
 	}
 	got := Ownerships()

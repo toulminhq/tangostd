@@ -15,7 +15,7 @@
 //
 //	ToPg<T>s([]<Api>) []<Pg> // slice conversion for sqlc bulk params
 //
-// UUID additionally exposes `UUIDToString` for OPA Owners-map sites where
+// UUID additionally exposes `UUIDToString` for Owners-map sites where
 // the UUID must be serialised as a canonical 8-4-4-4-12 hex string.
 //
 // # Design notes

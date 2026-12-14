@@ -47,7 +47,7 @@ expression.Funcs["IsEmpty"].fn is expression.is_empty  # True
 - `mail` templates use Jinja2 syntax (`{{ name }}`), not Go template syntax (`{{.name}}`).
 - Usage strings keep the Go type names (`int64`, `time.Time`, …). The matching Python types are `int`, `datetime` and so on.
 
-`authz.Check` uses the OPA v1 executable on PATH and denies access when evaluation fails. `MatchesPattern` uses google-re2.
+`authz.Check` calls the trusted rule registered through `authz.init(rule, ownerships)` with the original context and specs. Only +1 without error allows access. `MatchesPattern` uses google-re2.
 
 ## Not ported
 

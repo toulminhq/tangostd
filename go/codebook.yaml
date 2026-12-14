@@ -14,7 +14,7 @@ required:
     redact: "slog attribute redaction of sensitive keys (ported from ssac pkg/redact)"
     session: "session store with TTL (ported from ssac pkg/session)"
     auth: "password hashing, JWT issue/verify, refresh tokens, auth cookies (ported from ssac pkg/auth)"
-    authz: "OPA policy authorization check (ported from ssac pkg/authz)"
+    authz: "Host rule authorization check"
     crypto: "symmetric encryption and TOTP one-time passwords (ported from ssac pkg/crypto)"
     file: "file upload/download/delete over local or S3 backends (ported from ssac pkg/file)"
     image: "image thumbnail and OG image generation (ported from ssac pkg/image)"

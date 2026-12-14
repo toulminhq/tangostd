@@ -10,7 +10,7 @@ OpenAPI 표면 타입 (`runtime/types.UUID`, `time.Time`, `string`, `int64`, …
 
 ## 개요
 
-yongol 이 코드젠한 SaaS 백엔드는 oapi-codegen 으로부터 OpenAPI 표면 타입을, sqlc pgx/v5 로부터 pgtype wrapper 타입을 동시에 받는다. 두 표면이 만나는 경계 — request → sqlc 인자, sqlc row → response, OPA Owners 입력, nil 가드 — 에서 wrap/unwrap 이 필요하다. 본 패키지는 그 변환을 결정론적 함수 셋으로 닫는다. 함수 본체에 프로젝트별 결정이 없으므로 SaaS 별 emit 이 아닌 런타임 라이브러리에 둔다 (ssac `pkg/pgtypex` 에서 옮겨 옴, BUG-041 처방).
+yongol 이 코드젠한 SaaS 백엔드는 oapi-codegen 으로부터 OpenAPI 표면 타입을, sqlc pgx/v5 로부터 pgtype wrapper 타입을 동시에 받는다. 두 표면이 만나는 경계 — request → sqlc 인자, sqlc row → response, Owners 입력, nil 가드 — 에서 wrap/unwrap 이 필요하다. 본 패키지는 그 변환을 결정론적 함수 셋으로 닫는다. 함수 본체에 프로젝트별 결정이 없으므로 SaaS 별 emit 이 아닌 런타임 라이브러리에 둔다 (ssac `pkg/pgtypex` 에서 옮겨 옴, BUG-041 처방).
 
 ## 공개 API (타입별 5+1 함수 family)
 
@@ -22,7 +22,7 @@ yongol 이 코드젠한 SaaS 백엔드는 oapi-codegen 으로부터 OpenAPI 표�
 | `FromPg<T>Ptr` | `FromPgUUIDPtr(v pgtype.UUID) *types.UUID` | NULLABLE row: `!Valid` → nil |
 | `IsNilPg<T>` | `IsNilPgUUID(v pgtype.UUID) bool` | nil 가드 (`@empty` SSaC 시퀀스 등) |
 | `ToPg<T>s` | `ToPgUUIDs(vs []types.UUID) []pgtype.UUID` | bulk insert 인자용 |
-| `UUIDToString` | `UUIDToString(v pgtype.UUID) string` | OPA Owners-map 등 string 직렬화 사이트 (UUID 전용) |
+| `UUIDToString` | `UUIDToString(v pgtype.UUID) string` | Owners-map 등 string 직렬화 사이트 (UUID 전용) |
 
 지원 타입 12 종 — UUID · Text · Int8 · Int4 · Int2 · Bool · Timestamptz · Timestamp · Date · Numeric · Interval · Float8 · Float4. JSONB / BYTEA 는 sqlc 와 OpenAPI 양쪽이 `[]byte` 로 동일하므로 bridge 불필요. 사용자 정의 ENUM / typed JSONB struct 는 SaaS 내부 `internal/typesx/` 별 Phase.
 
@@ -57,7 +57,7 @@ if pgtypex.IsNilPgUUID(row.WorkflowID) {
     return c.JSON(404, ...)
 }
 
-// OPA Owners-map
+// Owners-map
 authz.Check(authz.CheckRequest{
     Action:   "read",
     Resource: "workflow",

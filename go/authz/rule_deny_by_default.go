@@ -5,7 +5,7 @@ package authz
 import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // denyByDefault is the general rule of the authz graph: access is denied
-// unless the OPA policy allows it (policyAllows) or authorization is
+// unless the policy allows it (policyAllows) or authorization is
 // switched off (authzDisabled).
 func denyByDefault(toulmin.Context, toulmin.Backing) (float64, any) {
 	return 1, nil

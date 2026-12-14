@@ -76,11 +76,6 @@ Their transitive dependencies are distributed under their own licenses.
     URL:         https://github.com/oapi-codegen/runtime
     Used by:     pgtypex
 
-* github.com/open-policy-agent/opa  v1.15.2
-    License:     Apache-2.0
-    URL:         https://github.com/open-policy-agent/opa
-    Used by:     authz
-
 * github.com/pquerna/otp  v1.5.0
     License:     Apache-2.0
     Copyright:   Copyright (c) 2014, Paul Querna

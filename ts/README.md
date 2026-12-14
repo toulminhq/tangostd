@@ -56,7 +56,7 @@ Every package exports `Funcs: Registry` (`{ fn, kind, usage }`), checked by toul
 
 ## Runtime differences
 
-- `authz.Check` runs the trusted policy loaded by `init` with the `opa` CLI on PATH. Missing OPA, policy changes after initialization, malformed input and evaluation errors deny access and return error evidence. `DISABLE_AUTHZ=1` bypasses this check.
+- Register a trusted synchronous `RuleFunc` with `authz.init(policy, ownerships)`. `authz.Check` validates `action`, `resource` and optional input types before passing the original context and specs to that rule. Only a numeric `+1` without error evidence allows access. Missing policy, thrown errors, malformed results, booleans and partial scores deny access. `DISABLE_AUTHZ=1` bypasses authorization. Initialization while disabled stores only ownership metadata, so initialize again before enabling checks.
 - `mail.SendTemplateEmail`, `SendAccountMail` and `SendSecurityNotice` support Go-style dot and field substitutions, including nested fields. HTML interpolation is restricted to text content and escapes special characters. Unsupported actions or contexts throw. Go template functions and control structures are unavailable.
 - `expression.MatchesPattern` uses JavaScript Unicode regular expressions. Use patterns compatible with both ECMAScript and Go RE2. JavaScript does not guarantee RE2's linear runtime.
 - `expression.Each` calls the supplied callback in a fresh context with just `item`. The separate TANGEUL `for each` construct can read parent context fields.

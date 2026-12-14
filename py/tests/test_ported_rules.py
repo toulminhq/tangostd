@@ -1,5 +1,3 @@
-import shutil
-import pytest
 from toulmin import MapContext, Specs, InSpec, EvalResult
 from tangostd import authz, expression
 from tangostd._verdict import minimum
@@ -30,18 +28,21 @@ def test_collection_questions():
     ) == (0, [1, 2])
 
 
-@pytest.mark.skipif(not shutil.which("opa"), reason="requires OPA v1 CLI")
-def test_policy(tmp_path, monkeypatch):
+def test_policy(monkeypatch):
     from tangostd.authz.init import _state
 
     monkeypatch.delenv("DISABLE_AUTHZ", raising=False)
-    monkeypatch.setitem(_state, "policy", "")
+    monkeypatch.setitem(_state, "policy", None)
     monkeypatch.setitem(_state, "ownerships", None)
-    policy = tmp_path / "policy.rego"
-    policy.write_text(
-        'package authz\nallow if { input.action == "read"; data.owners.doc["1"] == input.claims.id }'
-    )
-    authz.init(str(policy), None)
+
+    def policy(ctx, specs):
+        action, _ = specs.get(ctx, "action")
+        owners, _ = specs.get(ctx, "owners")
+        claim, _ = specs.get(ctx, "claim")
+        allowed = action == "read" and owners["doc"]["1"] == claim["id"]
+        return (1 if allowed else -1), None
+
+    authz.init(policy, None)
     for action, expected in [("read", 1), ("write", -1)]:
         values = inputs(
             action=action, resource="doc", owners={"doc": {"1": 5}}, claim={"id": 5}

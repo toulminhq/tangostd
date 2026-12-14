@@ -1,7 +1,6 @@
-//! OPA(Open Policy Agent) 정책 기반 인가 검사(Go `authz` 패키지). Rego 평가는 `regorus`
-//! 크레이트(Go open-policy-agent/opa 대응)가 한다.
+//! 호스트의 신뢰된 규칙 함수로 인가 여부를 판정한다.
 //!
-//! 앱 시작 때 [`init`]으로 정책과 [`OwnershipMapping`] 목록을 전역에 두고, 업무 단계마다
+//! 앱 시작 때 [`init`]으로 함수와 [`OwnershipMapping`] 목록을 전역에 두고, 업무 단계마다
 //! rule [`check`]로 판정한다. 거부·평가 실패의 근거(evidence)는 `Box<dyn Error>`를 담은
 //! `Rc<dyn Any>`다.
 

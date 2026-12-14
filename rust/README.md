@@ -61,6 +61,18 @@ empty result denies. Put independent required conditions in separate approval
 steps because the engine omits inactive warrants. Pricing applies discounts
 only for positive verdicts.
 
+### Authorization
+
+Call `authz::init(Some(host_rule), ownerships)` at startup with a trusted
+`toulmin::RuleFn`. The caller provides the ownership lookup. After validating
+`action`, `resource`, optional `resource-id` and `owners`, `authz::check` passes the
+original context and specs to this function. Only an exact +1 without an
+error authorizes. A returned error or an error in a `Box<dyn Error>` evidence
+value denies. Missing initialization and invalid inputs also deny.
+Passing `None` clears the previous rule and fails initialization unless
+`DISABLE_AUTHZ=1`. This bypass skips validation and the host function.
+With the bypass enabled a registered rule takes effect when checks resume.
+
 ## Value types
 
 | Go | Rust |
@@ -83,7 +95,6 @@ only for positive verdicts.
 | HTTP client (google) | `ureq` (native-tls) |
 | S3 (file, storage) | `rust-s3` (sync, native-tls) |
 | SMTP (mail) | `lettre` |
-| Rego (authz) | `regorus` |
 | TOTP (mfa) | `totp-rs` |
 | AES-GCM, SHA, HMAC (crypto, mfa, auth) | `aes-gcm`, `sha2`, `sha1`, `hmac` |
 | HTML sanitize, slug (text) | `ammonia`, `slug` |

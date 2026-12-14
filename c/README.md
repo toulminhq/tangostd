@@ -83,7 +83,7 @@ The port follows C conventions and does not add an abstraction layer to hide the
 ## C adapters
 
 - `expression.Each` accepts a pointer to a `toulmin_func_entry` tagged `toulmin.FuncEntry`. It runs the action in an isolated context for each item. `MatchesPattern` accepts POSIX extended expressions. Go-specific regular expression syntax may differ.
-- `authz.Check` uses `OPA_POLICY_PATH` and the `opa` CLI on PATH. Missing OPA, a failed query or a missing policy denies with error evidence. The Go development bypass `DISABLE_AUTHZ=1` is honored. Claims and owners use maps.
+- `authz.Check` accepts a trusted host rule as a borrowed `toulmin_func_entry *` in `user_data`. After validating action, resource, optional resource-id and owners, it passes the original context and specs to the rule with NULL user data. Only success with exactly +1 and no error evidence grants access. Evidence must be a transferred `toulmin_value *` or NULL. Missing or invalid policies deny. The development bypass `DISABLE_AUTHZ=1` skips validation and the policy. For generated C, the trusted host can install its entry with `ctx->set(ctx, "tangostd/authz", toulmin_value_ptr("tangostd/authz", &policy, NULL))`. Keep the entry alive for the context lifetime and keep the binding under host control.
 - `storage` and `mail` take a `tangostd_storage_transport` or `tangostd_mail_transport` as user_data. The host handles S3 requests, signing and SMTP. The mail template subset handles dot and field substitutions. Account and security notifications preserve the Go best-effort delivery policy.
 - `image` loads `libgd.so.3` for PNG, GIF and JPEG input. It bounds the image size before decoding and center-crops with GD resampling. Output pixels can differ from Go Lanczos.
 - `text.GenerateSlug` uses iconv transliteration. `SanitizeHTML` preserves a conservative formatting subset and strips attributes.
@@ -93,7 +93,7 @@ The port follows C conventions and does not add an abstraction layer to hide the
 
 | Package | Not ported | Why |
 |---|---|---|
-| authz | Init, Ownerships, OwnershipMapping | Policy files are selected via environment. |
+| authz | Init, Ownerships, OwnershipMapping | The host supplies the authorization rule. |
 | pgtypex | whole package | pgx/oapi type conversion |
 | policy | Guard, GuardDebug, ContextFunc, RequestContext | net/http |
 | feature | ActiveFeatures, Inject, Require, ContextFunc | net/http |

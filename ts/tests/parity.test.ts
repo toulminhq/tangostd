@@ -1,8 +1,4 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { spawnSync } from "node:child_process";
 import { Graph, InSpec, OutSpec, arg, newContext, type Context, type Specs } from "toulmin";
 import { HasDuplicates, HasKey, MatchesPattern, CountExceeds, Each } from "../src/expression/index.js";
 import { SendAccountMail, SendSecurityNotice, SendTemplateEmail } from "../src/mail/index.js";
@@ -66,11 +62,15 @@ it("denies uninitialized policy and honors explicit disable", () => {
   expect(Check(ctx, [])[0]).toBe(1);
 });
 
-it.skipIf(spawnSync("opa", ["version"]).status !== 0)("checks claims and owners through OPA", () => {
+it("passes claims and ownership records to the trusted host rule", () => {
   vi.stubEnv("DISABLE_AUTHZ", "");
-  const path = join(mkdtempSync(join(tmpdir(), "policy-ts-")), "authz.rego");
-  writeFileSync(path, "package authz\nimport rego.v1\nallow if { input.claims.id == data.owners.post[input.resource_id] }\n");
-  init(path, null);
+  init((ctx, specs) => {
+    const claim = arg<{ id: string }>(ctx, specs, "claim");
+    const resource = arg<string>(ctx, specs, "resource");
+    const key = arg<string>(ctx, specs, "resource-id");
+    const owners = arg<Record<string, Record<string, string>>>(ctx, specs, "owners");
+    return [owners[resource]?.[key] === claim.id ? 1 : -1, null];
+  }, null);
   const args = { action: "view", resource: "post", "resource-id": "1", owners: { post: { "1": "x" } } };
   expect(Check(ctx, input({ ...args, claim: { id: "x" } }))).toEqual([1, null]);
   expect(Check(ctx, input({ ...args, claim: { id: "y" } }))[0]).toBe(-1);

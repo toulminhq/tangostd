@@ -9,13 +9,14 @@ use toulmin::{Context, Graph, MapContext, Spec, TraceEntry};
 use super::authz_graph::AUTHZ_GRAPH;
 use super::check_input::check_input;
 use super::denial_reason::denial_reason;
-use super::init::{GLOBAL_OWNERSHIPS, GLOBAL_POLICY};
+use super::init::global_policy;
 use super::rule_authz_disabled::authz_disabled;
 use super::rule_deny_by_default::deny_by_default;
 use super::rule_policy_allows::policy_allows;
 use super::*;
-use crate::internal::testutil::{lit, lit_rc};
+use crate::internal::testutil::lit;
 use crate::internal::AnyMap;
+use toulmin::{arg, RuleFn};
 
 /// 환경 변수와 전역 상태를 건드리는 시험을 한 줄로 세운다(Go `t.Setenv`는 병렬 시험을 막는다).
 static SERIAL: Mutex<()> = Mutex::new(());
@@ -28,10 +29,6 @@ fn serial() -> std::sync::MutexGuard<'static, ()> {
 
 fn set_env(k: &str, v: &str) {
     std::env::set_var(k, v);
-}
-
-fn set_policy(p: &str) {
-    *GLOBAL_POLICY.write().unwrap() = p.to_string();
 }
 
 /// 근거가 오류이면 그 메시지.
@@ -70,6 +67,7 @@ fn test_funcs() {
 
 #[test]
 fn test_authz_graph() {
+    let _g = serial();
     assert_eq!(
         ev_msg(&Some(denial_reason(&[]))).as_deref(),
         Some("forbidden")
@@ -110,122 +108,116 @@ fn test_check_input() {
         assert!(check_input(&MapContext::new(), &specs).is_err(), "{name}");
     }
 
-    // defaults
-    let (input, owners) = check_input(&MapContext::new(), &base()).unwrap();
-    assert!(owners.is_empty());
-    let claims = input["claims"]
-        .downcast_ref::<AnyMap>()
-        .expect("claims map");
-    assert!(claims.is_empty());
-    let s = |k: &str| input[k].downcast_ref::<String>().cloned().unwrap();
-    assert_eq!(
-        (s("action"), s("resource"), s("resource_id")),
-        ("Read".into(), "gig".into(), "".into())
-    );
-
-    // values
-    let claim = AnyMap::from([("user_id".to_string(), Rc::new(42i64) as Rc<dyn Any>)]);
-    let lookup = HashMap::from([(
-        "gig".to_string(),
-        AnyMap::from([("9".to_string(), Rc::new(42i64) as Rc<dyn Any>)]),
-    )]);
-    let specs = with(
-        base(),
-        vec![
-            lit("resource-id", "9".to_string()),
-            lit("claim", claim),
-            lit("owners", lookup),
-        ],
-    );
-    let (input, owners) = check_input(&MapContext::new(), &specs).unwrap();
-    assert_eq!(owners["gig"]["9"].downcast_ref::<i64>(), Some(&42));
-    let got = input["claims"].downcast_ref::<AnyMap>().unwrap();
-    assert_eq!(got["user_id"].downcast_ref::<i64>(), Some(&42));
-    assert_eq!(input["resource_id"].downcast_ref::<String>().unwrap(), "9");
+    check_input(&MapContext::new(), &base()).unwrap();
 }
 
 #[test]
 fn test_check() {
-    let _g = serial();
+    let _guard = serial();
     let ctx = MapContext::new();
-    let good = serde_json::json!({"user_id": 1, "email": "x@y.z", "role": "admin", "org_id": 42});
-    let msg = |specs: &[Rc<dyn Spec>]| {
-        let (v, ev) = check(&ctx, specs).unwrap();
-        (v, ev_msg(&ev))
-    };
-
-    // DISABLE_AUTHZ=1 bypasses even an uninitialized policy.
-    set_env("DISABLE_AUTHZ", "1");
-    set_policy("");
-    assert_eq!(msg(&[]), (1.0, None), "disabled");
     set_env("DISABLE_AUTHZ", "");
+    assert!(init(None, vec![]).is_err());
+    let (v, ev) = check(&ctx, &base()).unwrap();
+    assert_eq!(v, -1.0);
+    assert_eq!(ev_msg(&ev).as_deref(), Some("authz not initialized"));
 
-    // Not initialized.
-    assert_eq!(msg(&base()), (-1.0, Some("authz not initialized".into())));
+    struct Claim(i64);
+    fn owner(ctx: &dyn Context, specs: &[Rc<dyn Spec>]) -> RuleOut {
+        let action = arg::<String>(ctx, specs, "action")?;
+        let resource = arg::<String>(ctx, specs, "resource")?;
+        let id = arg::<String>(ctx, specs, "resource-id")?;
+        let owners = arg::<HashMap<String, AnyMap>>(ctx, specs, "owners")?;
+        let claim = arg::<Rc<dyn Any>>(ctx, specs, "claim")?;
+        let uid = claim
+            .downcast_ref::<Claim>()
+            .ok_or("missing custom claim")?
+            .0;
+        if ctx.get("trusted").is_none()
+            || action != "TestOp"
+            || owners[&resource][&id].downcast_ref::<i64>() != Some(&uid)
+        {
+            return Ok((-1.0, None));
+        }
+        Ok((1.0, Some(Rc::new("matched"))))
+    }
+    init(Some(owner), vec![]).unwrap();
+    let owners = HashMap::from([(
+        "test".to_owned(),
+        AnyMap::from([("9".into(), Rc::new(42i64) as Rc<dyn Any>)]),
+    )]);
+    let args = with(
+        base(),
+        vec![
+            lit("resource-id", "9".to_owned()),
+            lit("claim", Claim(42)),
+            lit("owners", owners),
+        ],
+    );
+    assert_eq!(check(&ctx, &args).unwrap().0, -1.0);
+    ctx.set("trusted", Rc::new(true));
+    let (v, ev) = check(&ctx, &args).unwrap();
+    assert!(v == 1.0 && ev.is_none());
+    assert!(init(None, vec![]).is_err());
+}
 
-    // Claim passthrough: struct(JSON 값), 포인터(한 겹 더 싼 Rc), nil.
-    set_policy("package authz\n\ndefault allow := false\n\nallow if {\n\tinput.action == \"TestOp\"\n\tinput.claims.user_id == 1\n\tinput.claims.org_id == 42\n\tinput.claims.role == \"admin\"\n}\n");
-    assert_eq!(
-        msg(&with(base(), vec![lit("claim", good.clone())])),
-        (1.0, None),
-        "struct claim"
-    );
-    let ptr: Rc<dyn Any> = Rc::new(Rc::new(good) as Rc<dyn Any>);
-    assert_eq!(
-        msg(&with(base(), vec![lit_rc("claim", ptr)])),
-        (1.0, None),
-        "pointer claim"
-    );
-    assert_eq!(msg(&base()), (-1.0, Some("forbidden".into())), "nil claim");
-
-    // Input errors.
-    let bad = |specs: Vec<Rc<dyn Spec>>, name: &str| {
-        let (v, ev) = msg(&specs);
-        assert!(v == -1.0 && ev.is_some(), "{name}: {v} {ev:?}");
-    };
-    bad(vec![], "missing action");
-    bad(vec![lit("action", "a".to_string())], "missing resource");
-    bad(
-        with(base(), vec![lit("resource-id", 9i64)]),
-        "bad resource-id",
-    );
-    bad(
+#[test]
+fn invalid_input_and_bypass_do_not_call_the_policy() {
+    let _guard = serial();
+    set_env("DISABLE_AUTHZ", "");
+    let ctx = MapContext::new();
+    init(
+        Some(|ctx, _| {
+            ctx.set("called", Rc::new(true));
+            Ok((1.0, None))
+        }),
+        vec![],
+    )
+    .unwrap();
+    for bad in [
+        vec![],
+        vec![lit("action", "A".to_owned())],
+        with(base(), vec![lit("resource-id", 5i64)]),
         with(base(), vec![lit("owners", AnyMap::new())]),
-        "bad owners",
-    );
+    ] {
+        let (v, ev) = check(&ctx, &bad).unwrap();
+        assert!(v == -1.0 && ev_msg(&ev).is_some());
+    }
+    set_env("DISABLE_AUTHZ", "1");
+    assert_eq!(check(&ctx, &[]).unwrap().0, 1.0);
+    assert_eq!(check(&ctx, &base()).unwrap().0, 1.0);
+    set_env("DISABLE_AUTHZ", "");
+    assert!(ctx.get("called").is_none());
+    assert_eq!(check(&ctx, &base()).unwrap().0, 1.0);
+    assert!(ctx.get("called").is_some());
+    assert!(init(None, vec![]).is_err());
+}
 
-    // Owners reach data.owners; resource-id reaches input.resource_id.
-    set_policy("package authz\n\ndefault allow := false\n\nallow if {\n\tdata.owners.gig[input.resource_id] == input.claims.user_id\n}\n");
-    let owned = vec![
-        lit("action", "AcceptProposal".to_string()),
-        lit("resource", "gig".to_string()),
-        lit("resource-id", "99".to_string()),
-        lit(
-            "claim",
-            AnyMap::from([("user_id".to_string(), Rc::new(42i64) as Rc<dyn Any>)]),
+#[test]
+fn only_exact_allow_without_errors_authorizes() {
+    let _guard = serial();
+    set_env("DISABLE_AUTHZ", "");
+    let ctx = MapContext::new();
+    let cases: [(RuleFn, &str); 9] = [
+        (|_, _| Ok((-1.0, None)), "forbidden"),
+        (|_, _| Ok((0.0, None)), "forbidden"),
+        (|_, _| Ok((0.99, None)), "forbidden"),
+        (|_, _| Ok((1.01, None)), "forbidden"),
+        (|_, _| Ok((f64::NAN, None)), "forbidden"),
+        (|_, _| Ok((f64::INFINITY, None)), "forbidden"),
+        (|_, _| Err("policy failed".into()), "policy failed"),
+        (
+            |_, _| Ok((1.0, Some(Rc::new(Box::<dyn Error>::from("bad evidence"))))),
+            "bad evidence",
         ),
-        lit(
-            "owners",
-            HashMap::from([(
-                "gig".to_string(),
-                AnyMap::from([("99".to_string(), Rc::new(42i64) as Rc<dyn Any>)]),
-            )]),
-        ),
+        (|_, _| panic!("boom"), "authz host rule panicked"),
     ];
-    assert_eq!(msg(&owned), (1.0, None), "owner allow");
-
-    // OPA eval failure (policy does not compile).
-    set_policy("package authz\n\nallow if {");
-    bad(base(), "eval failure");
-
-    // Undefined allow → empty result set → forbidden.
-    set_policy("package authz\n\nallow if {\n\tinput.action == \"other\"\n}\n");
-    assert_eq!(msg(&base()), (-1.0, Some("forbidden".into())), "undefined");
-
-    // Non-bool allow → forbidden.
-    set_policy("package authz\n\nallow := \"yes\"\n");
-    assert_eq!(msg(&base()), (-1.0, Some("forbidden".into())), "non-bool");
-    set_policy("");
+    for (rule, reason) in cases {
+        init(Some(rule), vec![]).unwrap();
+        let (v, ev) = check(&ctx, &base()).unwrap();
+        assert_eq!(v, -1.0);
+        assert_eq!(ev_msg(&ev).as_deref(), Some(reason));
+    }
+    assert!(init(None, vec![]).is_err());
 }
 
 #[test]
@@ -273,34 +265,16 @@ fn test_init() {
     }];
 
     set_env("DISABLE_AUTHZ", "1");
-    init("", maps.clone()).unwrap();
-    assert_eq!(GLOBAL_OWNERSHIPS.read().unwrap().len(), 1);
-    assert_eq!(*GLOBAL_POLICY.read().unwrap(), "");
+    init(None, maps.clone()).unwrap();
+    assert_eq!(ownerships().len(), 1);
+    assert!(global_policy().is_none());
+    init(Some(ok_rule), maps).unwrap();
     set_env("DISABLE_AUTHZ", "");
-
-    set_env("OPA_POLICY_PATH", "");
-    assert!(
-        init("", vec![]).is_err(),
-        "expected error when no policy path"
-    );
-
-    let dir = std::env::temp_dir().join(format!("tangostd-authz-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let missing = dir.join("missing.rego");
-    assert!(
-        init(missing.to_str().unwrap(), vec![]).is_err(),
-        "expected read error"
-    );
-
-    let policy = dir.join("policy.rego");
-    std::fs::write(&policy, "package authz\n").unwrap();
-    set_env("OPA_POLICY_PATH", policy.to_str().unwrap());
-    init("", maps).unwrap();
-    assert_eq!(*GLOBAL_POLICY.read().unwrap(), "package authz\n");
-
-    set_env("OPA_POLICY_PATH", "");
-    set_policy("");
-    GLOBAL_OWNERSHIPS.write().unwrap().clear();
+    assert_eq!(check(&MapContext::new(), &base()).unwrap().0, 1.0);
+    assert!(global_policy().is_some());
+    assert!(init(None, vec![]).is_err());
+    assert!(global_policy().is_none());
+    assert!(ownerships().is_empty());
 }
 
 #[test]
@@ -313,7 +287,7 @@ fn test_ownerships() {
         column: c.into(),
     };
     init(
-        "",
+        None,
         vec![
             m("gig", "gigs", "client_id"),
             m("proposal", "proposals", "freelancer_id"),
@@ -326,7 +300,7 @@ fn test_ownerships() {
         "{got:?}"
     );
     set_env("DISABLE_AUTHZ", "");
-    GLOBAL_OWNERSHIPS.write().unwrap().clear();
+    assert!(init(None, vec![]).is_err());
 }
 
 #[test]
@@ -354,53 +328,12 @@ fn test_deny_by_default() {
 
 #[test]
 fn test_policy_allows() {
-    let input_err: Rc<dyn Any> = Rc::new(Box::<dyn Error>::from("bad input"));
-    let input = AnyMap::from([
-        (
-            "action".to_string(),
-            Rc::new("Read".to_string()) as Rc<dyn Any>,
-        ),
-        ("resource_id".to_string(), Rc::new("9".to_string())),
-        (
-            "claims".to_string(),
-            Rc::new(AnyMap::from([(
-                "user_id".to_string(),
-                Rc::new(42i64) as Rc<dyn Any>,
-            )])),
-        ),
-    ]);
-    let owners = HashMap::from([(
-        "gig".to_string(),
-        AnyMap::from([("9".to_string(), Rc::new(42i64) as Rc<dyn Any>)]),
-    )]);
-    let cases: Vec<(&str, &str, bool, f64, &str)> = vec![
-        ("not initialized", "", false, -1.0, "authz not initialized"),
-        ("input error", "package authz\n\nallow := true\n", true, -1.0, "bad input"),
-        ("eval failure", "package authz\n\nallow if {", false, -1.0, "OPA eval failed: "),
-        ("undefined allow", "package authz\n\nallow if {\n\tinput.action == \"other\"\n}\n", false, -1.0, "forbidden"),
-        ("non-bool allow", "package authz\n\nallow := \"yes\"\n", false, -1.0, "forbidden"),
-        ("false allow", "package authz\n\nallow := false\n", false, -1.0, "forbidden"),
-        (
-            "owner allow",
-            "package authz\n\nallow if {\n\tdata.owners.gig[input.resource_id] == input.claims.user_id\n}\n",
-            false,
-            1.0,
-            "<nil>",
-        ),
-    ];
-    for (name, policy, with_err, want, prefix) in cases {
-        let ctx = MapContext::new();
-        ctx.set("policy", Rc::new(policy.to_string()));
-        ctx.set("input", Rc::new(input.clone()));
-        ctx.set("owners", Rc::new(owners.clone()));
-        if with_err {
-            ctx.set("input-error", input_err.clone());
-        }
-        let (got, ev) = policy_allows(&ctx, &[]).unwrap();
-        let ev = ev_msg(&ev).unwrap_or_else(|| "<nil>".into());
-        assert!(
-            got == want && ev.starts_with(prefix),
-            "{name}: ({got}, {ev})"
-        );
-    }
+    let facts = MapContext::new();
+    assert_eq!(policy_allows(&facts, &[]).unwrap().0, -1.0);
+    facts.set("policy-verdict", Rc::new(1.0));
+    assert_eq!(policy_allows(&facts, &[]).unwrap().0, 1.0);
+    facts.set("policy-error", Rc::new(Box::<dyn Error>::from("bad input")));
+    let (v, ev) = policy_allows(&facts, &[]).unwrap();
+    assert_eq!(v, -1.0);
+    assert_eq!(ev_msg(&ev).as_deref(), Some("bad input"));
 }

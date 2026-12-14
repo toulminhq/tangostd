@@ -1,17 +1,11 @@
+import type { RuleFunc } from "toulmin";
 import type { OwnershipMapping } from "./ownership-mapping.js";
 
-/**
- * state is the global authz state set by init (Go: globalPolicy and
- * globalOwnerships). Not re-exported from index.ts.
- *
- * policy holds the text read at initialization.
- */
+/** Host policy and ownership metadata registered by init. */
 export const state: {
-  path: string;
-  policy: string;
+  policy: RuleFunc | null;
   ownerships: OwnershipMapping[] | null;
 } = {
-  path: "",
-  policy: "",
+  policy: null,
   ownerships: null,
 };
