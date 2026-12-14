@@ -12,10 +12,10 @@ import (
 //
 // GenerateSlug reads text and writes slug (lower case, hyphen separated,
 // transliterated by gosimple/slug).
-func GenerateSlug(ctx toulmin.Context, specs toulmin.Specs) error {
-	text, err := toulmin.Arg[string](ctx, specs, "text")
+func GenerateSlug(ctx toulmin.Context, backing toulmin.Backing) error {
+	text, err := toulmin.Arg[string](ctx, backing, "text")
 	if err != nil {
 		return err
 	}
-	return specs.Set(ctx, "slug", slug.Make(text))
+	return backing.Set(ctx, "slug", slug.Make(text))
 }

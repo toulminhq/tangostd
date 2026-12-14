@@ -9,8 +9,8 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // 204 either way); a missing input or another storage failure is returned
 // as an error.
 // Calling it before Init (no model configured) returns an error.
-func Delete(ctx toulmin.Context, specs toulmin.Specs) error {
-	key, err := toulmin.Arg[string](ctx, specs, "key")
+func Delete(ctx toulmin.Context, backing toulmin.Backing) error {
+	key, err := toulmin.Arg[string](ctx, backing, "key")
 	if err != nil {
 		return err
 	}

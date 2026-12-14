@@ -25,7 +25,7 @@ func TestHasActivePromotion(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("promotions", tt.promos)
-			got, _ := HasActivePromotion(ctx, toulmin.Specs{promos, db})
+			got, _ := HasActivePromotion(ctx, toulmin.Backing{promos, db})
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

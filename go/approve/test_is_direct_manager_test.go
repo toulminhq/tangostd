@@ -10,7 +10,7 @@ import (
 
 func TestIsDirectManager(t *testing.T) {
 	org := &mockOrgTree{managers: map[string]string{"emp-1": "mgr-1"}}
-	specs := toulmin.Specs{
+	backing := toulmin.Backing{
 		toulmin.InSpec{Name: "org-tree", Path: []string{"orgTree"}},
 		toulmin.InSpec{Name: "approver-id", Path: []string{"approverID"}},
 		toulmin.InSpec{Name: "requester-id", Path: []string{"requesterID"}},
@@ -29,7 +29,7 @@ func TestIsDirectManager(t *testing.T) {
 			ctx.Set("requesterID", "emp-1")
 			ctx.Set("approverID", tt.approver.ID)
 			ctx.Set("orgTree", org)
-			got, _ := IsDirectManager(ctx, specs)
+			got, _ := IsDirectManager(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

@@ -15,21 +15,21 @@ func TestHasHeaderRule(t *testing.T) {
 	headers := toulmin.InSpec{Name: "headers", Path: []string{"headers"}}
 	tests := []struct {
 		name    string
-		specs   toulmin.Specs
+		backing toulmin.Backing
 		want    float64
 		wantErr bool
 	}{
-		{"HeaderSpec present", toulmin.Specs{headers, &HeaderSpec{Header: "X-Token"}}, 1, false},
-		{"HeaderSpec empty value", toulmin.Specs{&HeaderSpec{Header: "X-Empty"}, headers}, -1, false},
-		{"HeaderSpec absent", toulmin.Specs{headers, &HeaderSpec{Header: "X-Other"}}, -1, false},
-		{"in header present", toulmin.Specs{headers, toulmin.InSpec{Name: "header", Value: "X-Token"}}, 1, false},
-		{"in header absent", toulmin.Specs{headers, toulmin.InSpec{Name: "header", Value: "X-Other"}}, -1, false},
-		{"headers missing", toulmin.Specs{&HeaderSpec{Header: "X-Token"}}, -1, false},
-		{"header missing", toulmin.Specs{headers}, -1, true},
-		{"headers wrong type", toulmin.Specs{&HeaderSpec{Header: "X-Token"}, toulmin.InSpec{Name: "headers", Path: []string{"bad"}}}, -1, true},
+		{"HeaderSpec present", toulmin.Backing{headers, &HeaderSpec{Header: "X-Token"}}, 1, false},
+		{"HeaderSpec empty value", toulmin.Backing{&HeaderSpec{Header: "X-Empty"}, headers}, -1, false},
+		{"HeaderSpec absent", toulmin.Backing{headers, &HeaderSpec{Header: "X-Other"}}, -1, false},
+		{"in header present", toulmin.Backing{headers, toulmin.InSpec{Name: "header", Value: "X-Token"}}, 1, false},
+		{"in header absent", toulmin.Backing{headers, toulmin.InSpec{Name: "header", Value: "X-Other"}}, -1, false},
+		{"headers missing", toulmin.Backing{&HeaderSpec{Header: "X-Token"}}, -1, false},
+		{"header missing", toulmin.Backing{headers}, -1, true},
+		{"headers wrong type", toulmin.Backing{&HeaderSpec{Header: "X-Token"}, toulmin.InSpec{Name: "headers", Path: []string{"bad"}}}, -1, true},
 	}
 	for _, tt := range tests {
-		got, ev := HasHeader(ctx, tt.specs)
+		got, ev := HasHeader(ctx, tt.backing)
 		_, isErr := ev.(error)
 		if got != tt.want || isErr != tt.wantErr || (!tt.wantErr && ev != nil) {
 			t.Errorf("%s: got (%v, %v), want %v err=%v", tt.name, got, ev, tt.want, tt.wantErr)

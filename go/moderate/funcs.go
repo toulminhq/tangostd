@@ -6,7 +6,7 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // Funcs lists the functions TANGO documents may call from this package.
 // Criteria inputs (classifier, min-score, min-posts) may also arrive as the
-// typed Specs ClassifierSpec, TrustScoreSpec and MinPostsSpec.
+// typed Backing ClassifierSpec, TrustScoreSpec and MinPostsSpec.
 var Funcs = toulmin.Registry{
 	"IsVerifiedUser": {Fn: IsVerifiedUser, Usage: `
 in:

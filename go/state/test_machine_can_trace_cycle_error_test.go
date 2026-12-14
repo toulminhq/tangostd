@@ -11,8 +11,8 @@ import (
 func TestMachine_CanTrace_CycleError(t *testing.T) {
 	m := NewMachine()
 
-	cycleA := func(ctx toulmin.Context, specs toulmin.Specs) (float64, any) { return 1, nil }
-	cycleB := func(ctx toulmin.Context, specs toulmin.Specs) (float64, any) { return 1, nil }
+	cycleA := func(ctx toulmin.Context, backing toulmin.Backing) (float64, any) { return 1, nil }
+	cycleB := func(ctx toulmin.Context, backing toulmin.Backing) (float64, any) { return 1, nil }
 
 	g := toulmin.NewGraph("proposal:accept")
 	a := g.Rule(cycleA)

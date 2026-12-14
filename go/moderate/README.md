@@ -46,7 +46,7 @@ result, _ := mod.Review(content, ctx)
 
 ## Rules
 
-Every rule has the signature `func(toulmin.Context, toulmin.Specs) (float64, any)`: +1 when it holds, -1 otherwise; the evidence is nil or the input error (the classifier rules give the score). Rules read named inputs (`toulmin.InSpec`), not fixed ctx keys — the caller binds each input to a ctx path or a literal.
+Every rule has the signature `func(toulmin.Context, toulmin.Backing) (float64, any)`: +1 when it holds, -1 otherwise; the evidence is nil or the input error (the classifier rules give the score). Rules read named inputs (`toulmin.InSpec`), not fixed ctx keys — the caller binds each input to a ctx path or a literal.
 
 | Rule | Inputs (`in:`) | +1 when |
 |---|---|---|

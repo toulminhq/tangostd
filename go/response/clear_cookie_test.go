@@ -12,10 +12,10 @@ import (
 
 func TestClearCookie(t *testing.T) {
 	ctx := toulmin.NewContext()
-	if err := ClearCookie(ctx, toulmin.Specs{toulmin.InSpec{Name: "name", Value: "sid"}}); err != nil {
+	if err := ClearCookie(ctx, toulmin.Backing{toulmin.InSpec{Name: "name", Value: "sid"}}); err != nil {
 		t.Fatal(err)
 	}
-	if err := ClearCookie(ctx, toulmin.Specs{toulmin.InSpec{Name: "name", Value: "r"}, toulmin.InSpec{Name: "path", Value: "/auth"}, toulmin.InSpec{Name: "domain", Value: "ex.com"}}); err != nil {
+	if err := ClearCookie(ctx, toulmin.Backing{toulmin.InSpec{Name: "name", Value: "r"}, toulmin.InSpec{Name: "path", Value: "/auth"}, toulmin.InSpec{Name: "domain", Value: "ex.com"}}); err != nil {
 		t.Fatal(err)
 	}
 	got, _ := From(ctx)
@@ -26,7 +26,7 @@ func TestClearCookie(t *testing.T) {
 	if !reflect.DeepEqual(got.Cookies, want) || got.Kind != "" {
 		t.Fatalf("got %#v", got)
 	}
-	bad := []toulmin.Specs{nil, {toulmin.InSpec{Name: "name", Value: ""}}, {toulmin.InSpec{Name: "name", Value: "a"}, toulmin.InSpec{Name: "path", Value: 1}}}
+	bad := []toulmin.Backing{nil, {toulmin.InSpec{Name: "name", Value: ""}}, {toulmin.InSpec{Name: "name", Value: "a"}, toulmin.InSpec{Name: "path", Value: 1}}}
 	for i, s := range bad {
 		if err := ClearCookie(ctx, s); err == nil {
 			t.Errorf("bad %d: want error", i)

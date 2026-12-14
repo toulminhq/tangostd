@@ -10,11 +10,11 @@ import (
 
 func TestIsOwner_MissingKey(t *testing.T) {
 	ctx := toulmin.NewContext()
-	specs := toulmin.Specs{
+	backing := toulmin.Backing{
 		toulmin.InSpec{Name: "user-id", Path: []string{"userID"}},
 		toulmin.InSpec{Name: "resource-owner-id", Path: []string{"resourceOwnerID"}},
 	}
-	got, evidence := IsOwner(ctx, specs)
+	got, evidence := IsOwner(ctx, backing)
 	if got != -1 {
 		t.Errorf("expected -1 when both keys are absent, got %v", got)
 	}

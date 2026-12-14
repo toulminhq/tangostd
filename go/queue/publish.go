@@ -29,7 +29,7 @@ import (
 // input; JSON marshal failure; the backend's error (for memory, the first
 // failing handler's error, or ErrTxUnsupported with a transaction). Publishing to a topic without subscribers is not
 // an error.
-func Publish(ctx toulmin.Context, specs toulmin.Specs) error {
+func Publish(ctx toulmin.Context, backing toulmin.Backing) error {
 	mu.RLock()
 	if !inited {
 		mu.RUnlock()
@@ -38,19 +38,19 @@ func Publish(ctx toulmin.Context, specs toulmin.Specs) error {
 	b := backend
 	mu.RUnlock()
 
-	topic, err := toulmin.Arg[string](ctx, specs, "topic")
+	topic, err := toulmin.Arg[string](ctx, backing, "topic")
 	if err != nil {
 		return err
 	}
-	payload, err := toulmin.Arg[any](ctx, specs, "payload")
+	payload, err := toulmin.Arg[any](ctx, backing, "payload")
 	if err != nil {
 		return err
 	}
-	delay, err := toulmin.OptArg[int64](ctx, specs, "delay")
+	delay, err := toulmin.OptArg[int64](ctx, backing, "delay")
 	if err != nil {
 		return err
 	}
-	priority, err := toulmin.OptArg[string](ctx, specs, "priority")
+	priority, err := toulmin.OptArg[string](ctx, backing, "priority")
 	if err != nil {
 		return err
 	}

@@ -14,8 +14,8 @@ import (
 // (cost = bcrypt.DefaultCost) and writes the hash to the output
 // hashed-password. A bcrypt failure (e.g. a password over 72 bytes) is
 // returned as is.
-func HashPassword(ctx toulmin.Context, specs toulmin.Specs) error {
-	password, err := toulmin.Arg[string](ctx, specs, "password")
+func HashPassword(ctx toulmin.Context, backing toulmin.Backing) error {
+	password, err := toulmin.Arg[string](ctx, backing, "password")
 	if err != nil {
 		return err
 	}
@@ -23,5 +23,5 @@ func HashPassword(ctx toulmin.Context, specs toulmin.Specs) error {
 	if err != nil {
 		return err
 	}
-	return specs.Set(ctx, "hashed-password", string(hash))
+	return backing.Set(ctx, "hashed-password", string(hash))
 }

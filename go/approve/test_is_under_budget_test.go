@@ -9,7 +9,7 @@ import (
 )
 
 func TestIsUnderBudget(t *testing.T) {
-	specs := toulmin.Specs{
+	backing := toulmin.Backing{
 		toulmin.InSpec{Name: "amount", Path: []string{"amount"}},
 		toulmin.InSpec{Name: "budget", Path: []string{"budget"}},
 	}
@@ -28,7 +28,7 @@ func TestIsUnderBudget(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("amount", tt.amount)
 			ctx.Set("budget", &Budget{Remaining: tt.remaining})
-			got, _ := IsUnderBudget(ctx, specs)
+			got, _ := IsUnderBudget(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

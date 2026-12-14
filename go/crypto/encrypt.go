@@ -20,12 +20,12 @@ import (
 // ciphertext = base64(nonce || sealed). The GCM nonce is drawn from
 // crypto/rand on every call. It fails on a bad hex key, a key that is not an
 // AES key size, or a nonce read failure.
-func Encrypt(ctx toulmin.Context, specs toulmin.Specs) error {
-	plaintext, err := toulmin.Arg[string](ctx, specs, "plaintext")
+func Encrypt(ctx toulmin.Context, backing toulmin.Backing) error {
+	plaintext, err := toulmin.Arg[string](ctx, backing, "plaintext")
 	if err != nil {
 		return err
 	}
-	key, err := toulmin.Arg[string](ctx, specs, "key")
+	key, err := toulmin.Arg[string](ctx, backing, "key")
 	if err != nil {
 		return err
 	}
@@ -44,5 +44,5 @@ func Encrypt(ctx toulmin.Context, specs toulmin.Specs) error {
 		return err
 	}
 	sealed := gcm.Seal(nonce, nonce, []byte(plaintext), nil)
-	return specs.Set(ctx, "ciphertext", base64.StdEncoding.EncodeToString(sealed))
+	return backing.Set(ctx, "ciphertext", base64.StdEncoding.EncodeToString(sealed))
 }

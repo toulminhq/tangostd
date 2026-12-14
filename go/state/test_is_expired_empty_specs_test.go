@@ -10,9 +10,9 @@ import (
 
 func TestIsExpired_EmptySpecs(t *testing.T) {
 	ctx := toulmin.NewContext()
-	got, evidence := IsExpired(ctx, toulmin.Specs{})
+	got, evidence := IsExpired(ctx, toulmin.Backing{})
 	if got != -1 {
-		t.Errorf("expected -1 when specs is empty, got %v", got)
+		t.Errorf("expected -1 when backing is empty, got %v", got)
 	}
 	if _, ok := evidence.(error); !ok {
 		t.Errorf("expected input error evidence, got %v", evidence)

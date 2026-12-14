@@ -6,6 +6,6 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // NotEquals is tango's not "equals" (같지 않으면): the inverse of Equals, so a
 // missing value is +1.
-func NotEquals(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	return judge(ctx, specs, "equals", "target", true)
+func NotEquals(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	return judge(ctx, backing, "equals", "target", true)
 }

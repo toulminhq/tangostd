@@ -10,12 +10,12 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // (int64 2 = "2"). Both inputs are required: a missing input, or one that is
 // not a string or number, gives -1 with the input error as evidence; a nil
 // or empty state gives -1, evidence nil.
-func IsCurrentState(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	from, err := scalarArg(ctx, specs, "from")
+func IsCurrentState(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	from, err := scalarArg(ctx, backing, "from")
 	if err != nil {
 		return -1, err
 	}
-	current, err := scalarArg(ctx, specs, "current-state")
+	current, err := scalarArg(ctx, backing, "current-state")
 	if err != nil {
 		return -1, err
 	}

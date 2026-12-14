@@ -11,7 +11,7 @@ import (
 func TestIsAdultChannel_NonChannel(t *testing.T) {
 	ctx := toulmin.NewContext()
 	ctx.Set("channel", "not-a-channel")
-	got, _ := IsAdultChannel(ctx, toulmin.Specs{toulmin.InSpec{Name: "age-gated", Path: []string{"channel", "AgeGated"}}})
+	got, _ := IsAdultChannel(ctx, toulmin.Backing{toulmin.InSpec{Name: "age-gated", Path: []string{"channel", "AgeGated"}}})
 	if got != -1 {
 		t.Errorf("got %v, want -1", got)
 	}

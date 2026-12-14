@@ -16,17 +16,17 @@ func TestIsOwnerRule(t *testing.T) {
 	owner := toulmin.InSpec{Name: "resource-owner-id", Path: []string{"resourceOwnerID"}}
 	tests := []struct {
 		name    string
-		specs   toulmin.Specs
+		backing toulmin.Backing
 		want    float64
 		wantErr bool
 	}{
-		{"owner", toulmin.Specs{&OwnerSpec{}, userID, owner}, 1, false},
-		{"not owner", toulmin.Specs{userID, toulmin.InSpec{Name: "resource-owner-id", Value: "u2"}}, -1, false},
-		{"user-id missing", toulmin.Specs{owner}, -1, true},
-		{"resource-owner-id missing", toulmin.Specs{userID}, -1, true},
+		{"owner", toulmin.Backing{&OwnerSpec{}, userID, owner}, 1, false},
+		{"not owner", toulmin.Backing{userID, toulmin.InSpec{Name: "resource-owner-id", Value: "u2"}}, -1, false},
+		{"user-id missing", toulmin.Backing{owner}, -1, true},
+		{"resource-owner-id missing", toulmin.Backing{userID}, -1, true},
 	}
 	for _, tt := range tests {
-		got, ev := IsOwner(ctx, tt.specs)
+		got, ev := IsOwner(ctx, tt.backing)
 		_, isErr := ev.(error)
 		if got != tt.want || isErr != tt.wantErr || (!tt.wantErr && ev != nil) {
 			t.Errorf("%s: got (%v, %v), want %v err=%v", tt.name, got, ev, tt.want, tt.wantErr)

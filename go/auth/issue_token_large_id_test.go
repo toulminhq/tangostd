@@ -13,14 +13,14 @@ func TestIssueTokenLargeID(t *testing.T) {
 	const id = int64(9007199254740993) // 2^53 + 1: float64 would round it to ...992
 	ctx := toulmin.NewContext()
 	ctx.Set("user", map[string]any{"user_id": id, "nested": map[string]any{"ids": []any{id}}})
-	if err := IssueToken(ctx, toulmin.Specs{
+	if err := IssueToken(ctx, toulmin.Backing{
 		toulmin.InSpec{Name: "claims", Path: []string{"user"}},
 		toulmin.OutSpec{Name: "access-token", Path: []string{"tok"}},
 	}); err != nil {
 		t.Fatal(err)
 	}
 	tok, _ := ctx.Get("tok")
-	if err := VerifyToken(ctx, toulmin.Specs{
+	if err := VerifyToken(ctx, toulmin.Backing{
 		toulmin.InSpec{Name: "token", Value: tok},
 		toulmin.OutSpec{Name: "claims", Path: []string{"claims"}},
 	}); err != nil {

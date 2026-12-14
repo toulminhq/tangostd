@@ -13,7 +13,7 @@ func TestHasAttribute_Branches(t *testing.T) {
 	t.Run("NoCriterion", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("attributes", map[string]any{"plan": "pro"})
-		got, ev := HasAttribute(ctx, toulmin.Specs{attrs})
+		got, ev := HasAttribute(ctx, toulmin.Backing{attrs})
 		if got != -1 || ev == nil {
 			t.Errorf("got %v, %v, want -1 with error", got, ev)
 		}
@@ -22,7 +22,7 @@ func TestHasAttribute_Branches(t *testing.T) {
 	t.Run("NonMapAttributes", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("attributes", "not-a-map")
-		got, ev := HasAttribute(ctx, toulmin.Specs{attrs, &AttributeSpec{Key: "plan", Value: "pro"}})
+		got, ev := HasAttribute(ctx, toulmin.Backing{attrs, &AttributeSpec{Key: "plan", Value: "pro"}})
 		if got != -1 || ev == nil {
 			t.Errorf("got %v, %v, want -1 with error", got, ev)
 		}

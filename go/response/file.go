@@ -14,8 +14,8 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // (default: base of path), content-type (default: by filename extension,
 // else application/octet-stream), disposition ("attachment" default or
 // "inline"). See FileData.
-func File(ctx toulmin.Context, specs toulmin.Specs) error {
-	f, err := readFileData(ctx, specs)
+func File(ctx toulmin.Context, backing toulmin.Backing) error {
+	f, err := readFileData(ctx, backing)
 	if err != nil {
 		return err
 	}

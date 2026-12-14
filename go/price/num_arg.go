@@ -13,8 +13,8 @@ import (
 // arrive as int64; Go callers and the Pricer context pass float64 (base
 // price) or int (quantity). Anything else, nil included, is an error, and so
 // is NaN or ±Inf (every comparison with NaN is false).
-func numArg(ctx toulmin.Context, specs toulmin.Specs, name string) (float64, error) {
-	v, err := toulmin.Arg[any](ctx, specs, name)
+func numArg(ctx toulmin.Context, backing toulmin.Backing, name string) (float64, error) {
+	v, err := toulmin.Arg[any](ctx, backing, name)
 	if err != nil {
 		return 0, err
 	}

@@ -85,7 +85,7 @@ if err := authz.Init("", []authz.OwnershipMapping{
 Go에서 직접 부르기(TANGO이 생성하는 호출과 같은 꼴):
 
 ```go
-v, ev := authz.Check(ctx, toulmin.Specs{
+v, ev := authz.Check(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "action", Value: "AcceptProposal"},
     toulmin.InSpec{Name: "resource", Value: "gig"},
     toulmin.InSpec{Name: "resource-id", Path: []string{"gig-id"}},

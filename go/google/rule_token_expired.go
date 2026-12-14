@@ -10,7 +10,7 @@ import (
 
 // tokenExpired rebuts googleVouches when exp is at or before now (Unix
 // seconds in the context). An unparsable exp is invalidExp's to report.
-func tokenExpired(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
+func tokenExpired(ctx toulmin.Context, _ toulmin.Backing) (float64, any) {
 	exp, ok := claimsExp(ctx)
 	now, _ := ctx.Get("now")
 	if !ok || now.(int64) < exp {

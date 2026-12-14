@@ -10,7 +10,7 @@ import (
 
 // NoContent answers 204 No Content (Kind KindNoContent), keeping added
 // headers and cookies. It takes no inputs.
-func NoContent(ctx toulmin.Context, _ toulmin.Specs) error {
+func NoContent(ctx toulmin.Context, _ toulmin.Backing) error {
 	setKind(ctx, Value{Kind: KindNoContent, Status: http.StatusNoContent})
 	return nil
 }

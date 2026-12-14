@@ -18,14 +18,14 @@ func TestDelete(t *testing.T) {
 	}
 	Init(NewLocalFile(root))
 	ctx := toulmin.NewContext()
-	key := toulmin.Specs{toulmin.InSpec{Name: "key", Value: "a.txt"}}
+	key := toulmin.Backing{toulmin.InSpec{Name: "key", Value: "a.txt"}}
 	if err := Delete(ctx, key); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(path); !os.IsNotExist(err) {
 		t.Fatalf("file still there: %v", err)
 	}
-	if err := Delete(ctx, toulmin.Specs{}); err == nil {
+	if err := Delete(ctx, toulmin.Backing{}); err == nil {
 		t.Fatal("missing key: want error")
 	}
 	if err := Delete(ctx, key); err != nil {

@@ -26,8 +26,8 @@ func TestIsIPInList(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("clientIP", tt.ip)
-			specs := toulmin.Specs{toulmin.InSpec{Name: "client-ip", Path: []string{"clientIP"}}, tt.list}
-			got, _ := IsIPInList(ctx, specs)
+			backing := toulmin.Backing{toulmin.InSpec{Name: "client-ip", Path: []string{"clientIP"}}, tt.list}
+			got, _ := IsIPInList(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

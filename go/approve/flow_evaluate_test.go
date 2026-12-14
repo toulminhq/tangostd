@@ -16,8 +16,8 @@ import (
 // its verdict to -1, rejecting the flow.
 func TestFlowEvaluate(t *testing.T) {
 	t.Run("step graph evaluation error is propagated", func(t *testing.T) {
-		cycleA := func(ctx toulmin.Context, specs toulmin.Specs) (float64, any) { return 1, nil }
-		cycleB := func(ctx toulmin.Context, specs toulmin.Specs) (float64, any) { return 1, nil }
+		cycleA := func(ctx toulmin.Context, backing toulmin.Backing) (float64, any) { return 1, nil }
+		cycleB := func(ctx toulmin.Context, backing toulmin.Backing) (float64, any) { return 1, nil }
 		g := toulmin.NewGraph("expense:cyclic")
 		a := g.Rule(cycleA)
 		b := g.Counter(cycleB)

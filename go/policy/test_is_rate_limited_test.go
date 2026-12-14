@@ -10,7 +10,7 @@ import (
 
 func TestIsRateLimited(t *testing.T) {
 	limiter := &mockLimiter{limited: map[string]bool{"1.2.3.4": true}}
-	specs := toulmin.Specs{
+	backing := toulmin.Backing{
 		toulmin.InSpec{Name: "rate-limiter", Path: []string{"rateLimiter"}},
 		toulmin.InSpec{Name: "client-ip", Path: []string{"clientIP"}},
 	}
@@ -27,7 +27,7 @@ func TestIsRateLimited(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("clientIP", tt.ip)
 			ctx.Set("rateLimiter", limiter)
-			got, _ := IsRateLimited(ctx, specs)
+			got, _ := IsRateLimited(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

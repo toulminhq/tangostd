@@ -9,16 +9,16 @@ import (
 
 func TestHasDuplicatesInvalid(t *testing.T) {
 	ctx := toulmin.NewContext()
-	for _, specs := range []toulmin.Specs{
+	for _, backing := range []toulmin.Backing{
 		nil,
 		{toulmin.InSpec{Name: "list", Value: "foo,foo"}},
 		{toulmin.InSpec{Name: "list", Value: []int{}}},
 		{toulmin.InSpec{Name: "list", Value: []any{"x", "x", nil}}},
 		{toulmin.InSpec{Name: "list", Value: []any{"1", int64(1)}}},
 	} {
-		v, ev := HasDuplicates(ctx, specs)
+		v, ev := HasDuplicates(ctx, backing)
 		if _, ok := ev.(error); v != -1 || !ok {
-			t.Errorf("%v: got %v, %#v", specs, v, ev)
+			t.Errorf("%v: got %v, %#v", backing, v, ev)
 		}
 	}
 }

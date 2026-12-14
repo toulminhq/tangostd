@@ -9,14 +9,14 @@ import (
 )
 
 func TestIsBetaUser_NonMapAttributes(t *testing.T) {
-	specs := toulmin.Specs{toulmin.InSpec{Name: "beta", Path: []string{"attributes", "beta"}}}
+	backing := toulmin.Backing{toulmin.InSpec{Name: "beta", Path: []string{"attributes", "beta"}}}
 	ctx := toulmin.NewContext()
 	ctx.Set("attributes", "not-a-map")
-	if got, ev := IsBetaUser(ctx, specs); got != -1 || ev != nil {
+	if got, ev := IsBetaUser(ctx, backing); got != -1 || ev != nil {
 		t.Errorf("non-map: got %v, %v, want -1, nil", got, ev)
 	}
 	ctx.Set("attributes", map[string]any{"beta": "yes"})
-	if got, ev := IsBetaUser(ctx, specs); got != -1 || ev == nil {
+	if got, ev := IsBetaUser(ctx, backing); got != -1 || ev == nil {
 		t.Errorf("non-bool: got %v, %v, want -1 with error", got, ev)
 	}
 }

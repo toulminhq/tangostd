@@ -9,15 +9,15 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // empty wanted role). The wanted role is the Role of a typed *ApproverSpec when one
 // is attached (타입 Spec ApproverSpec로도 받는다), else the role input. A
 // missing or mistyped input is -1 with the input error as evidence.
-func HasApprovalRole(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	have, err := toulmin.Arg[string](ctx, specs, "approver-role")
+func HasApprovalRole(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	have, err := toulmin.Arg[string](ctx, backing, "approver-role")
 	if err != nil {
 		return -1, err
 	}
 	var want string
-	if as, ok := specs.Find("ApproverSpec").(*ApproverSpec); ok {
+	if as, ok := backing.Find("ApproverSpec").(*ApproverSpec); ok {
 		want = as.Role
-	} else if want, err = toulmin.Arg[string](ctx, specs, "role"); err != nil {
+	} else if want, err = toulmin.Arg[string](ctx, backing, "role"); err != nil {
 		return -1, err
 	}
 	if have == "" || have != want {

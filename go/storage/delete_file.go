@@ -13,20 +13,20 @@ import (
 // input, client setup failure or DeleteObject failure is an error; a key that
 // is already missing (NoSuchKey or 404) is success, so deleting is
 // idempotent (HTTP 204 either way).
-func DeleteFile(ctx toulmin.Context, specs toulmin.Specs) error {
-	bucket, err := toulmin.Arg[string](ctx, specs, "bucket")
+func DeleteFile(ctx toulmin.Context, backing toulmin.Backing) error {
+	bucket, err := toulmin.Arg[string](ctx, backing, "bucket")
 	if err != nil {
 		return err
 	}
-	key, err := toulmin.Arg[string](ctx, specs, "key")
+	key, err := toulmin.Arg[string](ctx, backing, "key")
 	if err != nil {
 		return err
 	}
-	endpoint, err := toulmin.OptArg[string](ctx, specs, "endpoint")
+	endpoint, err := toulmin.OptArg[string](ctx, backing, "endpoint")
 	if err != nil {
 		return err
 	}
-	region, err := toulmin.Arg[string](ctx, specs, "region")
+	region, err := toulmin.Arg[string](ctx, backing, "region")
 	if err != nil {
 		return err
 	}

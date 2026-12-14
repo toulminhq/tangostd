@@ -12,8 +12,8 @@ import (
 
 func TestNewOpaqueToken(t *testing.T) {
 	ctx := toulmin.NewContext()
-	specs := toulmin.Specs{toulmin.OutSpec{Name: "token", Path: []string{"tok"}}, toulmin.OutSpec{Name: "hash", Path: []string{"h"}}}
-	if err := NewOpaqueToken(ctx, specs); err != nil {
+	backing := toulmin.Backing{toulmin.OutSpec{Name: "token", Path: []string{"tok"}}, toulmin.OutSpec{Name: "hash", Path: []string{"h"}}}
+	if err := NewOpaqueToken(ctx, backing); err != nil {
 		t.Fatal(err)
 	}
 	tv, _ := ctx.Get("tok")
@@ -23,14 +23,14 @@ func TestNewOpaqueToken(t *testing.T) {
 	if b, err := hex.DecodeString(tok); err != nil || len(b) != 32 || hv != hex.EncodeToString(sum[:]) {
 		t.Fatalf("token %q hash %v", tok, hv)
 	}
-	_ = NewOpaqueToken(ctx, specs)
+	_ = NewOpaqueToken(ctx, backing)
 	if v, _ := ctx.Get("tok"); v == tok {
 		t.Fatal("two tokens must differ")
 	}
-	if err := NewOpaqueToken(ctx, toulmin.Specs{toulmin.OutSpec{Name: "token"}}); err == nil {
+	if err := NewOpaqueToken(ctx, toulmin.Backing{toulmin.OutSpec{Name: "token"}}); err == nil {
 		t.Fatal("expected token output error")
 	}
-	if err := NewOpaqueToken(ctx, toulmin.Specs{toulmin.OutSpec{Name: "hash"}}); err == nil {
+	if err := NewOpaqueToken(ctx, toulmin.Backing{toulmin.OutSpec{Name: "hash"}}); err == nil {
 		t.Fatal("expected hash output error")
 	}
 }

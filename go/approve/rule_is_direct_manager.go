@@ -7,16 +7,16 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // IsDirectManager is a rule: +1 when org-tree reports approver-id as the
 // direct manager of requester-id, -1 otherwise. A missing, mistyped or nil
 // input is -1 with an error as evidence.
-func IsDirectManager(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	tree, err := toulmin.Arg[OrgTree](ctx, specs, "org-tree")
+func IsDirectManager(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	tree, err := toulmin.Arg[OrgTree](ctx, backing, "org-tree")
 	if err != nil {
 		return -1, err
 	}
-	approverID, err := toulmin.Arg[string](ctx, specs, "approver-id")
+	approverID, err := toulmin.Arg[string](ctx, backing, "approver-id")
 	if err != nil {
 		return -1, err
 	}
-	requesterID, err := toulmin.Arg[string](ctx, specs, "requester-id")
+	requesterID, err := toulmin.Arg[string](ctx, backing, "requester-id")
 	if err != nil {
 		return -1, err
 	}

@@ -13,31 +13,31 @@ import (
 func TestVerifyPassword(t *testing.T) {
 	ctx := toulmin.NewContext()
 	hash, _ := bcrypt.GenerateFromPassword([]byte("s3cret"), bcrypt.MinCost)
-	specs := func(h, p any) toulmin.Specs {
-		return toulmin.Specs{toulmin.InSpec{Name: "password-hash", Value: h}, toulmin.InSpec{Name: "password", Value: p}}
+	backing := func(h, p any) toulmin.Backing {
+		return toulmin.Backing{toulmin.InSpec{Name: "password-hash", Value: h}, toulmin.InSpec{Name: "password", Value: p}}
 	}
-	if v, ev := VerifyPassword(ctx, specs(string(hash), "s3cret")); v != 1 || ev != nil {
+	if v, ev := VerifyPassword(ctx, backing(string(hash), "s3cret")); v != 1 || ev != nil {
 		t.Fatalf("match: %v, %v", v, ev)
 	}
-	if v, ev := VerifyPassword(ctx, specs(string(hash), "wrong")); v != -1 || !errors.Is(ev.(error), bcrypt.ErrMismatchedHashAndPassword) {
+	if v, ev := VerifyPassword(ctx, backing(string(hash), "wrong")); v != -1 || !errors.Is(ev.(error), bcrypt.ErrMismatchedHashAndPassword) {
 		t.Fatalf("mismatch: %v, %v", v, ev)
 	}
-	if v, ev := VerifyPassword(ctx, specs(DummyHash, "anything")); v != -1 || ev == nil {
+	if v, ev := VerifyPassword(ctx, backing(DummyHash, "anything")); v != -1 || ev == nil {
 		t.Fatalf("DummyHash: %v, %v", v, ev)
 	}
-	if v, ev := VerifyPassword(ctx, specs("short", "x")); v != -1 || !errors.Is(ev.(error), bcrypt.ErrHashTooShort) {
+	if v, ev := VerifyPassword(ctx, backing("short", "x")); v != -1 || !errors.Is(ev.(error), bcrypt.ErrHashTooShort) {
 		t.Fatalf("bad hash: %v, %v", v, ev)
 	}
-	if v, ev := VerifyPassword(ctx, toulmin.Specs{toulmin.InSpec{Name: "password", Value: "x"}}); v != -1 || ev != ErrNoPasswordHash {
+	if v, ev := VerifyPassword(ctx, toulmin.Backing{toulmin.InSpec{Name: "password", Value: "x"}}); v != -1 || ev != ErrNoPasswordHash {
 		t.Fatalf("missing hash: %v, %v", v, ev)
 	}
-	if v, ev := VerifyPassword(ctx, specs("", "dummy")); v != -1 || ev != ErrNoPasswordHash {
+	if v, ev := VerifyPassword(ctx, backing("", "dummy")); v != -1 || ev != ErrNoPasswordHash {
 		t.Fatalf("empty hash: %v, %v", v, ev)
 	}
-	if v, ev := VerifyPassword(ctx, specs(42, "x")); v != -1 || ev == nil || ev == ErrNoPasswordHash {
+	if v, ev := VerifyPassword(ctx, backing(42, "x")); v != -1 || ev == nil || ev == ErrNoPasswordHash {
 		t.Fatalf("mistyped hash: %v, %v", v, ev)
 	}
-	if v, ev := VerifyPassword(ctx, toulmin.Specs{toulmin.InSpec{Name: "password-hash", Value: string(hash)}}); v != -1 || ev == nil {
+	if v, ev := VerifyPassword(ctx, toulmin.Backing{toulmin.InSpec{Name: "password-hash", Value: string(hash)}}); v != -1 || ev == nil {
 		t.Fatalf("missing password: %v, %v", v, ev)
 	}
 }

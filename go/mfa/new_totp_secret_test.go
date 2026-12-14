@@ -13,9 +13,9 @@ import (
 func TestNewTotpSecret(t *testing.T) {
 	t.Setenv(testKeyEnv, testKey)
 	ctx := toulmin.NewContext()
-	args := toulmin.Specs{in("user-id", int64(42)), in("account-name", "a@b.c"), in("issuer", "nisabit")}
-	outs := toulmin.Specs{out("secret"), out("secret-enc"), out("otpauth-uri")}
-	if err := NewTotpSecret(ctx, keySpecs(append(append(toulmin.Specs{}, args...), outs...)...)); err != nil {
+	args := toulmin.Backing{in("user-id", int64(42)), in("account-name", "a@b.c"), in("issuer", "nisabit")}
+	outs := toulmin.Backing{out("secret"), out("secret-enc"), out("otpauth-uri")}
+	if err := NewTotpSecret(ctx, keySpecs(append(append(toulmin.Backing{}, args...), outs...)...)); err != nil {
 		t.Fatal(err)
 	}
 	secret, _ := ctx.Get("secret")
@@ -33,7 +33,7 @@ func TestNewTotpSecret(t *testing.T) {
 	}
 	all := keySpecs(args...)
 	for i := range all {
-		if err := NewTotpSecret(ctx, append(append(toulmin.Specs{}, all[:i]...), all[i+1:]...)); err == nil {
+		if err := NewTotpSecret(ctx, append(append(toulmin.Backing{}, all[:i]...), all[i+1:]...)); err == nil {
 			t.Fatalf("expected error without %s", all[i].(toulmin.InSpec).Name)
 		}
 	}

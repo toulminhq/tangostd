@@ -15,8 +15,8 @@ import (
 // signature, an expired token, a token without `exp`, a refresh token
 // (`typ` = "refresh"), or a missing secret is an error, which stops the
 // workflow (callers map it to 401).
-func VerifyToken(ctx toulmin.Context, specs toulmin.Specs) error {
-	token, err := toulmin.Arg[string](ctx, specs, "token")
+func VerifyToken(ctx toulmin.Context, backing toulmin.Backing) error {
+	token, err := toulmin.Arg[string](ctx, backing, "token")
 	if err != nil {
 		return err
 	}
@@ -27,5 +27,5 @@ func VerifyToken(ctx toulmin.Context, specs toulmin.Specs) error {
 	if claims["typ"] == refreshTyp {
 		return errors.New("auth: refresh token used as access token")
 	}
-	return specs.Set(ctx, "claims", plainNumbers(map[string]any(claims)))
+	return backing.Set(ctx, "claims", plainNumbers(map[string]any(claims)))
 }

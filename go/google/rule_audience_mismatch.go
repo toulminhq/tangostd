@@ -10,7 +10,7 @@ import (
 
 // audienceMismatch rebuts googleVouches when the aud claim is not the
 // client ID in the context: a token minted for another app.
-func audienceMismatch(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
+func audienceMismatch(ctx toulmin.Context, _ toulmin.Backing) (float64, any) {
 	id, _ := ctx.Get("client-id")
 	if claimsFact(ctx, "aud") == id {
 		return -1, nil

@@ -13,12 +13,12 @@ import (
 // of path), content-type (default: contentTypeOf(filename)) and disposition
 // ("attachment" default, or "inline"). A path with a ".." element is an
 // error, so a path built from request data cannot climb out of its directory.
-func readFileData(ctx toulmin.Context, specs toulmin.Specs) (FileData, error) {
-	s, err := optStrings(ctx, specs, "path", "content", "filename", "content-type", "disposition")
+func readFileData(ctx toulmin.Context, backing toulmin.Backing) (FileData, error) {
+	s, err := optStrings(ctx, backing, "path", "content", "filename", "content-type", "disposition")
 	if err != nil {
 		return FileData{}, err
 	}
-	_, hasContent := specs.Get(ctx, "content")
+	_, hasContent := backing.Get(ctx, "content")
 	f := FileData{Path: s["path"], Filename: s["filename"], ContentType: s["content-type"], Disposition: s["disposition"]}
 	switch {
 	case (f.Path == "") == !hasContent:

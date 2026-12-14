@@ -14,7 +14,7 @@ func TestCookie(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, n := range []string{"a", "b"} {
-		if err := Cookie(ctx, toulmin.Specs{toulmin.InSpec{Name: "name", Value: n}}); err != nil {
+		if err := Cookie(ctx, toulmin.Backing{toulmin.InSpec{Name: "name", Value: n}}); err != nil {
 			t.Fatal(err)
 		}
 	}

@@ -23,7 +23,7 @@ func TestIsUrgent(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("requestMetadata", tt.meta)
 			in := toulmin.InSpec{Name: "request-metadata", Path: []string{"requestMetadata"}}
-			got, _ := IsUrgent(ctx, toulmin.Specs{in})
+			got, _ := IsUrgent(ctx, toulmin.Backing{in})
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

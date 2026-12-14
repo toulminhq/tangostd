@@ -3,8 +3,8 @@
 package session
 
 import (
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 	toulminerrors "github.com/toulminhq/tangostd/go/errors"
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
 // @func get
@@ -17,8 +17,8 @@ import (
 // and writes nothing. A missing or mistyped input, a stored value that is
 // not a string, or a model failure is returned as an error.
 // Calling it before Init (no model configured) returns an error.
-func Get(ctx toulmin.Context, specs toulmin.Specs) error {
-	key, err := toulmin.Arg[string](ctx, specs, "key")
+func Get(ctx toulmin.Context, backing toulmin.Backing) error {
+	key, err := toulmin.Arg[string](ctx, backing, "key")
 	if err != nil {
 		return err
 	}
@@ -34,5 +34,5 @@ func Get(ctx toulmin.Context, specs toulmin.Specs) error {
 	if !found {
 		return toulminerrors.New(404, "not_found", "session not found")
 	}
-	return specs.Set(ctx, "value", value)
+	return backing.Set(ctx, "value", value)
 }

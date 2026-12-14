@@ -10,11 +10,11 @@ import (
 
 // discountArg returns the attached typed *DiscountSpec, else the discount
 // input. A missing, mistyped or nil discount input is an error.
-func discountArg(ctx toulmin.Context, specs toulmin.Specs) (*DiscountSpec, error) {
-	if db, ok := specs.Find("DiscountSpec").(*DiscountSpec); ok {
+func discountArg(ctx toulmin.Context, backing toulmin.Backing) (*DiscountSpec, error) {
+	if db, ok := backing.Find("DiscountSpec").(*DiscountSpec); ok {
 		return db, nil
 	}
-	db, err := toulmin.Arg[*DiscountSpec](ctx, specs, "discount")
+	db, err := toulmin.Arg[*DiscountSpec](ctx, backing, "discount")
 	if err != nil {
 		return nil, err
 	}

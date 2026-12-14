@@ -11,7 +11,7 @@ import (
 func validate(t *testing.T, info map[string]any) (map[string]any, error) {
 	t.Helper()
 	ctx := toulmin.NewContext()
-	err := ValidateClaims(ctx, toulmin.Specs{
+	err := ValidateClaims(ctx, toulmin.Backing{
 		toulmin.InSpec{Name: "tokeninfo", Value: info},
 		toulmin.InSpec{Name: "client-id-env", Value: "TANGOSTD_GOOGLE_TEST_CLIENT_ID"},
 		toulmin.OutSpec{Name: "google", Path: []string{"g"}},

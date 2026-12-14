@@ -17,7 +17,7 @@ func TestThumbnail(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx := toulmin.NewContext()
-	err := Thumbnail(ctx, toulmin.Specs{
+	err := Thumbnail(ctx, toulmin.Backing{
 		toulmin.InSpec{Name: "data", Value: src.Bytes()},
 		toulmin.OutSpec{Name: "data", Path: []string{"thumb"}},
 	})
@@ -29,10 +29,10 @@ func TestThumbnail(t *testing.T) {
 	if err != nil || cfg.Width != 200 || cfg.Height != 200 {
 		t.Fatalf("thumb: %v %v", err, cfg)
 	}
-	if err := Thumbnail(ctx, toulmin.Specs{}); err == nil {
+	if err := Thumbnail(ctx, toulmin.Backing{}); err == nil {
 		t.Fatal("missing data: want error")
 	}
-	if err := Thumbnail(ctx, toulmin.Specs{toulmin.InSpec{Name: "data", Value: []byte("not an image")}}); err == nil {
+	if err := Thumbnail(ctx, toulmin.Backing{toulmin.InSpec{Name: "data", Value: []byte("not an image")}}); err == nil {
 		t.Fatal("bad image: want error")
 	}
 }

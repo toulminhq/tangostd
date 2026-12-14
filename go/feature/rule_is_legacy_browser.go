@@ -9,8 +9,8 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // nil); a non-bool value is -1 with the input error as evidence. Flags wires
 // it to the user's attributes:
 // InSpec{Name: "legacy-browser", Path: []string{"attributes", "legacy_browser"}}.
-func IsLegacyBrowser(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	legacy, err := toulmin.OptArg[bool](ctx, specs, "legacy-browser")
+func IsLegacyBrowser(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	legacy, err := toulmin.OptArg[bool](ctx, backing, "legacy-browser")
 	if err != nil {
 		return -1, err
 	}

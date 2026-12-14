@@ -11,16 +11,16 @@ import (
 
 func TestResponse(t *testing.T) {
 	ctx := toulmin.NewContext()
-	err := Response(ctx, toulmin.Specs{toulmin.InSpec{Name: "code", Value: int64(403)}, toulmin.InSpec{Name: "message", Value: "exam_close"}})
+	err := Response(ctx, toulmin.Backing{toulmin.InSpec{Name: "code", Value: int64(403)}, toulmin.InSpec{Name: "message", Value: "exam_close"}})
 	var se *ServiceError
 	if !stderrors.As(err, &se) || se.Status != 403 || se.Message != "exam_close" {
 		t.Fatalf("got %#v", err)
 	}
 	var plain *ServiceError
-	if err := Response(ctx, toulmin.Specs{}); err == nil || stderrors.As(err, &plain) {
+	if err := Response(ctx, toulmin.Backing{}); err == nil || stderrors.As(err, &plain) {
 		t.Fatalf("missing code: %v", err)
 	}
-	if err := Response(ctx, toulmin.Specs{toulmin.InSpec{Name: "code", Value: int64(400)}}); err == nil || err.Error() == "" {
+	if err := Response(ctx, toulmin.Backing{toulmin.InSpec{Name: "code", Value: int64(400)}}); err == nil || err.Error() == "" {
 		t.Fatalf("missing message: %v", err)
 	}
 }

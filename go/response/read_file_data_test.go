@@ -14,23 +14,23 @@ func TestReadFileData(t *testing.T) {
 	ctx.Set("data", "PDF")
 	in := func(n string, v any) toulmin.InSpec { return toulmin.InSpec{Name: n, Value: v} }
 	good := map[string]struct {
-		specs toulmin.Specs
-		want  FileData
+		backing toulmin.Backing
+		want    FileData
 	}{
-		"path": {toulmin.Specs{in("path", "/srv/docs/r.pdf")},
+		"path": {toulmin.Backing{in("path", "/srv/docs/r.pdf")},
 			FileData{Path: "/srv/docs/r.pdf", Filename: "r.pdf", ContentType: "application/pdf", Disposition: "attachment"}},
-		"content": {toulmin.Specs{toulmin.InSpec{Name: "content", Path: []string{"data"}}, in("filename", "x.unknownext"), in("disposition", "inline")},
+		"content": {toulmin.Backing{toulmin.InSpec{Name: "content", Path: []string{"data"}}, in("filename", "x.unknownext"), in("disposition", "inline")},
 			FileData{Content: []byte("PDF"), Filename: "x.unknownext", ContentType: "application/octet-stream", Disposition: "inline"}},
-		"set": {toulmin.Specs{in("path", "/a/b"), in("filename", "c.bin"), in("content-type", "text/csv")},
+		"set": {toulmin.Backing{in("path", "/a/b"), in("filename", "c.bin"), in("content-type", "text/csv")},
 			FileData{Path: "/a/b", Filename: "c.bin", ContentType: "text/csv", Disposition: "attachment"}},
 	}
 	for name, c := range good {
-		got, err := readFileData(ctx, c.specs)
+		got, err := readFileData(ctx, c.backing)
 		if err != nil || !reflect.DeepEqual(got, c.want) {
 			t.Errorf("%s: got %#v %v", name, got, err)
 		}
 	}
-	bad := []toulmin.Specs{
+	bad := []toulmin.Backing{
 		nil,
 		{in("path", "/a"), in("content", "x")},
 		{in("path", 1)},

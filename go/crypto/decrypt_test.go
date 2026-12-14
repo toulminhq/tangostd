@@ -20,7 +20,7 @@ func TestDecrypt(t *testing.T) {
 	nonce := make([]byte, gcm.NonceSize())
 	good := base64.StdEncoding.EncodeToString(gcm.Seal(nonce, nonce, []byte("secret"), nil))
 	ctx := toulmin.NewContext()
-	err := Decrypt(ctx, toulmin.Specs{
+	err := Decrypt(ctx, toulmin.Backing{
 		toulmin.InSpec{Name: "ciphertext", Value: good},
 		toulmin.InSpec{Name: "key", Value: key},
 		toulmin.OutSpec{Name: "plaintext", Path: []string{"p"}},
@@ -40,7 +40,7 @@ func TestDecrypt(t *testing.T) {
 		{tampered, key},
 	}
 	for i, c := range cases {
-		var s toulmin.Specs
+		var s toulmin.Backing
 		if c[0] != nil {
 			s = append(s, toulmin.InSpec{Name: "ciphertext", Value: c[0]})
 		}

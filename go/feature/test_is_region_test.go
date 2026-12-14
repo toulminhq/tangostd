@@ -22,8 +22,8 @@ func TestIsRegion(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("region", tt.region)
-			specs := toulmin.Specs{toulmin.InSpec{Name: "user-region", Path: []string{"region"}}, &RegionSpec{Region: tt.back}}
-			got, _ := IsRegion(ctx, specs)
+			backing := toulmin.Backing{toulmin.InSpec{Name: "user-region", Path: []string{"region"}}, &RegionSpec{Region: tt.back}}
+			got, _ := IsRegion(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

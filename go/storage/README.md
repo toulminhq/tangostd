@@ -4,7 +4,7 @@ S3 호환 스토리지(AWS S3, MinIO 등)에 대한 Presigned URL / Upload / Del
 
 ## 개요
 
-TANGO 문서는 `Funcs`에 등록된 do `PresignURL`·`UploadFile`·`DeleteFile`을 부른다. 세 do는 모두 `func(ctx toulmin.Context, specs toulmin.Specs) error` 꼴이며, 입력은 `specs`의 이름 붙은 in으로 받고 출력은 호출 자리가 선언한 out 경로에 `specs.Set`으로 쓴다. 오류를 돌려주면 업무가 멈춘다.
+TANGO 문서는 `Funcs`에 등록된 do `PresignURL`·`UploadFile`·`DeleteFile`을 부른다. 세 do는 모두 `func(ctx toulmin.Context, backing toulmin.Backing) error` 꼴이며, 입력은 `specs`의 이름 붙은 in으로 받고 출력은 호출 자리가 선언한 out 경로에 `backing.Set`으로 쓴다. 오류를 돌려주면 업무가 멈춘다.
 
 `tangostd/file`과 달리 기본 모델을 주입받지 않고, 매 호출마다 입력(`endpoint`/`region`)으로 S3 클라이언트를 새로 만든다. Go `context.Context`는 `toulmin.GoContext(ctx)`로 얻어 클라이언트 설정과 S3 호출에 쓴다.
 
@@ -80,7 +80,7 @@ bucket := toulmin.InSpec{Name: "bucket", Value: "uploads"}
 key := toulmin.InSpec{Name: "key", Value: "avatars/u1.png"}
 region := toulmin.InSpec{Name: "region", Value: "ap-northeast-2"}
 
-err := storage.PresignURL(ctx, toulmin.Specs{
+err := storage.PresignURL(ctx, toulmin.Backing{
     bucket, key, region,
     toulmin.InSpec{Name: "expires-in", Value: int64(900)},
     toulmin.OutSpec{Name: "url", Path: []string{"signed-url"}},
@@ -89,7 +89,7 @@ if err != nil { log.Fatal(err) }
 url, _ := ctx.Get("signed-url")
 fmt.Println(url)
 
-err = storage.UploadFile(ctx, toulmin.Specs{
+err = storage.UploadFile(ctx, toulmin.Backing{
     bucket, key, region,
     toulmin.InSpec{Name: "data", Value: pngBytes},
     toulmin.InSpec{Name: "content-type", Value: "image/png"},

@@ -6,6 +6,6 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // IsNotEmpty is tango's "is not empty": +1 when value is present, non-nil and
 // does not "%v"-format to "", else -1.
-func IsNotEmpty(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	return judge(ctx, specs, "is not empty", "", false)
+func IsNotEmpty(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	return judge(ctx, backing, "is not empty", "", false)
 }

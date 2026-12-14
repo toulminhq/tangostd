@@ -13,10 +13,10 @@ func TestOptBool(t *testing.T) {
 	if v, err := optBool(ctx, nil, "s", true); !v || err != nil {
 		t.Fatalf("missing: %v %v", v, err)
 	}
-	if v, err := optBool(ctx, toulmin.Specs{toulmin.InSpec{Name: "s", Value: false}}, "s", true); v || err != nil {
+	if v, err := optBool(ctx, toulmin.Backing{toulmin.InSpec{Name: "s", Value: false}}, "s", true); v || err != nil {
 		t.Fatalf("false: %v %v", v, err)
 	}
-	if _, err := optBool(ctx, toulmin.Specs{toulmin.InSpec{Name: "s", Value: "no"}}, "s", true); err == nil {
+	if _, err := optBool(ctx, toulmin.Backing{toulmin.InSpec{Name: "s", Value: "no"}}, "s", true); err == nil {
 		t.Fatal("want type error")
 	}
 }

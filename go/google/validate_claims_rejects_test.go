@@ -46,12 +46,12 @@ func TestValidateClaimsRejects(t *testing.T) {
 		t.Fatalf("unset client id must reject even an empty aud, got %v", err)
 	}
 	ctx := toulmin.NewContext()
-	for _, specs := range []toulmin.Specs{
+	for _, backing := range []toulmin.Backing{
 		{toulmin.InSpec{Name: "client-id-env", Value: "X"}},
 		{toulmin.InSpec{Name: "tokeninfo", Value: validInfo()}},
 		{toulmin.InSpec{Name: "tokeninfo", Value: "x"}, toulmin.InSpec{Name: "client-id-env", Value: "X"}},
 	} {
-		if err := ValidateClaims(ctx, specs); err == nil || statusOf(err) != 0 {
+		if err := ValidateClaims(ctx, backing); err == nil || statusOf(err) != 0 {
 			t.Fatalf("input error must be a plain error, got %v", err)
 		}
 	}

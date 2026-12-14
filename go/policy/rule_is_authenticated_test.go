@@ -13,17 +13,17 @@ func TestIsAuthenticatedRule(t *testing.T) {
 	ctx.Set("user", &testUser{ID: "u1"})
 	ctx.Set("nobody", nil)
 	tests := []struct {
-		name  string
-		specs toulmin.Specs
-		want  float64
+		name    string
+		backing toulmin.Backing
+		want    float64
 	}{
-		{"user from ctx path", toulmin.Specs{toulmin.InSpec{Name: "user", Path: []string{"user"}}}, 1},
-		{"user literal", toulmin.Specs{toulmin.InSpec{Name: "user", Value: "alice"}}, 1},
-		{"user nil", toulmin.Specs{toulmin.InSpec{Name: "user", Path: []string{"nobody"}}}, -1},
+		{"user from ctx path", toulmin.Backing{toulmin.InSpec{Name: "user", Path: []string{"user"}}}, 1},
+		{"user literal", toulmin.Backing{toulmin.InSpec{Name: "user", Value: "alice"}}, 1},
+		{"user nil", toulmin.Backing{toulmin.InSpec{Name: "user", Path: []string{"nobody"}}}, -1},
 		{"user missing", nil, -1},
 	}
 	for _, tt := range tests {
-		got, ev := IsAuthenticated(ctx, tt.specs)
+		got, ev := IsAuthenticated(ctx, tt.backing)
 		if got != tt.want || ev != nil {
 			t.Errorf("%s: got (%v, %v), want (%v, nil)", tt.name, got, ev, tt.want)
 		}

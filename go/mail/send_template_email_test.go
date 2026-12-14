@@ -18,8 +18,8 @@ func TestSendTemplateEmail(t *testing.T) {
 	t.Setenv("SMTP_FROM", "a@x.test")
 	ctx := toulmin.NewContext()
 	in := func(name string, v any) toulmin.InSpec { return toulmin.InSpec{Name: name, Value: v} }
-	all := toulmin.Specs{in("to", "b@x.test"), in("subject", "Hi"), in("template-name", "<h1>Hello</h1>")}
-	withData := toulmin.Specs{all[0], all[1], in("template-name", "<h1>Hello {{.name}}</h1>"), in("data", map[string]any{"name": "Kim"})}
+	all := toulmin.Backing{in("to", "b@x.test"), in("subject", "Hi"), in("template-name", "<h1>Hello</h1>")}
+	withData := toulmin.Backing{all[0], all[1], in("template-name", "<h1>Hello {{.name}}</h1>"), in("data", map[string]any{"name": "Kim"})}
 	if err := SendTemplateEmail(ctx, withData); err != nil {
 		t.Fatal(err)
 	}
@@ -27,12 +27,12 @@ func TestSendTemplateEmail(t *testing.T) {
 		t.Fatalf("message %q", msg)
 	}
 	for i := range all {
-		if err := SendTemplateEmail(ctx, append(append(toulmin.Specs{}, all[:i]...), all[i+1:]...)); err == nil {
+		if err := SendTemplateEmail(ctx, append(append(toulmin.Backing{}, all[:i]...), all[i+1:]...)); err == nil {
 			t.Fatalf("expected error without %s", all[i].(toulmin.InSpec).Name)
 		}
 	}
 	for _, src := range []string{"{{", `{{template "missing"}}`} {
-		if err := SendTemplateEmail(ctx, toulmin.Specs{all[0], all[1], in("template-name", src)}); err == nil {
+		if err := SendTemplateEmail(ctx, toulmin.Backing{all[0], all[1], in("template-name", src)}); err == nil {
 			t.Fatalf("expected template error for %q", src)
 		}
 	}

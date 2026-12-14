@@ -12,11 +12,11 @@ import (
 // HashToken is a do: it writes the SHA-256 of token as 64 lowercase hex
 // characters to hash. Reset, verification and opaque session tokens are
 // stored only as this hash and looked up by hashing the presented token.
-func HashToken(ctx toulmin.Context, specs toulmin.Specs) error {
-	token, err := toulmin.Arg[string](ctx, specs, "token")
+func HashToken(ctx toulmin.Context, backing toulmin.Backing) error {
+	token, err := toulmin.Arg[string](ctx, backing, "token")
 	if err != nil {
 		return err
 	}
 	sum := sha256.Sum256([]byte(token))
-	return specs.Set(ctx, "hash", hex.EncodeToString(sum[:]))
+	return backing.Set(ctx, "hash", hex.EncodeToString(sum[:]))
 }

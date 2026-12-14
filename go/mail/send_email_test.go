@@ -14,7 +14,7 @@ func TestSendEmail(t *testing.T) {
 	host, port, got := serveFakeSMTP(t)
 	ctx := toulmin.NewContext()
 	in := func(name string, v any) toulmin.InSpec { return toulmin.InSpec{Name: name, Value: v} }
-	all := toulmin.Specs{in("host", host), in("port", port), in("username", "u"), in("password", "p"),
+	all := toulmin.Backing{in("host", host), in("port", port), in("username", "u"), in("password", "p"),
 		in("from", "a@x.test"), in("to", "b@x.test"), in("subject", "Hi"), in("body", "plain body")}
 	if err := SendEmail(ctx, all); err != nil {
 		t.Fatal(err)
@@ -23,9 +23,9 @@ func TestSendEmail(t *testing.T) {
 		t.Fatalf("message %q", msg)
 	}
 	for i := range all {
-		specs := append(append(toulmin.Specs{}, all[:i]...), all[i+1:]...)
-		specs = append(specs, in(all[i].(toulmin.InSpec).Name, 1.5))
-		if err := SendEmail(ctx, specs); err == nil {
+		backing := append(append(toulmin.Backing{}, all[:i]...), all[i+1:]...)
+		backing = append(backing, in(all[i].(toulmin.InSpec).Name, 1.5))
+		if err := SendEmail(ctx, backing); err == nil {
 			t.Fatalf("expected error for bad %s", all[i].(toulmin.InSpec).Name)
 		}
 	}

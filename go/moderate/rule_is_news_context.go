@@ -8,8 +8,8 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // otherwise. A missing or non-string channel-type is -1 with the input error
 // as evidence. With Moderator, bind it to the channel:
 // InSpec{Name: "channel-type", Path: []string{"channel", "Type"}}.
-func IsNewsContext(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	channelType, err := toulmin.Arg[string](ctx, specs, "channel-type")
+func IsNewsContext(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	channelType, err := toulmin.Arg[string](ctx, backing, "channel-type")
 	if err != nil {
 		return -1, err
 	}

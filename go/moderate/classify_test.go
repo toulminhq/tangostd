@@ -12,22 +12,22 @@ func TestClassify(t *testing.T) {
 	ctx := toulmin.NewContext()
 	mc := &mockClassifier{scores: map[string]float64{"spam": 0.9}}
 	body := toulmin.InSpec{Name: "body", Value: "buy now"}
-	if got, err := classify(ctx, toulmin.Specs{body, &ClassifierSpec{Classifier: mc}}, "spam"); err != nil || got != 0.9 {
+	if got, err := classify(ctx, toulmin.Backing{body, &ClassifierSpec{Classifier: mc}}, "spam"); err != nil || got != 0.9 {
 		t.Fatalf("spec: %v, %v", got, err)
 	}
-	if got, err := classify(ctx, toulmin.Specs{toulmin.InSpec{Name: "classifier", Value: mc}, body}, "nsfw"); err != nil || got != 0 {
+	if got, err := classify(ctx, toulmin.Backing{toulmin.InSpec{Name: "classifier", Value: mc}, body}, "nsfw"); err != nil || got != 0 {
 		t.Fatalf("input: %v, %v", got, err)
 	}
-	if _, err := classify(ctx, toulmin.Specs{body}, "spam"); err == nil {
+	if _, err := classify(ctx, toulmin.Backing{body}, "spam"); err == nil {
 		t.Fatal("no classifier: want error")
 	}
-	if _, err := classify(ctx, toulmin.Specs{body, toulmin.InSpec{Name: "classifier", Value: nil}}, "spam"); err == nil {
+	if _, err := classify(ctx, toulmin.Backing{body, toulmin.InSpec{Name: "classifier", Value: nil}}, "spam"); err == nil {
 		t.Fatal("nil classifier: want error")
 	}
-	if _, err := classify(ctx, toulmin.Specs{body, &ClassifierSpec{}}, "spam"); err == nil {
+	if _, err := classify(ctx, toulmin.Backing{body, &ClassifierSpec{}}, "spam"); err == nil {
 		t.Fatal("nil ClassifierSpec.Classifier: want error")
 	}
-	if _, err := classify(ctx, toulmin.Specs{&ClassifierSpec{Classifier: mc}}, "spam"); err == nil {
+	if _, err := classify(ctx, toulmin.Backing{&ClassifierSpec{Classifier: mc}}, "spam"); err == nil {
 		t.Fatal("no body: want error")
 	}
 }

@@ -15,7 +15,7 @@ func TestHeaderInjection(t *testing.T) {
 	evil := "Hi\r\nBcc: victim@evil.test"
 
 	host, port, got := serveFakeSMTP(t)
-	base := toulmin.Specs{in("host", host), in("port", port), in("from", "a@x.test"), in("body", "b")}
+	base := toulmin.Backing{in("host", host), in("port", port), in("from", "a@x.test"), in("body", "b")}
 	if err := SendEmail(toulmin.NewContext(), append(base, in("to", "b@x.test"), in("subject", evil))); err != nil {
 		t.Fatal(err)
 	}
@@ -31,9 +31,9 @@ func TestHeaderInjection(t *testing.T) {
 	t.Setenv("SMTP_HOST", host)
 	t.Setenv("SMTP_PORT", strconv.FormatInt(port, 10))
 	t.Setenv("SMTP_FROM", "a@x.test")
-	specs := toulmin.Specs{in("to", "b@x.test"), in("subject", evil), in("template-name", "<p>{{.name}}</p>"),
+	backing := toulmin.Backing{in("to", "b@x.test"), in("subject", evil), in("template-name", "<p>{{.name}}</p>"),
 		in("data", map[string]any{"name": `<a href="https://evil.test">click</a>`})}
-	if err := SendTemplateEmail(toulmin.NewContext(), specs); err != nil {
+	if err := SendTemplateEmail(toulmin.NewContext(), backing); err != nil {
 		t.Fatal(err)
 	}
 	msg = <-got

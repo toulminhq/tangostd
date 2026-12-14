@@ -25,8 +25,8 @@ func TestGuard(t *testing.T) {
 	}
 
 	t.Run("Error", func(t *testing.T) {
-		cycleA := func(ctx toulmin.Context, specs toulmin.Specs) (float64, any) { return 1, nil }
-		cycleB := func(ctx toulmin.Context, specs toulmin.Specs) (float64, any) { return 1, nil }
+		cycleA := func(ctx toulmin.Context, backing toulmin.Backing) (float64, any) { return 1, nil }
+		cycleB := func(ctx toulmin.Context, backing toulmin.Backing) (float64, any) { return 1, nil }
 		g := toulmin.NewGraph("test:cycle")
 		a := g.Rule(cycleA)
 		b := g.Counter(cycleB)

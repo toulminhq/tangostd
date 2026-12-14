@@ -10,7 +10,7 @@ import (
 func TestHasKey(t *testing.T) {
 	type alias string
 	ctx := toulmin.NewContext()
-	specs := toulmin.Specs{toulmin.InSpec{Name: "value", Path: []string{"catalog"}}, toulmin.InSpec{Name: "key", Path: []string{"name"}}}
+	backing := toulmin.Backing{toulmin.InSpec{Name: "value", Path: []string{"catalog"}}, toulmin.InSpec{Name: "key", Path: []string{"name"}}}
 	cases := []struct {
 		value, key any
 		want       float64
@@ -25,7 +25,7 @@ func TestHasKey(t *testing.T) {
 	for _, tc := range cases {
 		ctx.Set("catalog", tc.value)
 		ctx.Set("name", tc.key)
-		v, ev := HasKey(ctx, specs)
+		v, ev := HasKey(ctx, backing)
 		fact, ok := ev.(toulmin.Fact)
 		if !ok || v != tc.want || fact.Actual != (tc.want > 0) {
 			t.Errorf("%v: got %v, %#v", tc, v, ev)

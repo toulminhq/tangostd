@@ -16,17 +16,17 @@ func TestIsCurrentStateRule(t *testing.T) {
 	current := toulmin.InSpec{Name: "current-state", Path: []string{"currentState"}}
 	tests := []struct {
 		name    string
-		specs   toulmin.Specs
+		backing toulmin.Backing
 		want    float64
 		wantErr bool
 	}{
-		{"match", toulmin.Specs{from, current}, 1, false},
-		{"mismatch", toulmin.Specs{toulmin.InSpec{Name: "from", Value: "draft"}, current}, -1, false},
-		{"from missing", toulmin.Specs{current}, -1, true},
-		{"current-state missing", toulmin.Specs{from}, -1, true},
+		{"match", toulmin.Backing{from, current}, 1, false},
+		{"mismatch", toulmin.Backing{toulmin.InSpec{Name: "from", Value: "draft"}, current}, -1, false},
+		{"from missing", toulmin.Backing{current}, -1, true},
+		{"current-state missing", toulmin.Backing{from}, -1, true},
 	}
 	for _, tt := range tests {
-		got, ev := IsCurrentState(ctx, tt.specs)
+		got, ev := IsCurrentState(ctx, tt.backing)
 		_, isErr := ev.(error)
 		if got != tt.want || isErr != tt.wantErr || (!tt.wantErr && ev != nil) {
 			t.Errorf("%s: got (%v, %v), want %v err=%v", tt.name, got, ev, tt.want, tt.wantErr)

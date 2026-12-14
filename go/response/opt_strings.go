@@ -6,10 +6,10 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // optStrings reads each named optional string input (toulmin.OptArg); the
 // first input of another type is an error.
-func optStrings(ctx toulmin.Context, specs toulmin.Specs, names ...string) (map[string]string, error) {
+func optStrings(ctx toulmin.Context, backing toulmin.Backing, names ...string) (map[string]string, error) {
 	out := make(map[string]string, len(names))
 	for _, name := range names {
-		v, err := toulmin.OptArg[string](ctx, specs, name)
+		v, err := toulmin.OptArg[string](ctx, backing, name)
 		if err != nil {
 			return nil, err
 		}

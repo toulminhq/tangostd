@@ -17,12 +17,12 @@ func TestIsVerifiedUser(t *testing.T) {
 		{"verified", true, 1},
 		{"not verified", false, -1},
 	}
-	specs := toulmin.Specs{toulmin.InSpec{Name: "verified", Path: []string{"author", "Verified"}}}
+	backing := toulmin.Backing{toulmin.InSpec{Name: "verified", Path: []string{"author", "Verified"}}}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("author", &Author{Verified: tt.verified})
-			got, _ := IsVerifiedUser(ctx, specs)
+			got, _ := IsVerifiedUser(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

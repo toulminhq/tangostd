@@ -17,24 +17,24 @@ import (
 // claims atomically in storage. A secret that cannot be decrypted (missing or
 // wrong key, damaged ciphertext, another user's row) is an error, not a
 // failed code.
-func CheckTotp(ctx toulmin.Context, specs toulmin.Specs) error {
-	userID, err := toulmin.Arg[int64](ctx, specs, "user-id")
+func CheckTotp(ctx toulmin.Context, backing toulmin.Backing) error {
+	userID, err := toulmin.Arg[int64](ctx, backing, "user-id")
 	if err != nil {
 		return err
 	}
-	secretEnc, err := toulmin.Arg[string](ctx, specs, "secret-enc")
+	secretEnc, err := toulmin.Arg[string](ctx, backing, "secret-enc")
 	if err != nil {
 		return err
 	}
-	code, err := toulmin.Arg[string](ctx, specs, "code")
+	code, err := toulmin.Arg[string](ctx, backing, "code")
 	if err != nil {
 		return err
 	}
-	lastUsed, err := toulmin.Arg[int64](ctx, specs, "last-used-step")
+	lastUsed, err := toulmin.Arg[int64](ctx, backing, "last-used-step")
 	if err != nil {
 		return err
 	}
-	keyEnv, domain, err := keyInputs(ctx, specs)
+	keyEnv, domain, err := keyInputs(ctx, backing)
 	if err != nil {
 		return err
 	}
@@ -47,8 +47,8 @@ func CheckTotp(ctx toulmin.Context, specs toulmin.Specs) error {
 	if len(code) == totpDigits && strings.Trim(code, "0123456789") == "" {
 		matched = matchStep(key, code, now().Unix()/totpPeriod, lastUsed)
 	}
-	if err := specs.Set(ctx, "failed", matched < 0); err != nil {
+	if err := backing.Set(ctx, "failed", matched < 0); err != nil {
 		return err
 	}
-	return specs.Set(ctx, "step", max(matched, 0))
+	return backing.Set(ctx, "step", max(matched, 0))
 }

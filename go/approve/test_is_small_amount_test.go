@@ -24,7 +24,7 @@ func TestIsSmallAmount(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("amount", tt.amount)
 			in := toulmin.InSpec{Name: "amount", Path: []string{"amount"}}
-			got, _ := IsSmallAmount(ctx, toulmin.Specs{in, &ThresholdSpec{Max: tt.threshold}})
+			got, _ := IsSmallAmount(ctx, toulmin.Backing{in, &ThresholdSpec{Max: tt.threshold}})
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

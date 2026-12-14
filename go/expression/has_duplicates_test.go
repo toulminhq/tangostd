@@ -23,7 +23,7 @@ func TestHasDuplicates(t *testing.T) {
 		{[]any{"abc", toulmin.CtxRef{Path: []string{"ref"}}}, 1, "abc"},
 	}
 	for _, tc := range cases {
-		v, ev := HasDuplicates(ctx, toulmin.Specs{toulmin.InSpec{Name: "list", Value: tc.list}})
+		v, ev := HasDuplicates(ctx, toulmin.Backing{toulmin.InSpec{Name: "list", Value: tc.list}})
 		want := toulmin.Fact{Where: "list", Expected: "duplicate string", Actual: tc.duplicate}
 		if v != tc.want || ev != want {
 			t.Errorf("%v: got %v, %#v", tc, v, ev)

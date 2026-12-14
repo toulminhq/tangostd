@@ -6,12 +6,12 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // ContainsNSFW is a rule: +1 when the classifier scores the input body above 0.8
 // for "nsfw", -1 otherwise; the evidence is the score. The classifier is a
-// *ClassifierSpec anywhere in specs (TANGO 기준 clause or Go .With); without
+// *ClassifierSpec anywhere in backing (TANGO 기준 clause or Go .With); without
 // one it is the input classifier (also accepted as the typed Spec
 // ClassifierSpec). A missing or mistyped input, or a nil classifier, is -1
 // with the error as evidence.
-func ContainsNSFW(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	score, err := classify(ctx, specs, "nsfw")
+func ContainsNSFW(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	score, err := classify(ctx, backing, "nsfw")
 	if err != nil {
 		return -1, err
 	}

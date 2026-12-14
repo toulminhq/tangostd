@@ -13,7 +13,7 @@ func TestGenerateOTP(t *testing.T) {
 	ctx := toulmin.NewContext()
 	issuer := toulmin.InSpec{Name: "issuer", Value: "ACME"}
 	account := toulmin.InSpec{Name: "account-name", Value: "user@example.com"}
-	err := GenerateOTP(ctx, toulmin.Specs{issuer, account,
+	err := GenerateOTP(ctx, toulmin.Backing{issuer, account,
 		toulmin.OutSpec{Name: "secret", Path: []string{"s"}},
 		toulmin.OutSpec{Name: "url", Path: []string{"u"}},
 	})
@@ -22,7 +22,7 @@ func TestGenerateOTP(t *testing.T) {
 	if err != nil || s == "" || !strings.HasPrefix(u.(string), "otpauth://totp/") {
 		t.Fatalf("generate: %v %v %v", err, s, u)
 	}
-	bad := []toulmin.Specs{
+	bad := []toulmin.Backing{
 		{},
 		{issuer},
 		{toulmin.InSpec{Name: "issuer", Value: ""}, account},

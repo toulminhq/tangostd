@@ -12,19 +12,19 @@ import (
 func TestJSONStatus(t *testing.T) {
 	ctx := toulmin.NewContext()
 	body := map[string]any{"job": "j1"}
-	if err := JSONStatus(ctx, toulmin.Specs{toulmin.InSpec{Name: "status", Value: int64(202)}, toulmin.InSpec{Name: "body", Value: body}}); err != nil {
+	if err := JSONStatus(ctx, toulmin.Backing{toulmin.InSpec{Name: "status", Value: int64(202)}, toulmin.InSpec{Name: "body", Value: body}}); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := From(ctx); got.Kind != KindJSON || got.Status != 202 || !reflect.DeepEqual(got.Body, body) {
 		t.Fatalf("got %#v", got)
 	}
-	if err := JSONStatus(ctx, toulmin.Specs{toulmin.InSpec{Name: "status", Value: int64(201)}}); err != nil {
+	if err := JSONStatus(ctx, toulmin.Backing{toulmin.InSpec{Name: "status", Value: int64(201)}}); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := From(ctx); got.Status != 201 || got.Body == nil || len(got.Body) != 0 {
 		t.Fatalf("no body: got %#v", got)
 	}
-	bad := []toulmin.Specs{
+	bad := []toulmin.Backing{
 		nil,
 		{toulmin.InSpec{Name: "status", Value: int64(99)}},
 		{toulmin.InSpec{Name: "status", Value: int64(600)}},

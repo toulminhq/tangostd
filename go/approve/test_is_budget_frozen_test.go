@@ -22,7 +22,7 @@ func TestIsBudgetFrozen(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("budget", &Budget{Frozen: tt.frozen})
 			in := toulmin.InSpec{Name: "budget", Path: []string{"budget"}}
-			got, _ := IsBudgetFrozen(ctx, toulmin.Specs{in})
+			got, _ := IsBudgetFrozen(ctx, toulmin.Backing{in})
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

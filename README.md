@@ -17,11 +17,11 @@ Every rule and do function in the packages below follows this contract. New func
 
 | Kind | Signature | What it does |
 |---|---|---|
-| rule | `func(ctx toulmin.Context, specs toulmin.Specs) (float64, any)` | Judges only. Reads the context, never writes it. The verdict is in [-1, 1] (positive = holds); the second value is the evidence |
-| do | `func(ctx toulmin.Context, specs toulmin.Specs) error` | Executes. Writes only its declared outputs to the context. Failure is an `error` (`errors.ServiceError` when it carries HTTP meaning) |
+| rule | `func(ctx toulmin.Context, backing toulmin.Backing) (float64, any)` | Judges only. Reads the context, never writes it. The verdict is in [-1, 1] (positive = holds); the second value is the evidence |
+| do | `func(ctx toulmin.Context, backing toulmin.Backing) error` | Executes. Writes only its declared outputs to the context. Failure is an `error` (`errors.ServiceError` when it carries HTTP meaning) |
 
 - **Input**: required via `toulmin.Arg[T](ctx, specs, "name")` (missing, absent path, unresolved `CtxRef` or nil is an error), optional via `toulmin.OptArg[T]` (missing or nil is the zero value). A required input for which nil is a meaningful value (comparison operands such as `expression.Equals`, `IsEmpty`) is read with `Specs.Get`. Values arrive as `InSpec{Name, Value}`; context references (`InSpec{Path}`, or `toulmin.CtxRef{Path}` anywhere inside a value) are resolved at read time.
-- **Output**: `specs.Set(ctx, "name", v)`. The actual context path is decided by the caller's `OutSpec{Name, Path}`.
+- **Output**: `backing.Set(ctx, "name", v)`. The actual context path is decided by the caller's `OutSpec{Name, Path}`.
 - **No hard-coded context keys.** All inputs and outputs go through specs. The only exception is the `response` package writing to `"response"` (`response.CtxKey`).
 - **Registration**: one `var Funcs = toulmin.Registry{"F": {Fn: F, Usage: …}}` per package (R1, R3). Every exported rule and do must be in `Funcs`, and only what is in `Funcs` is callable from TANGO (R2, checked by `Registry.Check`).
 - **Usage**: YAML `in:`/`out:` mapping names to Go types. Names are lower-case kebab-case (`password-hash`). A single `"*": any` (`toulmin.WildcardName`) under `in:` accepts any input name.

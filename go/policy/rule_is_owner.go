@@ -12,16 +12,16 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // missing input, or one that is not a string or number, gives -1 with the
 // input error as evidence; a nil or empty ID gives -1, evidence nil.
 // OwnerSpec carries no criterion, so it is accepted but not read.
-func IsOwner(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	user, _ := specs.Get(ctx, "user")
+func IsOwner(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	user, _ := backing.Get(ctx, "user")
 	if isNilValue(user) {
 		return -1, nil
 	}
-	userID, err := scalarArg(ctx, specs, "user-id")
+	userID, err := scalarArg(ctx, backing, "user-id")
 	if err != nil {
 		return -1, err
 	}
-	owner, err := scalarArg(ctx, specs, "resource-owner")
+	owner, err := scalarArg(ctx, backing, "resource-owner")
 	if err != nil {
 		return -1, err
 	}

@@ -10,15 +10,15 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // else the min-quantity input. Both numbers may be int64 (TANGO literal),
 // int or float64. A missing or mistyped input is -1 with the input error as
 // evidence.
-func IsBulkOrder(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	q, err := numArg(ctx, specs, "quantity")
+func IsBulkOrder(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	q, err := numArg(ctx, backing, "quantity")
 	if err != nil {
 		return -1, err
 	}
 	var minQty float64
-	if bs, ok := specs.Find("BulkOrderSpec").(*BulkOrderSpec); ok {
+	if bs, ok := backing.Find("BulkOrderSpec").(*BulkOrderSpec); ok {
 		minQty = float64(bs.MinQuantity)
-	} else if minQty, err = numArg(ctx, specs, "min-quantity"); err != nil {
+	} else if minQty, err = numArg(ctx, backing, "min-quantity"); err != nil {
 		return -1, err
 	}
 	if q < minQty {

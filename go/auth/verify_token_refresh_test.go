@@ -21,10 +21,10 @@ func TestVerifyTokenRefusesRefresh(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := toulmin.OutSpec{Name: "claims", Path: []string{"me"}}
-	if err := VerifyToken(toulmin.NewContext(), toulmin.Specs{toulmin.InSpec{Name: "token", Value: access}, out}); err != nil {
+	if err := VerifyToken(toulmin.NewContext(), toulmin.Backing{toulmin.InSpec{Name: "token", Value: access}, out}); err != nil {
 		t.Fatalf("access token: %v", err)
 	}
-	err = VerifyToken(toulmin.NewContext(), toulmin.Specs{toulmin.InSpec{Name: "token", Value: refresh}, out})
+	err = VerifyToken(toulmin.NewContext(), toulmin.Backing{toulmin.InSpec{Name: "token", Value: refresh}, out})
 	if err == nil || err.Error() != "auth: refresh token used as access token" {
 		t.Fatalf("refresh token as access: %v", err)
 	}

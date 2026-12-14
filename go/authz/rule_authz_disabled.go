@@ -6,7 +6,7 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // authzDisabled undercuts denyByDefault when the "disabled" fact
 // (DISABLE_AUTHZ=1) is set: no policy, input or evaluation is needed then.
-func authzDisabled(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
+func authzDisabled(ctx toulmin.Context, _ toulmin.Backing) (float64, any) {
 	if v, _ := ctx.Get("disabled"); v != true {
 		return -1, nil
 	}

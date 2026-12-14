@@ -6,8 +6,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 	toulminerrors "github.com/toulminhq/tangostd/go/errors"
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
 // ValidateClaims is a do. Inputs: tokeninfo (FetchTokeninfo's map) and
@@ -17,12 +17,12 @@ import (
 // email), email (lower-cased) and display-name. A claim that fails the
 // checks of checkClaims is a 401 errors.ServiceError; a missing or mistyped
 // input is a plain error. It reads only the environment and the clock.
-func ValidateClaims(ctx toulmin.Context, specs toulmin.Specs) error {
-	info, err := toulmin.Arg[map[string]any](ctx, specs, "tokeninfo")
+func ValidateClaims(ctx toulmin.Context, backing toulmin.Backing) error {
+	info, err := toulmin.Arg[map[string]any](ctx, backing, "tokeninfo")
 	if err != nil {
 		return err
 	}
-	envName, err := toulmin.Arg[string](ctx, specs, "client-id-env")
+	envName, err := toulmin.Arg[string](ctx, backing, "client-id-env")
 	if err != nil {
 		return err
 	}
@@ -30,5 +30,5 @@ func ValidateClaims(ctx toulmin.Context, specs toulmin.Specs) error {
 	if err != nil {
 		return toulminerrors.Wrap(401, "", "", err)
 	}
-	return specs.Set(ctx, "google", identity)
+	return backing.Set(ctx, "google", identity)
 }

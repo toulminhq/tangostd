@@ -18,12 +18,12 @@ import (
 // -1 with ErrNoPasswordHash as evidence. Other -1 evidence is the bcrypt
 // error (bcrypt.ErrMismatchedHashAndPassword, bcrypt.ErrHashTooShort, ...) or
 // the input error. Callers map -1 to 401.
-func VerifyPassword(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	hash, err := toulmin.OptArg[string](ctx, specs, "password-hash")
+func VerifyPassword(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	hash, err := toulmin.OptArg[string](ctx, backing, "password-hash")
 	if err != nil {
 		return -1, err
 	}
-	password, err := toulmin.Arg[string](ctx, specs, "password")
+	password, err := toulmin.Arg[string](ctx, backing, "password")
 	if err != nil {
 		return -1, err
 	}

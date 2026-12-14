@@ -7,6 +7,6 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // googleVouches is the general rule of the claims graph: FetchTokeninfo got
 // an answer from Google, so the identity is accepted unless a counter rule
 // (audience, issuer, exp, email_verified, identity shape) rebuts it.
-func googleVouches(toulmin.Context, toulmin.Specs) (float64, any) {
+func googleVouches(toulmin.Context, toulmin.Backing) (float64, any) {
 	return 1, nil
 }

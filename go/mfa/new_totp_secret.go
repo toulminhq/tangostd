@@ -21,20 +21,20 @@ import (
 //	otpauth-uri — otpauth://totp/<issuer>:<account-name>?secret&issuer&algorithm=SHA1&digits=6&period=30
 //
 // A non-positive user-id or a missing or malformed master key is an error.
-func NewTotpSecret(ctx toulmin.Context, specs toulmin.Specs) error {
-	userID, err := toulmin.Arg[int64](ctx, specs, "user-id")
+func NewTotpSecret(ctx toulmin.Context, backing toulmin.Backing) error {
+	userID, err := toulmin.Arg[int64](ctx, backing, "user-id")
 	if err != nil {
 		return err
 	}
-	accountName, err := toulmin.Arg[string](ctx, specs, "account-name")
+	accountName, err := toulmin.Arg[string](ctx, backing, "account-name")
 	if err != nil {
 		return err
 	}
-	issuer, err := toulmin.Arg[string](ctx, specs, "issuer")
+	issuer, err := toulmin.Arg[string](ctx, backing, "issuer")
 	if err != nil {
 		return err
 	}
-	keyEnv, domain, err := keyInputs(ctx, specs)
+	keyEnv, domain, err := keyInputs(ctx, backing)
 	if err != nil {
 		return err
 	}
@@ -55,11 +55,11 @@ func NewTotpSecret(ctx toulmin.Context, specs toulmin.Specs) error {
 	q.Set("digits", strconv.Itoa(totpDigits))
 	q.Set("period", strconv.Itoa(totpPeriod))
 	uri := "otpauth://totp/" + url.PathEscape(issuer+":"+accountName) + "?" + q.Encode()
-	if err := specs.Set(ctx, "secret", secret); err != nil {
+	if err := backing.Set(ctx, "secret", secret); err != nil {
 		return err
 	}
-	if err := specs.Set(ctx, "secret-enc", enc); err != nil {
+	if err := backing.Set(ctx, "secret-enc", enc); err != nil {
 		return err
 	}
-	return specs.Set(ctx, "otpauth-uri", uri)
+	return backing.Set(ctx, "otpauth-uri", uri)
 }

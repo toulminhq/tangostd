@@ -29,10 +29,10 @@ func TestSameIP(t *testing.T) {
 	}
 	ctx := toulmin.NewContext()
 	block := &IPListSpec{Purpose: "block", List: []string{"10.0.0.1"}}
-	if v, _ := IsIPInList(ctx, toulmin.Specs{block, toulmin.InSpec{Name: "client-ip", Value: "::ffff:10.0.0.1"}}); v != 1 {
+	if v, _ := IsIPInList(ctx, toulmin.Backing{block, toulmin.InSpec{Name: "client-ip", Value: "::ffff:10.0.0.1"}}); v != 1 {
 		t.Errorf("mapped spelling escaped the block list: %v", v)
 	}
-	if v, _ := IsIPInList(ctx, toulmin.Specs{toulmin.InSpec{Name: "list", Value: []string{""}}, toulmin.InSpec{Name: "client-ip", Value: ""}}); v != -1 {
+	if v, _ := IsIPInList(ctx, toulmin.Backing{toulmin.InSpec{Name: "list", Value: []string{""}}, toulmin.InSpec{Name: "client-ip", Value: ""}}); v != -1 {
 		t.Errorf("empty client-ip matched an empty entry: %v", v)
 	}
 }

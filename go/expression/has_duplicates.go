@@ -12,8 +12,8 @@ import (
 // HasDuplicates checks a list of exact string identifiers, including empty
 // strings. The first repeated value is evidence. Validate the entire list
 // even after a match so a malformed tail cannot pass as a valid list.
-func HasDuplicates(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	input, err := toulmin.Arg[any](ctx, specs, "list")
+func HasDuplicates(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	input, err := toulmin.Arg[any](ctx, backing, "list")
 	if err != nil {
 		return -1, err
 	}

@@ -32,22 +32,22 @@ func TestAllowedTokeninfoURL(t *testing.T) {
 	}
 
 	ctx := toulmin.NewContext()
-	specs := toulmin.Specs{toulmin.InSpec{Name: "id-token", Value: "a.b.c"}, toulmin.InSpec{Name: "base-url-env", Value: "TANGOSTD_GOOGLE_TEST_BASE"}, toulmin.OutSpec{Name: "tokeninfo", Path: []string{"info"}}}
+	backing := toulmin.Backing{toulmin.InSpec{Name: "id-token", Value: "a.b.c"}, toulmin.InSpec{Name: "base-url-env", Value: "TANGOSTD_GOOGLE_TEST_BASE"}, toulmin.OutSpec{Name: "tokeninfo", Path: []string{"info"}}}
 	seen := fakeGoogle(t, 200, `{"aud":"x"}`)
 	t.Setenv("TANGOSTD_GOOGLE_TEST_BASE", "http://attacker.test")
-	if err := FetchTokeninfo(ctx, specs); statusOf(err) != 401 || len(*seen) != 0 {
+	if err := FetchTokeninfo(ctx, backing); statusOf(err) != 401 || len(*seen) != 0 {
 		t.Fatalf("network http base: %v, %d calls", err, len(*seen))
 	}
 	t.Setenv("TANGOSTD_GOOGLE_TEST_BASE", "http://127.0.0.1:9")
-	if err := FetchTokeninfo(ctx, specs); err != nil || len(*seen) != 1 {
+	if err := FetchTokeninfo(ctx, backing); err != nil || len(*seen) != 1 {
 		t.Fatalf("loopback base: %v, %d calls", err, len(*seen))
 	}
 	fakeGoogle(t, 302, `{"aud":"x"}`)
-	if err := FetchTokeninfo(ctx, specs); statusOf(err) != 401 {
+	if err := FetchTokeninfo(ctx, backing); statusOf(err) != 401 {
 		t.Fatalf("status 302: %v", err)
 	}
 	fakeGoogle(t, 200, `{"name":"`+strings.Repeat("a", maxBodyLen)+`"}`)
-	if err := FetchTokeninfo(ctx, specs); statusOf(err) != 401 {
+	if err := FetchTokeninfo(ctx, backing); statusOf(err) != 401 {
 		t.Fatalf("oversized body: %v", err)
 	}
 }

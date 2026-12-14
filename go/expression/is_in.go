@@ -11,6 +11,6 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // StringList()); string-list items are matched exactly against value's "%v"
 // form. Any other list is a string of comma-separated, space-trimmed items
 // (its "%v" form). A missing value is -1.
-func IsIn(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	return judge(ctx, specs, "is in", "list", false)
+func IsIn(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	return judge(ctx, backing, "is in", "list", false)
 }

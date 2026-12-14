@@ -24,7 +24,7 @@ func TestHasApprovalRole(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("approverRole", tt.have)
 			in := toulmin.InSpec{Name: "approver-role", Path: []string{"approverRole"}}
-			got, _ := HasApprovalRole(ctx, toulmin.Specs{in, ab})
+			got, _ := HasApprovalRole(ctx, toulmin.Backing{in, ab})
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

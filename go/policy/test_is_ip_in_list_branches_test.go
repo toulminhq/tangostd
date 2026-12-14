@@ -16,7 +16,7 @@ func TestIsIPInList_Branches(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("clientIP", "1.2.3.4")
 
-		got, evidence := IsIPInList(ctx, toulmin.Specs{ip})
+		got, evidence := IsIPInList(ctx, toulmin.Backing{ip})
 		if got != -1 {
 			t.Errorf("expected -1 without a list, got %v", got)
 		}
@@ -29,7 +29,7 @@ func TestIsIPInList_Branches(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("clientIP", 12345)
 
-		got, _ := IsIPInList(ctx, toulmin.Specs{ip, list})
+		got, _ := IsIPInList(ctx, toulmin.Backing{ip, list})
 		if got != -1 {
 			t.Errorf("expected -1 when clientIP is not a string, got %v", got)
 		}
@@ -38,7 +38,7 @@ func TestIsIPInList_Branches(t *testing.T) {
 	t.Run("clientIP unset", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 
-		got, _ := IsIPInList(ctx, toulmin.Specs{ip, list})
+		got, _ := IsIPInList(ctx, toulmin.Backing{ip, list})
 		if got != -1 {
 			t.Errorf("expected -1 when clientIP is unset, got %v", got)
 		}

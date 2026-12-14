@@ -12,12 +12,12 @@ import (
 // HasKey checks the presence of a key, irrespective of the stored value.
 // Both the key and the map key type may be defined string types. Evidence
 // reports only presence and never copies the stored value.
-func HasKey(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	value, err := toulmin.Arg[any](ctx, specs, "value")
+func HasKey(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	value, err := toulmin.Arg[any](ctx, backing, "value")
 	if err != nil {
 		return -1, err
 	}
-	key, err := toulmin.Arg[any](ctx, specs, "key")
+	key, err := toulmin.Arg[any](ctx, backing, "key")
 	if err != nil {
 		return -1, err
 	}

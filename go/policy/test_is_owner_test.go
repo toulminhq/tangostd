@@ -9,7 +9,7 @@ import (
 )
 
 func TestIsOwner(t *testing.T) {
-	specs := toulmin.Specs{
+	backing := toulmin.Backing{
 		&OwnerSpec{},
 		toulmin.InSpec{Name: "user", Path: []string{"user"}},
 		toulmin.InSpec{Name: "user-id", Path: []string{"userID"}},
@@ -32,7 +32,7 @@ func TestIsOwner(t *testing.T) {
 			ctx.Set("user", tt.user)
 			ctx.Set("userID", tt.userID)
 			ctx.Set("resourceOwner", tt.resourceOwner)
-			got, _ := IsOwner(ctx, specs)
+			got, _ := IsOwner(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

@@ -6,6 +6,6 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // IsNotAtMost is tango's not "is at most" (이하가 아니면): the inverse of IsAtMost,
 // so a missing or unparsable side is +1.
-func IsNotAtMost(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	return judge(ctx, specs, "is at most", "target", true)
+func IsNotAtMost(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	return judge(ctx, backing, "is at most", "target", true)
 }

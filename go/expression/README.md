@@ -46,11 +46,11 @@ TANGO 조건식 규칙(`<조건> `이름` 이다`)이 하던 원자 판정을 ru
 | `IsTrue` | `` `x` `` (= `equals true`) / `` `x` 이면 `` | `value: any` |
 | `IsNotTrue` | `` not `x` `` / `` `x` 이 아니고 `` | `value: any` |
 
-모두 `func(ctx toulmin.Context, specs toulmin.Specs) (float64, any)`(rule)이고 `+1`(성립) 또는 `-1`(불성립)만 돌려준다. 근거는 tango 조건식의 witness와 같은 `toulmin.Fact{Where: "value", Expected: "<연산자> <우변>", Actual: <value 또는 nil>}`이다. 부정형도 근거를 뒤집지 않는다(tango `not`과 같다).
+모두 `func(ctx toulmin.Context, backing toulmin.Backing) (float64, any)`(rule)이고 `+1`(성립) 또는 `-1`(불성립)만 돌려준다. 근거는 tango 조건식의 witness와 같은 `toulmin.Fact{Where: "value", Expected: "<연산자> <우변>", Actual: <value 또는 nil>}`이다. 부정형도 근거를 뒤집지 않는다(tango `not`과 같다).
 
 ## 입력 빠짐과 타입
 
-- `value`는 `toulmin.Specs.Get`으로 읽는다. `nil`(JSON `null`, DB NULL)도 이 규칙들이 판정하는 값이라서, nil을 오류로 거르는 `toulmin.Arg`를 쓰지 않는다.
+- `value`는 `toulmin.Backing.Get`으로 읽는다. `nil`(JSON `null`, DB NULL)도 이 규칙들이 판정하는 값이라서, nil을 오류로 거르는 `toulmin.Arg`를 쓰지 않는다.
 - `value`가 없으면(InSpec이 없거나, 맥락 경로나 값 자리의 `CtxRef`가 가리키는 맥락 키가 없으면) tango의 "값 없음"과 같다. `IsEmpty`만 성립하고 다른 긍정형은 모두 불성립이다. 부정형은 그 반대라서 성립한다. `nil`도 판정 결과는 같다.
 - `target`·`list`가 없으면 `nil`로 읽는다(`toulmin.OptArg`). tango도 우변이 풀렸는지 보지 않고 값만 쓴다.
 - 입력은 모두 `any`로 받으므로 타입 오류는 없다. 타입이 다른 값은 `%v` 꼴로 비교된다.
@@ -63,7 +63,7 @@ TANGO 조건식 규칙(`<조건> `이름` 이다`)이 하던 원자 판정을 ru
 ```
 
 ```go
-verdict, evidence := expression.IsIn(ctx, toulmin.Specs{
+verdict, evidence := expression.IsIn(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "value", Path: []string{"user", "grade"}},
     toulmin.InSpec{Name: "list", Value: toulmin.NewStringListSpec("grades", []string{"VIP", "GOLD"})},
 })

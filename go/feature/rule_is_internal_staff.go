@@ -8,8 +8,8 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // otherwise. internal is optional — missing counts as false (evidence nil); a
 // non-bool value is -1 with the input error as evidence. Flags wires it to
 // the user's attributes: InSpec{Name: "internal", Path: []string{"attributes", "internal"}}.
-func IsInternalStaff(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	internal, err := toulmin.OptArg[bool](ctx, specs, "internal")
+func IsInternalStaff(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	internal, err := toulmin.OptArg[bool](ctx, backing, "internal")
 	if err != nil {
 		return -1, err
 	}

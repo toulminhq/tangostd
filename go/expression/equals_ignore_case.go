@@ -8,6 +8,6 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // the "%v" forms): +1 when value is present and its "%v" form equals
 // target's ignoring case, else -1. Whitespace is not trimmed. A missing value
 // is -1; a missing target is nil.
-func EqualsIgnoreCase(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	return judge(ctx, specs, "equals ignoring case", "target", false)
+func EqualsIgnoreCase(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	return judge(ctx, backing, "equals ignoring case", "target", false)
 }

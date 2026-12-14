@@ -10,14 +10,14 @@ import (
 
 func TestSpecOf(t *testing.T) {
 	rs := &RegionSpec{Region: "KR"}
-	specs := toulmin.Specs{toulmin.InSpec{Name: "user-region", Value: "KR"}, rs}
-	if got, ok := specOf[*RegionSpec](specs); !ok || got != rs {
+	backing := toulmin.Backing{toulmin.InSpec{Name: "user-region", Value: "KR"}, rs}
+	if got, ok := specOf[*RegionSpec](backing); !ok || got != rs {
 		t.Fatalf("found: %v, %v", got, ok)
 	}
-	if got, ok := specOf[*PercentageSpec](specs); ok || got != nil {
+	if got, ok := specOf[*PercentageSpec](backing); ok || got != nil {
 		t.Fatalf("absent: %v, %v", got, ok)
 	}
 	if _, ok := specOf[*RegionSpec](nil); ok {
-		t.Fatal("nil specs: want not found")
+		t.Fatal("nil backing: want not found")
 	}
 }

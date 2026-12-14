@@ -20,28 +20,28 @@ import (
 // SMTP_USERNAME and SMTP_PASSWORD. It always writes accepted = true: a
 // delivery failure is only logged. A missing or mistyped required input or
 // a template error is an error.
-func SendAccountMail(ctx toulmin.Context, specs toulmin.Specs) error {
-	to, err := toulmin.OptArg[string](ctx, specs, "to")
+func SendAccountMail(ctx toulmin.Context, backing toulmin.Backing) error {
+	to, err := toulmin.OptArg[string](ctx, backing, "to")
 	if err != nil {
 		return err
 	}
-	token, err := toulmin.OptArg[string](ctx, specs, "token")
+	token, err := toulmin.OptArg[string](ctx, backing, "token")
 	if err != nil {
 		return err
 	}
-	subject, err := toulmin.Arg[string](ctx, specs, "subject")
+	subject, err := toulmin.Arg[string](ctx, backing, "subject")
 	if err != nil {
 		return err
 	}
-	linkPath, err := toulmin.Arg[string](ctx, specs, "link-path")
+	linkPath, err := toulmin.Arg[string](ctx, backing, "link-path")
 	if err != nil {
 		return err
 	}
-	src, err := toulmin.Arg[string](ctx, specs, "body")
+	src, err := toulmin.Arg[string](ctx, backing, "body")
 	if err != nil {
 		return err
 	}
-	purpose, defaultFrom, defaultBase, err := mailOptions(ctx, specs, "purpose")
+	purpose, defaultFrom, defaultBase, err := mailOptions(ctx, backing, "purpose")
 	if err != nil {
 		return err
 	}
@@ -52,12 +52,12 @@ func SendAccountMail(ctx toulmin.Context, specs toulmin.Specs) error {
 		return err
 	}
 	if to == "" || token == "" {
-		return specs.Set(ctx, "accepted", true)
+		return backing.Set(ctx, "accepted", true)
 	}
 	if !ok {
 		slog.Info("mail delivery disabled: SMTP_HOST is not set", "purpose", purpose)
-		return specs.Set(ctx, "accepted", true)
+		return backing.Set(ctx, "accepted", true)
 	}
 	deliver(cfg, to, subject, body, purpose)
-	return specs.Set(ctx, "accepted", true)
+	return backing.Set(ctx, "accepted", true)
 }

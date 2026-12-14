@@ -9,14 +9,14 @@ import (
 )
 
 func TestIsInternalStaff_NonMapAttributes(t *testing.T) {
-	specs := toulmin.Specs{toulmin.InSpec{Name: "internal", Path: []string{"attributes", "internal"}}}
+	backing := toulmin.Backing{toulmin.InSpec{Name: "internal", Path: []string{"attributes", "internal"}}}
 	ctx := toulmin.NewContext()
 	ctx.Set("attributes", "not-a-map")
-	if got, ev := IsInternalStaff(ctx, specs); got != -1 || ev != nil {
+	if got, ev := IsInternalStaff(ctx, backing); got != -1 || ev != nil {
 		t.Errorf("non-map: got %v, %v, want -1, nil", got, ev)
 	}
 	ctx.Set("attributes", map[string]any{"internal": "yes"})
-	if got, ev := IsInternalStaff(ctx, specs); got != -1 || ev == nil {
+	if got, ev := IsInternalStaff(ctx, backing); got != -1 || ev == nil {
 		t.Errorf("non-bool: got %v, %v, want -1 with error", got, ev)
 	}
 }

@@ -21,7 +21,7 @@ func TestIsAuthenticated(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("user", tt.user)
-			got, _ := IsAuthenticated(ctx, toulmin.Specs{toulmin.InSpec{Name: "user", Path: []string{"user"}}})
+			got, _ := IsAuthenticated(ctx, toulmin.Backing{toulmin.InSpec{Name: "user", Path: []string{"user"}}})
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

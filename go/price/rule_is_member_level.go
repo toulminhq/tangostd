@@ -10,18 +10,18 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // is attached (타입 Spec MemberSpec로도 받는다), else the level input and
 // the optional discount input. A missing or mistyped input is -1 with the
 // input error as evidence.
-func IsMemberLevel(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	membership, err := toulmin.Arg[string](ctx, specs, "membership")
+func IsMemberLevel(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	membership, err := toulmin.Arg[string](ctx, backing, "membership")
 	if err != nil {
 		return -1, err
 	}
 	var level string
 	var discount *DiscountSpec
-	if mb, ok := specs.Find("MemberSpec").(*MemberSpec); ok {
+	if mb, ok := backing.Find("MemberSpec").(*MemberSpec); ok {
 		level, discount = mb.Level, mb.Discount
-	} else if level, err = toulmin.Arg[string](ctx, specs, "level"); err != nil {
+	} else if level, err = toulmin.Arg[string](ctx, backing, "level"); err != nil {
 		return -1, err
-	} else if discount, err = toulmin.OptArg[*DiscountSpec](ctx, specs, "discount"); err != nil {
+	} else if discount, err = toulmin.OptArg[*DiscountSpec](ctx, backing, "discount"); err != nil {
 		return -1, err
 	}
 	if membership == "" || membership != level {

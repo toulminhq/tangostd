@@ -31,7 +31,7 @@ TTL 기반 키-값 캐시 — 성능을 위한 휘발성 데이터 저장.
 | `Get` | `key: string` | `value: string` | 저장한 문자열을 그대로 쓴다. 미존재/만료(캐시 미스) → `value`를 **쓰지 않는다**, error 없음. 저장된 값이 문자열이 아니면 error |
 | `Delete` | `key: string` | — | 키 제거. 없어도 성공 |
 
-꼴은 모두 `func(ctx toulmin.Context, specs toulmin.Specs) error`. 입력이 없거나 타입이
+꼴은 모두 `func(ctx toulmin.Context, backing toulmin.Backing) error`. 입력이 없거나 타입이
 틀리면, 또는 모델이 실패하면 error를 돌려주어 업무가 멈춘다. `Init` 전에(또는 `Init(nil)` 뒤에)
 부르면 panic 대신 error `"cache: model not configured (call cache.Init first)"`를 돌려준다.
 
@@ -46,15 +46,15 @@ TTL 기반 키-값 캐시 — 성능을 위한 휘발성 데이터 저장.
 cache.Init(cache.NewMemoryCache())
 
 ctx := toulmin.NewContext()
-err := cache.Set(ctx, toulmin.Specs{
+err := cache.Set(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "key", Value: "user:42"},
     toulmin.InSpec{Name: "value", Value: body},
     toulmin.InSpec{Name: "ttl", Value: int64(600)},
 })
-err = cache.Get(ctx, toulmin.Specs{
+err = cache.Get(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "key", Value: "user:42"},
     toulmin.OutSpec{Name: "value", Path: []string{"cached"}},
 })
 cached, ok := ctx.Get("cached") // 저장한 body 그대로. 미스면 ok == false
-err = cache.Delete(ctx, toulmin.Specs{toulmin.InSpec{Name: "key", Value: "user:42"}})
+err = cache.Delete(ctx, toulmin.Backing{toulmin.InSpec{Name: "key", Value: "user:42"}})
 ```

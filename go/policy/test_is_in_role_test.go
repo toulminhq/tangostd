@@ -27,7 +27,7 @@ func TestIsInRole(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("user", tt.user)
 			ctx.Set("role", tt.ctxRole)
-			got, _ := IsInRole(ctx, toulmin.Specs{user, userRole, &RoleSpec{Role: tt.role}})
+			got, _ := IsInRole(ctx, toulmin.Backing{user, userRole, &RoleSpec{Role: tt.role}})
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

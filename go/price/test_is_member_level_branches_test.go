@@ -15,7 +15,7 @@ func TestIsMemberLevel_Branches(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("membership", "basic")
 
-		got, evidence := IsMemberLevel(ctx, toulmin.Specs{membership})
+		got, evidence := IsMemberLevel(ctx, toulmin.Backing{membership})
 		if got != -1 {
 			t.Errorf("expected -1 without a level, got %v", got)
 		}
@@ -29,7 +29,7 @@ func TestIsMemberLevel_Branches(t *testing.T) {
 		ctx.Set("membership", 123)
 
 		mb := &MemberSpec{Level: "basic", Discount: &DiscountSpec{}}
-		got, _ := IsMemberLevel(ctx, toulmin.Specs{membership, mb})
+		got, _ := IsMemberLevel(ctx, toulmin.Backing{membership, mb})
 		if got != -1 {
 			t.Errorf("expected -1 when membership is not a string, got %v", got)
 		}
@@ -39,7 +39,7 @@ func TestIsMemberLevel_Branches(t *testing.T) {
 		ctx := toulmin.NewContext()
 
 		mb := &MemberSpec{Level: "basic", Discount: &DiscountSpec{}}
-		got, _ := IsMemberLevel(ctx, toulmin.Specs{membership, mb})
+		got, _ := IsMemberLevel(ctx, toulmin.Backing{membership, mb})
 		if got != -1 {
 			t.Errorf("expected -1 when membership is unset, got %v", got)
 		}

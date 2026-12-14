@@ -11,7 +11,7 @@ import (
 func TestCountExceeds(t *testing.T) {
 	ctx := toulmin.NewContext()
 	ctx.Set("cap", int64(1))
-	specs := toulmin.Specs{
+	backing := toulmin.Backing{
 		toulmin.InSpec{Name: "value", Path: []string{"items"}},
 		toulmin.InSpec{Name: "max", Path: []string{"cap"}},
 	}
@@ -28,7 +28,7 @@ func TestCountExceeds(t *testing.T) {
 	}
 	for _, tc := range cases {
 		ctx.Set("items", tc.items)
-		got, evidence := CountExceeds(ctx, specs)
+		got, evidence := CountExceeds(ctx, backing)
 		want := toulmin.Fact{Where: "value", Expected: "count exceeds 1", Actual: tc.count}
 		if got != tc.want || evidence != want {
 			t.Errorf("%T: got (%v, %#v), want (%v, %#v)", tc.items, got, evidence, tc.want, want)

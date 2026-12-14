@@ -32,8 +32,8 @@ import (
 // policyAllows' evidence.
 //
 // @error 403 — forbidden (denied, not initialized, bad input, or OPA failure)
-func Check(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	input, owners, inputErr := checkInput(ctx, specs)
+func Check(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	input, owners, inputErr := checkInput(ctx, backing)
 	facts := toulmin.NewContext()
 	facts.Set("disabled", os.Getenv("DISABLE_AUTHZ") == "1")
 	facts.Set("policy", globalPolicy)

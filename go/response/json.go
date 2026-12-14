@@ -14,14 +14,14 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // response to Kind KindJSON, Status 0 (the host answers with the operation's
 // OpenAPI success status) and that Body, keeping added headers and cookies,
 // and returns nil — it does not stop the workflow. Outputs are ignored.
-func JSON(ctx toulmin.Context, specs toulmin.Specs) error {
+func JSON(ctx toulmin.Context, backing toulmin.Backing) error {
 	body := map[string]any{}
-	for _, sp := range specs {
+	for _, sp := range backing {
 		in, ok := sp.(toulmin.InSpec)
 		if !ok {
 			continue
 		}
-		body[in.Name], _ = specs.Get(ctx, in.Name)
+		body[in.Name], _ = backing.Get(ctx, in.Name)
 	}
 	setKind(ctx, Value{Kind: KindJSON, Body: body})
 	return nil

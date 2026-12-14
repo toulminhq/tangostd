@@ -10,11 +10,11 @@ import (
 
 func TestIsCurrentState_MissingKey(t *testing.T) {
 	ctx := toulmin.NewContext()
-	specs := toulmin.Specs{
+	backing := toulmin.Backing{
 		toulmin.InSpec{Name: "from", Path: []string{"from"}},
 		toulmin.InSpec{Name: "current-state", Path: []string{"currentState"}},
 	}
-	got, evidence := IsCurrentState(ctx, specs)
+	got, evidence := IsCurrentState(ctx, backing)
 	if got != -1 {
 		t.Errorf("expected -1 when both keys are absent, got %v", got)
 	}

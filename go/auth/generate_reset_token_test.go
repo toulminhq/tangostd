@@ -10,8 +10,8 @@ import (
 
 func TestGenerateResetToken(t *testing.T) {
 	ctx := toulmin.NewContext()
-	specs := toulmin.Specs{toulmin.OutSpec{Name: "token", Path: []string{"tok"}}, toulmin.OutSpec{Name: "hash", Path: []string{"h"}}}
-	if err := GenerateResetToken(ctx, specs); err != nil {
+	backing := toulmin.Backing{toulmin.OutSpec{Name: "token", Path: []string{"tok"}}, toulmin.OutSpec{Name: "hash", Path: []string{"h"}}}
+	if err := GenerateResetToken(ctx, backing); err != nil {
 		t.Fatal(err)
 	}
 	tok, _ := ctx.Get("tok")

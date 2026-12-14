@@ -15,7 +15,7 @@ func TestHasHeader_Branches(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("headers", map[string]string{"X-Internal-Token": "secret"})
 
-		got, evidence := HasHeader(ctx, toulmin.Specs{headers})
+		got, evidence := HasHeader(ctx, toulmin.Backing{headers})
 		if got != -1 {
 			t.Errorf("expected -1 without a header name, got %v", got)
 		}
@@ -28,7 +28,7 @@ func TestHasHeader_Branches(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("headers", "not-a-map")
 
-		got, _ := HasHeader(ctx, toulmin.Specs{headers, &HeaderSpec{Header: "X-Internal-Token"}})
+		got, _ := HasHeader(ctx, toulmin.Backing{headers, &HeaderSpec{Header: "X-Internal-Token"}})
 		if got != -1 {
 			t.Errorf("expected -1 when headers is not a map[string]string, got %v", got)
 		}
@@ -37,7 +37,7 @@ func TestHasHeader_Branches(t *testing.T) {
 	t.Run("headers missing", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 
-		got, _ := HasHeader(ctx, toulmin.Specs{headers, &HeaderSpec{Header: "X-Internal-Token"}})
+		got, _ := HasHeader(ctx, toulmin.Backing{headers, &HeaderSpec{Header: "X-Internal-Token"}})
 		if got != -1 {
 			t.Errorf("expected -1 when headers is unset, got %v", got)
 		}

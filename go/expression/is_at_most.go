@@ -6,6 +6,6 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // IsAtMost is tango's "is at most": both "%v" forms parsed as float64, +1 when
 // value <= target. A missing value or a side that does not parse is -1.
-func IsAtMost(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	return judge(ctx, specs, "is at most", "target", false)
+func IsAtMost(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	return judge(ctx, backing, "is at most", "target", false)
 }

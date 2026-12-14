@@ -40,7 +40,7 @@ func TestIsOwner_IDTypes(t *testing.T) {
 		{"bool owner", "true", true, -1, true},
 	}
 	for _, c := range cases {
-		got, ev := IsOwner(ctx, toulmin.Specs{toulmin.InSpec{Name: "user-id", Value: c.id}, toulmin.InSpec{Name: "resource-owner-id", Value: c.owner}})
+		got, ev := IsOwner(ctx, toulmin.Backing{toulmin.InSpec{Name: "user-id", Value: c.id}, toulmin.InSpec{Name: "resource-owner-id", Value: c.owner}})
 		_, isErr := ev.(error)
 		if got != c.want || isErr != c.wantErr || (!c.wantErr && ev != nil) {
 			t.Errorf("%s: got (%v, %v), want %v err=%v", c.name, got, ev, c.want, c.wantErr)

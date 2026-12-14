@@ -3,8 +3,8 @@
 package crypto
 
 import (
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 	"github.com/pquerna/otp/totp"
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
 // @func generateOTP
@@ -13,12 +13,12 @@ import (
 // GenerateOTP reads issuer and account-name and writes secret (base32 TOTP
 // secret) and url (otpauth://totp/... for a QR code). An error from
 // totp.Generate (e.g. an empty issuer or account-name) is returned as is.
-func GenerateOTP(ctx toulmin.Context, specs toulmin.Specs) error {
-	issuer, err := toulmin.Arg[string](ctx, specs, "issuer")
+func GenerateOTP(ctx toulmin.Context, backing toulmin.Backing) error {
+	issuer, err := toulmin.Arg[string](ctx, backing, "issuer")
 	if err != nil {
 		return err
 	}
-	accountName, err := toulmin.Arg[string](ctx, specs, "account-name")
+	accountName, err := toulmin.Arg[string](ctx, backing, "account-name")
 	if err != nil {
 		return err
 	}
@@ -26,8 +26,8 @@ func GenerateOTP(ctx toulmin.Context, specs toulmin.Specs) error {
 	if err != nil {
 		return err
 	}
-	if err := specs.Set(ctx, "secret", key.Secret()); err != nil {
+	if err := backing.Set(ctx, "secret", key.Secret()); err != nil {
 		return err
 	}
-	return specs.Set(ctx, "url", key.URL())
+	return backing.Set(ctx, "url", key.URL())
 }

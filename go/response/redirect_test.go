@@ -11,19 +11,19 @@ import (
 func TestRedirect(t *testing.T) {
 	ctx := toulmin.NewContext()
 	loc := toulmin.InSpec{Name: "location", Value: "/home"}
-	if err := Redirect(ctx, toulmin.Specs{loc}); err != nil {
+	if err := Redirect(ctx, toulmin.Backing{loc}); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := From(ctx); got.Kind != KindRedirect || got.Status != 302 || got.Location != "/home" {
 		t.Fatalf("got %#v", got)
 	}
-	if err := Redirect(ctx, toulmin.Specs{loc, toulmin.InSpec{Name: "status", Value: int64(303)}}); err != nil {
+	if err := Redirect(ctx, toulmin.Backing{loc, toulmin.InSpec{Name: "status", Value: int64(303)}}); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := From(ctx); got.Status != 303 {
 		t.Fatalf("got %#v", got)
 	}
-	bad := []toulmin.Specs{
+	bad := []toulmin.Backing{
 		nil,
 		{toulmin.InSpec{Name: "location", Value: ""}},
 		{loc, toulmin.InSpec{Name: "status", Value: "x"}},

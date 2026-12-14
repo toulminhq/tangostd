@@ -29,13 +29,13 @@ func TestIsInRole_ValueTypes(t *testing.T) {
 		{"nil user-role", nil, "admin", nil, -1},
 	}
 	for _, c := range cases {
-		specs := toulmin.Specs{user, toulmin.InSpec{Name: "user-role", Value: c.have}}
+		backing := toulmin.Backing{user, toulmin.InSpec{Name: "user-role", Value: c.have}}
 		if c.spec != nil {
-			specs = append(specs, c.spec)
+			backing = append(backing, c.spec)
 		} else {
-			specs = append(specs, toulmin.InSpec{Name: "role", Value: c.want})
+			backing = append(backing, toulmin.InSpec{Name: "role", Value: c.want})
 		}
-		got, ev := IsInRole(ctx, specs)
+		got, ev := IsInRole(ctx, backing)
 		if got != c.result || ev != nil {
 			t.Errorf("%s: got (%v, %v), want %v", c.name, got, ev, c.result)
 		}

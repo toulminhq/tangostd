@@ -13,20 +13,20 @@ func TestSameAttr(t *testing.T) {
 	in := func(name string, v any) toulmin.InSpec { return toulmin.InSpec{Name: name, Value: v} }
 	attrs := map[string]any{"tags": []any{"a"}, "meta": map[string]any{}, "plan": "pro", "nothing": nil}
 	cases := []struct {
-		name  string
-		specs toulmin.Specs
-		want  float64
+		name    string
+		backing toulmin.Backing
+		want    float64
 	}{
-		{"slice attribute vs slice", toulmin.Specs{in("attributes", attrs), in("key", "tags"), in("value", []any{"a"})}, -1},
-		{"map attribute vs map", toulmin.Specs{in("attributes", attrs), in("key", "meta"), in("value", map[string]any{})}, -1},
-		{"missing key vs nil", toulmin.Specs{in("attributes", attrs), in("key", "absent"), in("value", nil)}, -1},
-		{"present nil vs nil", toulmin.Specs{in("attributes", attrs), in("key", "nothing"), in("value", nil)}, 1},
-		{"present nil vs string", toulmin.Specs{in("attributes", attrs), in("key", "nothing"), in("value", "x")}, -1},
-		{"different type", toulmin.Specs{in("attributes", attrs), in("key", "plan"), in("value", 1)}, -1},
-		{"same string", toulmin.Specs{in("attributes", attrs), in("key", "plan"), in("value", "pro")}, 1},
+		{"slice attribute vs slice", toulmin.Backing{in("attributes", attrs), in("key", "tags"), in("value", []any{"a"})}, -1},
+		{"map attribute vs map", toulmin.Backing{in("attributes", attrs), in("key", "meta"), in("value", map[string]any{})}, -1},
+		{"missing key vs nil", toulmin.Backing{in("attributes", attrs), in("key", "absent"), in("value", nil)}, -1},
+		{"present nil vs nil", toulmin.Backing{in("attributes", attrs), in("key", "nothing"), in("value", nil)}, 1},
+		{"present nil vs string", toulmin.Backing{in("attributes", attrs), in("key", "nothing"), in("value", "x")}, -1},
+		{"different type", toulmin.Backing{in("attributes", attrs), in("key", "plan"), in("value", 1)}, -1},
+		{"same string", toulmin.Backing{in("attributes", attrs), in("key", "plan"), in("value", "pro")}, 1},
 	}
 	for _, c := range cases {
-		if v, _ := HasAttribute(ctx, c.specs); v != c.want {
+		if v, _ := HasAttribute(ctx, c.backing); v != c.want {
 			t.Errorf("%s: got %v, want %v", c.name, v, c.want)
 		}
 	}

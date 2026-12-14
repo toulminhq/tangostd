@@ -17,22 +17,22 @@ func TestDiscountArg(t *testing.T) {
 	fromCtx := &DiscountSpec{Name: "ctx"}
 	cases := []struct {
 		name    string
-		specs   toulmin.Specs
+		backing toulmin.Backing
 		want    *DiscountSpec
 		wantErr bool
 	}{
-		{"typed spec wins", toulmin.Specs{toulmin.InSpec{Name: "discount", Value: lit}, spec}, spec, false},
-		{"discount input", toulmin.Specs{toulmin.InSpec{Name: "discount", Value: lit}}, lit, false},
-		{"discount from ctx path", toulmin.Specs{toulmin.InSpec{Name: "discount", Path: []string{"discount"}}}, fromCtx, false},
+		{"typed spec wins", toulmin.Backing{toulmin.InSpec{Name: "discount", Value: lit}, spec}, spec, false},
+		{"discount input", toulmin.Backing{toulmin.InSpec{Name: "discount", Value: lit}}, lit, false},
+		{"discount from ctx path", toulmin.Backing{toulmin.InSpec{Name: "discount", Path: []string{"discount"}}}, fromCtx, false},
 		{"missing", nil, nil, true},
-		{"wrong type", toulmin.Specs{toulmin.InSpec{Name: "discount", Value: "SAVE30"}}, nil, true},
-		{"nil discount", toulmin.Specs{toulmin.InSpec{Name: "discount", Value: (*DiscountSpec)(nil)}}, nil, true},
+		{"wrong type", toulmin.Backing{toulmin.InSpec{Name: "discount", Value: "SAVE30"}}, nil, true},
+		{"nil discount", toulmin.Backing{toulmin.InSpec{Name: "discount", Value: (*DiscountSpec)(nil)}}, nil, true},
 	}
 	ctx := toulmin.NewContext()
 	ctx.Set("discount", fromCtx)
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			got, err := discountArg(ctx, c.specs)
+			got, err := discountArg(ctx, c.backing)
 			if (err != nil) != c.wantErr {
 				t.Fatalf("err = %v, wantErr %v", err, c.wantErr)
 			}

@@ -16,24 +16,24 @@ func TestIsEmpty(t *testing.T) {
 	ctx.Set("blank", "")
 	ctx.Set("grades", toulmin.NewStringListSpec("grades", []string{"VIP"}))
 	cases := []struct {
-		name  string
-		specs toulmin.Specs
-		want  float64
+		name    string
+		backing toulmin.Backing
+		want    float64
 	}{
-		{"holds: empty string", toulmin.Specs{toulmin.InSpec{Name: "value", Value: ""}}, 1},
-		{"fails: text", toulmin.Specs{toulmin.InSpec{Name: "value", Value: "x"}}, -1},
-		{"holds: nil", toulmin.Specs{toulmin.InSpec{Name: "value", Value: nil}}, 1},
-		{"boundary: zero is not empty", toulmin.Specs{toulmin.InSpec{Name: "value", Value: int64(0)}}, -1},
-		{"boundary: space is not empty", toulmin.Specs{toulmin.InSpec{Name: "value", Value: " "}}, -1},
-		{"missing value", toulmin.Specs{}, 1},
-		{"absent ctx path", toulmin.Specs{toulmin.InSpec{Name: "value", Path: []string{"nope"}}}, 1},
-		{"type mismatch: false is not empty", toulmin.Specs{toulmin.InSpec{Name: "value", Value: false}}, -1},
-		{"ctx path", toulmin.Specs{toulmin.InSpec{Name: "value", Path: []string{"grade"}}}, -1},
-		{"ctx ref absent", toulmin.Specs{toulmin.InSpec{Name: "value", Value: toulmin.CtxRef{Path: []string{"nope"}}}}, 1},
-		{"ctx ref empty", toulmin.Specs{toulmin.InSpec{Name: "value", Value: toulmin.CtxRef{Path: []string{"blank"}}}}, 1},
+		{"holds: empty string", toulmin.Backing{toulmin.InSpec{Name: "value", Value: ""}}, 1},
+		{"fails: text", toulmin.Backing{toulmin.InSpec{Name: "value", Value: "x"}}, -1},
+		{"holds: nil", toulmin.Backing{toulmin.InSpec{Name: "value", Value: nil}}, 1},
+		{"boundary: zero is not empty", toulmin.Backing{toulmin.InSpec{Name: "value", Value: int64(0)}}, -1},
+		{"boundary: space is not empty", toulmin.Backing{toulmin.InSpec{Name: "value", Value: " "}}, -1},
+		{"missing value", toulmin.Backing{}, 1},
+		{"absent ctx path", toulmin.Backing{toulmin.InSpec{Name: "value", Path: []string{"nope"}}}, 1},
+		{"type mismatch: false is not empty", toulmin.Backing{toulmin.InSpec{Name: "value", Value: false}}, -1},
+		{"ctx path", toulmin.Backing{toulmin.InSpec{Name: "value", Path: []string{"grade"}}}, -1},
+		{"ctx ref absent", toulmin.Backing{toulmin.InSpec{Name: "value", Value: toulmin.CtxRef{Path: []string{"nope"}}}}, 1},
+		{"ctx ref empty", toulmin.Backing{toulmin.InSpec{Name: "value", Value: toulmin.CtxRef{Path: []string{"blank"}}}}, 1},
 	}
 	for _, c := range cases {
-		v, ev := IsEmpty(ctx, c.specs)
+		v, ev := IsEmpty(ctx, c.backing)
 		if _, isFact := ev.(toulmin.Fact); v != c.want || !isFact {
 			t.Errorf("%s: got %v, %v; want %v", c.name, v, ev, c.want)
 		}

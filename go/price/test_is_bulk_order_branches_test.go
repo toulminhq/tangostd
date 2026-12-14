@@ -15,7 +15,7 @@ func TestIsBulkOrder_Branches(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("quantity", 100)
 
-		got, evidence := IsBulkOrder(ctx, toulmin.Specs{qty})
+		got, evidence := IsBulkOrder(ctx, toulmin.Backing{qty})
 		if got != -1 {
 			t.Errorf("expected -1 without a minimum, got %v", got)
 		}
@@ -28,7 +28,7 @@ func TestIsBulkOrder_Branches(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("quantity", "not-an-int")
 
-		got, _ := IsBulkOrder(ctx, toulmin.Specs{qty, &BulkOrderSpec{MinQuantity: 50}})
+		got, _ := IsBulkOrder(ctx, toulmin.Backing{qty, &BulkOrderSpec{MinQuantity: 50}})
 		if got != -1 {
 			t.Errorf("expected -1 when quantity is not a number, got %v", got)
 		}
@@ -37,7 +37,7 @@ func TestIsBulkOrder_Branches(t *testing.T) {
 	t.Run("quantity unset", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 
-		got, _ := IsBulkOrder(ctx, toulmin.Specs{qty, &BulkOrderSpec{MinQuantity: 50}})
+		got, _ := IsBulkOrder(ctx, toulmin.Backing{qty, &BulkOrderSpec{MinQuantity: 50}})
 		if got != -1 {
 			t.Errorf("expected -1 when quantity is unset, got %v", got)
 		}

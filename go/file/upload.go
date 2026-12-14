@@ -12,12 +12,12 @@ import (
 // the FileModel set by Init and writes key to the "key" output. A missing
 // input or a storage failure is returned as an error.
 // Calling it before Init (no model configured) returns an error.
-func Upload(ctx toulmin.Context, specs toulmin.Specs) error {
-	key, err := toulmin.Arg[string](ctx, specs, "key")
+func Upload(ctx toulmin.Context, backing toulmin.Backing) error {
+	key, err := toulmin.Arg[string](ctx, backing, "key")
 	if err != nil {
 		return err
 	}
-	body, err := toulmin.Arg[string](ctx, specs, "body")
+	body, err := toulmin.Arg[string](ctx, backing, "body")
 	if err != nil {
 		return err
 	}
@@ -28,5 +28,5 @@ func Upload(ctx toulmin.Context, specs toulmin.Specs) error {
 	if err := model.Upload(toulmin.GoContext(ctx), key, strings.NewReader(body)); err != nil {
 		return err
 	}
-	return specs.Set(ctx, "key", key)
+	return backing.Set(ctx, "key", key)
 }

@@ -7,16 +7,16 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // mailOptions reads the optional inputs SendAccountMail and
 // SendSecurityNotice share: the log label named labelName, default-from and
 // default-base-url. Missing means "".
-func mailOptions(ctx toulmin.Context, specs toulmin.Specs, labelName string) (label, defaultFrom, defaultBase string, err error) {
-	label, err = toulmin.OptArg[string](ctx, specs, labelName)
+func mailOptions(ctx toulmin.Context, backing toulmin.Backing, labelName string) (label, defaultFrom, defaultBase string, err error) {
+	label, err = toulmin.OptArg[string](ctx, backing, labelName)
 	if err != nil {
 		return "", "", "", err
 	}
-	defaultFrom, err = toulmin.OptArg[string](ctx, specs, "default-from")
+	defaultFrom, err = toulmin.OptArg[string](ctx, backing, "default-from")
 	if err != nil {
 		return "", "", "", err
 	}
-	defaultBase, err = toulmin.OptArg[string](ctx, specs, "default-base-url")
+	defaultBase, err = toulmin.OptArg[string](ctx, backing, "default-base-url")
 	if err != nil {
 		return "", "", "", err
 	}

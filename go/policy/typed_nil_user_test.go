@@ -14,22 +14,22 @@ func TestTypedNilUser(t *testing.T) {
 	in := func(name string, v any) toulmin.InSpec { return toulmin.InSpec{Name: name, Value: v} }
 	for _, user := range []any{nilClaims, nilMap} {
 		ctx := toulmin.NewContext()
-		if v, _ := IsAuthenticated(ctx, toulmin.Specs{in("user", user)}); v != -1 {
+		if v, _ := IsAuthenticated(ctx, toulmin.Backing{in("user", user)}); v != -1 {
 			t.Errorf("IsAuthenticated(%T nil) = %v", user, v)
 		}
-		if v, _ := IsInRole(ctx, toulmin.Specs{in("user", user), in("user-role", "admin"), in("role", "admin")}); v != -1 {
+		if v, _ := IsInRole(ctx, toulmin.Backing{in("user", user), in("user-role", "admin"), in("role", "admin")}); v != -1 {
 			t.Errorf("IsInRole(%T nil) = %v", user, v)
 		}
-		if v, _ := IsOwner(ctx, toulmin.Specs{in("user", user), in("user-id", "1"), in("resource-owner", "1")}); v != -1 {
+		if v, _ := IsOwner(ctx, toulmin.Backing{in("user", user), in("user-id", "1"), in("resource-owner", "1")}); v != -1 {
 			t.Errorf("IsOwner(%T nil) = %v", user, v)
 		}
 	}
 	ctx := toulmin.NewContext()
 	real := &nilUserClaims{ID: "1"}
-	if v, _ := IsAuthenticated(ctx, toulmin.Specs{in("user", real)}); v != 1 {
+	if v, _ := IsAuthenticated(ctx, toulmin.Backing{in("user", real)}); v != 1 {
 		t.Errorf("IsAuthenticated(real) = %v", v)
 	}
-	if v, _ := IsOwner(ctx, toulmin.Specs{in("user", real), in("user-id", "1"), in("resource-owner", "1")}); v != 1 {
+	if v, _ := IsOwner(ctx, toulmin.Backing{in("user", real), in("user-id", "1"), in("resource-owner", "1")}); v != 1 {
 		t.Errorf("IsOwner(real) = %v", v)
 	}
 	if !isNilValue(nil) || isNilValue(0) {

@@ -29,19 +29,19 @@ func TestRefreshRotate(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := RefreshRotate(ctx, toulmin.Specs{}); err == nil {
+	if err := RefreshRotate(ctx, toulmin.Backing{}); err == nil {
 		t.Fatal("expected missing-input error")
 	}
-	if err := RefreshRotate(ctx, toulmin.Specs{in("garbage.not.jwt")}); err == nil || !strings.HasPrefix(err.Error(), "auth: verify refresh token:") {
+	if err := RefreshRotate(ctx, toulmin.Backing{in("garbage.not.jwt")}); err == nil || !strings.HasPrefix(err.Error(), "auth: verify refresh token:") {
 		t.Fatalf("invalid JWT: %v", err)
 	}
 	access0, _, _ := signToken(currentConfig(), time.Minute, "AccessTTL", claims)
-	if err := RefreshRotate(ctx, toulmin.Specs{in(access0)}); err == nil || err.Error() != "auth: access token used as refresh token" {
+	if err := RefreshRotate(ctx, toulmin.Backing{in(access0)}); err == nil || err.Error() != "auth: access token used as refresh token" {
 		t.Fatalf("access token as refresh: %v", err)
 	}
 
 	// Happy path: same claims re-signed, hashes of the old and new tokens.
-	if err := RefreshRotate(ctx, append(toulmin.Specs{in(tok)}, outs...)); err != nil {
+	if err := RefreshRotate(ctx, append(toulmin.Backing{in(tok)}, outs...)); err != nil {
 		t.Fatalf("RefreshRotate: %v", err)
 	}
 	got := map[string]any{}
@@ -73,20 +73,20 @@ func TestRefreshRotate(t *testing.T) {
 
 	// Output failures, one per output.
 	for i := range outs {
-		bad := append(toulmin.Specs{}, outs...)
+		bad := append(toulmin.Backing{}, outs...)
 		bad[i] = toulmin.OutSpec{Name: outs[i].(toulmin.OutSpec).Name}
-		if err := RefreshRotate(ctx, append(toulmin.Specs{in(tok)}, bad...)); err == nil {
+		if err := RefreshRotate(ctx, append(toulmin.Backing{in(tok)}, bad...)); err == nil {
 			t.Errorf("expected output error for %s", outs[i].(toulmin.OutSpec).Name)
 		}
 	}
 
 	// Signing failures: a TTL removed after the token was issued.
 	Configure(Config{SecretEnv: "JWT_SECRET", RefreshTTL: time.Hour})
-	if err := RefreshRotate(ctx, toulmin.Specs{in(tok)}); err == nil || !strings.HasPrefix(err.Error(), "auth: issue access token:") {
+	if err := RefreshRotate(ctx, toulmin.Backing{in(tok)}); err == nil || !strings.HasPrefix(err.Error(), "auth: issue access token:") {
 		t.Fatalf("access signing: %v", err)
 	}
 	Configure(Config{SecretEnv: "JWT_SECRET", AccessTTL: time.Minute})
-	if err := RefreshRotate(ctx, toulmin.Specs{in(tok)}); err == nil || !strings.HasPrefix(err.Error(), "auth: issue refresh token:") {
+	if err := RefreshRotate(ctx, toulmin.Backing{in(tok)}); err == nil || !strings.HasPrefix(err.Error(), "auth: issue refresh token:") {
 		t.Fatalf("refresh signing: %v", err)
 	}
 }

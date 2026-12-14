@@ -9,7 +9,7 @@ import (
 )
 
 func TestIsAlreadyDiscounted_Branches(t *testing.T) {
-	meta := toulmin.Specs{toulmin.InSpec{Name: "request-metadata", Path: []string{"requestMetadata"}}}
+	meta := toulmin.Backing{toulmin.InSpec{Name: "request-metadata", Path: []string{"requestMetadata"}}}
 
 	t.Run("metadata wrong type", func(t *testing.T) {
 		ctx := toulmin.NewContext()

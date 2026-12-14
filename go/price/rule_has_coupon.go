@@ -9,16 +9,16 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // *DiscountSpec when one is attached (타입 Spec DiscountSpec로도 받는다),
 // else the discount input. base-price may be float64, int64 (TANGO literal)
 // or int. A missing or mistyped input is -1 with the input error as evidence.
-func HasCoupon(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	db, err := discountArg(ctx, specs)
+func HasCoupon(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	db, err := discountArg(ctx, backing)
 	if err != nil {
 		return -1, err
 	}
-	bp, err := numArg(ctx, specs, "base-price")
+	bp, err := numArg(ctx, backing, "base-price")
 	if err != nil {
 		return -1, err
 	}
-	coupons, err := toulmin.Arg[[]Coupon](ctx, specs, "coupons")
+	coupons, err := toulmin.Arg[[]Coupon](ctx, backing, "coupons")
 	if err != nil {
 		return -1, err
 	}

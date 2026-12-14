@@ -12,7 +12,7 @@ func TestFetchTokeninfo(t *testing.T) {
 	seen := fakeGoogle(t, 200, `{"iss":"https://accounts.google.com","aud":"cid","sub":"42","email":"a@b.c","email_verified":"true","exp":"9999999999","name":"A"}`)
 	ctx := toulmin.NewContext()
 	out := toulmin.OutSpec{Name: "tokeninfo", Path: []string{"info"}}
-	if err := FetchTokeninfo(ctx, toulmin.Specs{toulmin.InSpec{Name: "id-token", Value: "aaa.bbb-_.ccc"}, out}); err != nil {
+	if err := FetchTokeninfo(ctx, toulmin.Backing{toulmin.InSpec{Name: "id-token", Value: "aaa.bbb-_.ccc"}, out}); err != nil {
 		t.Fatal(err)
 	}
 	r := (*seen)[0]
@@ -29,14 +29,14 @@ func TestFetchTokeninfo(t *testing.T) {
 	}
 	t.Setenv("TANGOSTD_GOOGLE_TEST_BASE", " http://127.0.0.1:9/ ")
 	base := toulmin.InSpec{Name: "base-url-env", Value: "TANGOSTD_GOOGLE_TEST_BASE"}
-	if err := FetchTokeninfo(ctx, toulmin.Specs{toulmin.InSpec{Name: "id-token", Value: "a.b.c"}, base, out}); err != nil {
+	if err := FetchTokeninfo(ctx, toulmin.Backing{toulmin.InSpec{Name: "id-token", Value: "a.b.c"}, base, out}); err != nil {
 		t.Fatal(err)
 	}
 	if u := (*seen)[1].URL; u.Host != "127.0.0.1:9" || u.Path != "/tokeninfo" {
 		t.Fatalf("override url %s", u)
 	}
 	t.Setenv("TANGOSTD_GOOGLE_TEST_BASE", "")
-	if err := FetchTokeninfo(ctx, toulmin.Specs{toulmin.InSpec{Name: "id-token", Value: "a.b.c"}, base}); err != nil {
+	if err := FetchTokeninfo(ctx, toulmin.Backing{toulmin.InSpec{Name: "id-token", Value: "a.b.c"}, base}); err != nil {
 		t.Fatal(err)
 	}
 	if u := (*seen)[2].URL; u.Host != "oauth2.googleapis.com" {

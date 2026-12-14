@@ -17,7 +17,7 @@ import (
 // "policy" fact. Its -1 evidence is why it does not: the policy is not
 // loaded, the "input-error" fact, an evaluation failure, or "forbidden" (no
 // result, a non-bool or false).
-func policyAllows(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
+func policyAllows(ctx toulmin.Context, _ toulmin.Backing) (float64, any) {
 	policy, _ := ctx.Get("policy")
 	if policy == "" {
 		return -1, errors.New("authz not initialized")

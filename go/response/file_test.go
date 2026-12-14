@@ -10,8 +10,8 @@ import (
 
 func TestFile(t *testing.T) {
 	ctx := toulmin.NewContext()
-	specs := toulmin.Specs{toulmin.InSpec{Name: "content", Value: "hi"}, toulmin.InSpec{Name: "filename", Value: "a.txt"}}
-	if err := File(ctx, specs); err != nil {
+	backing := toulmin.Backing{toulmin.InSpec{Name: "content", Value: "hi"}, toulmin.InSpec{Name: "filename", Value: "a.txt"}}
+	if err := File(ctx, backing); err != nil {
 		t.Fatal(err)
 	}
 	got, _ := From(ctx)

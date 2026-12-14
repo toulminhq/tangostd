@@ -10,7 +10,7 @@ import (
 
 func TestIsNewsContextRule(t *testing.T) {
 	ctx := toulmin.NewContext()
-	in := func(v any) toulmin.Specs { return toulmin.Specs{toulmin.InSpec{Name: "channel-type", Value: v}} }
+	in := func(v any) toulmin.Backing { return toulmin.Backing{toulmin.InSpec{Name: "channel-type", Value: v}} }
 	if v, ev := IsNewsContext(ctx, in("news")); v != 1 || ev != nil {
 		t.Fatalf("news: %v, %v", v, ev)
 	}

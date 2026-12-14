@@ -10,10 +10,10 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // tokens through its model by this hash only; this function touches no
 // storage. A Logout op hashes the presented refresh token with it and
 // revokes the matching row through the model.
-func HashRefreshToken(ctx toulmin.Context, specs toulmin.Specs) error {
-	token, err := toulmin.Arg[string](ctx, specs, "token")
+func HashRefreshToken(ctx toulmin.Context, backing toulmin.Backing) error {
+	token, err := toulmin.Arg[string](ctx, backing, "token")
 	if err != nil {
 		return err
 	}
-	return specs.Set(ctx, "hash", refreshTokenHash(token))
+	return backing.Set(ctx, "hash", refreshTokenHash(token))
 }

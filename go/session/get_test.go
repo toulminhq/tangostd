@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 	toulminerrors "github.com/toulminhq/tangostd/go/errors"
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
 func TestGet(t *testing.T) {
@@ -34,7 +34,7 @@ func TestGet(t *testing.T) {
 	}
 	for _, c := range cases {
 		ctx := toulmin.NewContext()
-		err := Get(ctx, toulmin.Specs{toulmin.InSpec{Name: "key", Value: c.key}, out})
+		err := Get(ctx, toulmin.Backing{toulmin.InSpec{Name: "key", Value: c.key}, out})
 		var se *toulminerrors.ServiceError
 		isNotFound := errors.As(err, &se) && se.Status == 404 && se.Code == "not_found"
 		if isNotFound != c.notFound || (err != nil && !isNotFound) {
@@ -46,18 +46,18 @@ func TestGet(t *testing.T) {
 	}
 	ctx := toulmin.NewContext()
 	key := toulmin.InSpec{Name: "key", Value: "live"}
-	if err := Get(ctx, toulmin.Specs{out}); err == nil {
+	if err := Get(ctx, toulmin.Backing{out}); err == nil {
 		t.Fatal("expected missing key error")
 	}
-	if err := Get(ctx, toulmin.Specs{toulmin.InSpec{Name: "key", Value: "obj"}, out}); err == nil {
+	if err := Get(ctx, toulmin.Backing{toulmin.InSpec{Name: "key", Value: "obj"}, out}); err == nil {
 		t.Fatal("non-string stored value: want decode error")
 	}
 	Init(errModel{})
-	if err := Get(ctx, toulmin.Specs{key, out}); err == nil {
+	if err := Get(ctx, toulmin.Backing{key, out}); err == nil {
 		t.Fatal("expected model error")
 	}
 	Init(nil)
-	if err := Get(ctx, toulmin.Specs{key, out}); err == nil {
+	if err := Get(ctx, toulmin.Backing{key, out}); err == nil {
 		t.Fatal("before Init: want error")
 	}
 }

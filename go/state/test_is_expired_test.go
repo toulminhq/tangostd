@@ -22,7 +22,7 @@ func TestIsExpired(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			b := &ExpirySpec{ExpiresAt: tt.exp}
 			ctx := toulmin.NewContext()
-			got, _ := IsExpired(ctx, toulmin.Specs{b})
+			got, _ := IsExpired(ctx, toulmin.Backing{b})
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

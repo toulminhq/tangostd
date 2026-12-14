@@ -8,8 +8,8 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // true, -1 otherwise (no key, a non-bool value or a typed nil map count as not
 // discounted). A missing, null or mistyped input is -1 with the input error as
 // evidence.
-func IsAlreadyDiscounted(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	meta, err := toulmin.Arg[map[string]any](ctx, specs, "request-metadata")
+func IsAlreadyDiscounted(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	meta, err := toulmin.Arg[map[string]any](ctx, backing, "request-metadata")
 	if err != nil {
 		return -1, err
 	}

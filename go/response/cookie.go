@@ -15,8 +15,8 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // default true — TANGO has no bool literal, so turning one off reads a bool
 // from ctx), same-site ("lax" default, "strict", "none"; none needs secure).
 // Defaults follow tangostd auth's session cookies.
-func Cookie(ctx toulmin.Context, specs toulmin.Specs) error {
-	c, err := readCookie(ctx, specs)
+func Cookie(ctx toulmin.Context, backing toulmin.Backing) error {
+	c, err := readCookie(ctx, backing)
 	if err != nil {
 		return err
 	}

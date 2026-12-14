@@ -7,19 +7,19 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // IsUserInPercentage is a rule: +1 when the deterministic hash of the input
 // user-id falls below the rollout percentage (0.0–1.0), -1 otherwise. Uses
 // hashPercentage, not rand. The percentage comes from a *PercentageSpec
-// anywhere in specs (TANGO 기준 clause or Go .With); without one it is the
+// anywhere in backing (TANGO 기준 clause or Go .With); without one it is the
 // input percentage (float64 or int64; also accepted as the typed Spec
 // PercentageSpec). A missing or mistyped input is -1 with the input error as
 // evidence.
-func IsUserInPercentage(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	id, err := toulmin.Arg[string](ctx, specs, "user-id")
+func IsUserInPercentage(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	id, err := toulmin.Arg[string](ctx, backing, "user-id")
 	if err != nil {
 		return -1, err
 	}
 	var pct float64
-	if ps, ok := specOf[*PercentageSpec](specs); ok {
+	if ps, ok := specOf[*PercentageSpec](backing); ok {
 		pct = ps.Percentage
-	} else if pct, err = argNum(ctx, specs, "percentage"); err != nil {
+	} else if pct, err = argNum(ctx, backing, "percentage"); err != nil {
 		return -1, err
 	}
 	if hashPercentage(id) >= pct {

@@ -13,11 +13,11 @@ func TestIsInRole_EmptySpecs(t *testing.T) {
 	ctx.Set("user", &testUser{Role: "admin"})
 	ctx.Set("role", "admin")
 
-	specs := toulmin.Specs{
+	backing := toulmin.Backing{
 		toulmin.InSpec{Name: "user", Path: []string{"user"}},
 		toulmin.InSpec{Name: "user-role", Path: []string{"role"}},
 	}
-	got, evidence := IsInRole(ctx, specs)
+	got, evidence := IsInRole(ctx, backing)
 	if got != -1 {
 		t.Errorf("expected -1 without a role criterion, got %v", got)
 	}

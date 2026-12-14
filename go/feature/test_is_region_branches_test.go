@@ -13,7 +13,7 @@ func TestIsRegion_Branches(t *testing.T) {
 	t.Run("NoCriterion", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("region", "KR")
-		got, ev := IsRegion(ctx, toulmin.Specs{user})
+		got, ev := IsRegion(ctx, toulmin.Backing{user})
 		if got != -1 || ev == nil {
 			t.Errorf("got %v, %v, want -1 with error", got, ev)
 		}
@@ -22,7 +22,7 @@ func TestIsRegion_Branches(t *testing.T) {
 	t.Run("NonStringRegion", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("region", 123)
-		got, ev := IsRegion(ctx, toulmin.Specs{user, &RegionSpec{Region: "KR"}})
+		got, ev := IsRegion(ctx, toulmin.Backing{user, &RegionSpec{Region: "KR"}})
 		if got != -1 || ev == nil {
 			t.Errorf("got %v, %v, want -1 with error", got, ev)
 		}

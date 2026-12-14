@@ -14,13 +14,13 @@ func TestContainsHateSpeechRule(t *testing.T) {
 	cls := func(score float64) *mockClassifier {
 		return &mockClassifier{scores: map[string]float64{"hate_speech": score}}
 	}
-	if v, ev := ContainsHateSpeech(ctx, toulmin.Specs{body, &ClassifierSpec{Classifier: cls(0.81)}}); v != 1 || ev != 0.81 {
+	if v, ev := ContainsHateSpeech(ctx, toulmin.Backing{body, &ClassifierSpec{Classifier: cls(0.81)}}); v != 1 || ev != 0.81 {
 		t.Fatalf("above: %v, %v", v, ev)
 	}
-	if v, ev := ContainsHateSpeech(ctx, toulmin.Specs{toulmin.InSpec{Name: "classifier", Value: cls(0.8)}, body}); v != -1 || ev != 0.8 {
+	if v, ev := ContainsHateSpeech(ctx, toulmin.Backing{toulmin.InSpec{Name: "classifier", Value: cls(0.8)}, body}); v != -1 || ev != 0.8 {
 		t.Fatalf("at threshold: %v, %v", v, ev)
 	}
-	if v, ev := ContainsHateSpeech(ctx, toulmin.Specs{body}); v != -1 || ev == nil {
+	if v, ev := ContainsHateSpeech(ctx, toulmin.Backing{body}); v != -1 || ev == nil {
 		t.Fatalf("no classifier: %v, %v", v, ev)
 	}
 }

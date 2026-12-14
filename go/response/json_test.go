@@ -12,10 +12,10 @@ import (
 func TestJSON(t *testing.T) {
 	ctx := toulmin.NewContext()
 	ctx.Set("user", map[string]any{"id": int64(7), "email": "a@b.c"})
-	if err := Header(ctx, toulmin.Specs{toulmin.InSpec{Name: "name", Value: "X-A"}, toulmin.InSpec{Name: "value", Value: "1"}}); err != nil {
+	if err := Header(ctx, toulmin.Backing{toulmin.InSpec{Name: "name", Value: "X-A"}, toulmin.InSpec{Name: "value", Value: "1"}}); err != nil {
 		t.Fatal(err)
 	}
-	specs := toulmin.Specs{
+	backing := toulmin.Backing{
 		toulmin.InSpec{Name: "user", Path: []string{"user"}},
 		toulmin.InSpec{Name: "id", Path: []string{"user", "id"}},
 		toulmin.InSpec{Name: "access_token", Value: "tok"},
@@ -23,7 +23,7 @@ func TestJSON(t *testing.T) {
 		toulmin.InSpec{Name: "missing", Path: []string{"nope"}},
 		toulmin.OutSpec{Name: "x", Path: []string{"x"}},
 	}
-	if err := JSON(ctx, specs); err != nil {
+	if err := JSON(ctx, backing); err != nil {
 		t.Fatal(err)
 	}
 	got, _ := From(ctx)

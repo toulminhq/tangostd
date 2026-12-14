@@ -12,10 +12,10 @@ import (
 // TestScalarArg covers every branch of scalarArg: a missing input, a nil
 // value, a value that is not a string or number, and scalar values.
 func TestScalarArg(t *testing.T) {
-	in := func(v any) toulmin.Specs { return toulmin.Specs{toulmin.InSpec{Name: "id", Value: v}} }
+	in := func(v any) toulmin.Backing { return toulmin.Backing{toulmin.InSpec{Name: "id", Value: v}} }
 	cases := []struct {
 		name    string
-		specs   toulmin.Specs
+		backing toulmin.Backing
 		want    string
 		wantErr bool
 	}{
@@ -28,7 +28,7 @@ func TestScalarArg(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			got, err := scalarArg(toulmin.NewContext(), c.specs, "id")
+			got, err := scalarArg(toulmin.NewContext(), c.backing, "id")
 			if (err != nil) != c.wantErr || got != c.want {
 				t.Errorf("scalarArg = (%q, %v), want (%q, wantErr %v)", got, err, c.want, c.wantErr)
 			}

@@ -11,7 +11,7 @@ TANGO 업무가 do로 부르는 `SendEmail`(plain text)과 `SendTemplateEmail`(H
 
 ## TANGO do
 
-꼴은 모두 `func(ctx toulmin.Context, specs toulmin.Specs) error`.
+꼴은 모두 `func(ctx toulmin.Context, backing toulmin.Backing) error`.
 
 ### `SendEmail`
 
@@ -80,7 +80,7 @@ SMTP 설정은 환경변수 `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PAS
 
 ```go
 ctx := toulmin.NewContext()
-err := mail.SendEmail(ctx, toulmin.Specs{
+err := mail.SendEmail(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "host", Value: "smtp.gmail.com"},
     toulmin.InSpec{Name: "port", Value: int64(587)},
     toulmin.InSpec{Name: "username", Value: "user@example.com"},
@@ -91,7 +91,7 @@ err := mail.SendEmail(ctx, toulmin.Specs{
     toulmin.InSpec{Name: "body", Value: "plain text body"},
 })
 
-err = mail.SendTemplateEmail(ctx, toulmin.Specs{
+err = mail.SendTemplateEmail(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "to", Value: "recipient@example.com"},
     toulmin.InSpec{Name: "subject", Value: "HTML Mail"},
     toulmin.InSpec{Name: "template-name", Value: "<h1>Hello {{.name}}</h1>"},

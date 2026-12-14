@@ -131,7 +131,7 @@ publish → dispatch가 같은 분산 trace에 이어진다.
 Go로 쓰면 생성 코드와 같은 꼴이다:
 
 ```go
-err := queue.Publish(ctx, toulmin.Specs{
+err := queue.Publish(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "topic", Value: "email.send"},
     toulmin.InSpec{Name: "payload", Path: []string{"mail"}},
     toulmin.InSpec{Name: "delay", Value: int64(1800)},
@@ -165,7 +165,7 @@ tx, _ := pool.Begin(reqCtx)
 defer tx.Rollback(reqCtx)
 
 ctx := hostContext{Context: queue.WithTx(reqCtx, tx), MapContext: toulmin.NewContext()}
-if err := endpoint(ctx, specs); err != nil { // 안의 queue.Publish → PublishTx(tx)
+if err := endpoint(ctx, backing); err != nil { // 안의 queue.Publish → PublishTx(tx)
     return err // rollback → 메시지도 취소
 }
 if err := tx.Commit(reqCtx); err != nil { return err }

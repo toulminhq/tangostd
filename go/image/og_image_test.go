@@ -17,7 +17,7 @@ func TestOgImage(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx := toulmin.NewContext()
-	err := OgImage(ctx, toulmin.Specs{
+	err := OgImage(ctx, toulmin.Backing{
 		toulmin.InSpec{Name: "data", Value: src.Bytes()},
 		toulmin.OutSpec{Name: "data", Path: []string{"og"}},
 	})
@@ -29,10 +29,10 @@ func TestOgImage(t *testing.T) {
 	if err != nil || cfg.Width != 1200 || cfg.Height != 630 {
 		t.Fatalf("og: %v %v", err, cfg)
 	}
-	if err := OgImage(ctx, toulmin.Specs{}); err == nil {
+	if err := OgImage(ctx, toulmin.Backing{}); err == nil {
 		t.Fatal("missing data: want error")
 	}
-	if err := OgImage(ctx, toulmin.Specs{toulmin.InSpec{Name: "data", Value: []byte("not an image")}}); err == nil {
+	if err := OgImage(ctx, toulmin.Backing{toulmin.InSpec{Name: "data", Value: []byte("not an image")}}); err == nil {
 		t.Fatal("bad image: want error")
 	}
 }

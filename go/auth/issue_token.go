@@ -10,15 +10,15 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // (time.Time, equal to `exp`). The secret is read from
 // os.Getenv(Config.SecretEnv) on every call. An unset SecretEnv, an empty
 // secret, AccessTTL <= 0, or claims that are not a JSON object are errors.
-func IssueToken(ctx toulmin.Context, specs toulmin.Specs) error {
-	claims, _ := specs.Get(ctx, "claims")
+func IssueToken(ctx toulmin.Context, backing toulmin.Backing) error {
+	claims, _ := backing.Get(ctx, "claims")
 	cfg := currentConfig()
 	token, exp, err := signToken(cfg, cfg.AccessTTL, "AccessTTL", claims)
 	if err != nil {
 		return err
 	}
-	if err := specs.Set(ctx, "access-token", token); err != nil {
+	if err := backing.Set(ctx, "access-token", token); err != nil {
 		return err
 	}
-	return specs.Set(ctx, "expires-at", exp)
+	return backing.Set(ctx, "expires-at", exp)
 }

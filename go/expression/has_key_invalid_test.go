@@ -11,16 +11,16 @@ func TestHasKeyInvalid(t *testing.T) {
 	ctx := toulmin.NewContext()
 	key := toulmin.InSpec{Name: "key", Value: "x"}
 	value := toulmin.InSpec{Name: "value", Value: map[string]int{"x": 1}}
-	for _, specs := range []toulmin.Specs{
+	for _, backing := range []toulmin.Backing{
 		{key},
 		{value},
 		{value, toulmin.InSpec{Name: "key", Value: 123}},
 		{key, toulmin.InSpec{Name: "value", Value: map[int]int{}}},
 		{key, toulmin.InSpec{Name: "value", Value: []string{"x"}}},
 	} {
-		v, ev := HasKey(ctx, specs)
+		v, ev := HasKey(ctx, backing)
 		if _, ok := ev.(error); v != -1 || !ok {
-			t.Errorf("%v: got %v, %#v", specs, v, ev)
+			t.Errorf("%v: got %v, %#v", backing, v, ev)
 		}
 	}
 }

@@ -10,6 +10,6 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // GenerateResetToken is NewOpaqueToken under the ssac name: it writes the
 // 64-character hex token to token and, when declared, its SHA-256 hex to
 // hash.
-func GenerateResetToken(ctx toulmin.Context, specs toulmin.Specs) error {
-	return NewOpaqueToken(ctx, specs)
+func GenerateResetToken(ctx toulmin.Context, backing toulmin.Backing) error {
+	return NewOpaqueToken(ctx, backing)
 }

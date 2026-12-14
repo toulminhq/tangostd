@@ -13,7 +13,7 @@
 
 ## 함수 (`Funcs`)
 
-모두 do(`func(ctx toulmin.Context, specs toulmin.Specs) error`)이고, 아래 in 외에 `key-env: string`, `domain: string`을 받는다.
+모두 do(`func(ctx toulmin.Context, backing toulmin.Backing) error`)이고, 아래 in 외에 `key-env: string`, `domain: string`을 받는다.
 
 | 함수 | in | out |
 |---|---|---|

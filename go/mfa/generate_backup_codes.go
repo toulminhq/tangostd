@@ -13,12 +13,12 @@ import (
 // base32, 50 bits each; show them once) and hashes ([]string, the
 // HashBackupCode hash of each code, in the same order; store only these). A
 // missing or malformed master key is an error.
-func GenerateBackupCodes(ctx toulmin.Context, specs toulmin.Specs) error {
-	userID, err := toulmin.Arg[int64](ctx, specs, "user-id")
+func GenerateBackupCodes(ctx toulmin.Context, backing toulmin.Backing) error {
+	userID, err := toulmin.Arg[int64](ctx, backing, "user-id")
 	if err != nil {
 		return err
 	}
-	keyEnv, domain, err := keyInputs(ctx, specs)
+	keyEnv, domain, err := keyInputs(ctx, backing)
 	if err != nil {
 		return err
 	}
@@ -40,8 +40,8 @@ func GenerateBackupCodes(ctx toulmin.Context, specs toulmin.Specs) error {
 		codes = append(codes, s[:5]+"-"+s[5:])
 		hashes = append(hashes, backupHash(key, userID, s))
 	}
-	if err := specs.Set(ctx, "codes", codes); err != nil {
+	if err := backing.Set(ctx, "codes", codes); err != nil {
 		return err
 	}
-	return specs.Set(ctx, "hashes", hashes)
+	return backing.Set(ctx, "hashes", hashes)
 }

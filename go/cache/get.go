@@ -15,8 +15,8 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // with expression.IsEmpty. A missing or mistyped input, a stored value that
 // is not a string, or a model failure is returned as an error.
 // Calling it before Init (no model configured) returns an error.
-func Get(ctx toulmin.Context, specs toulmin.Specs) error {
-	key, err := toulmin.Arg[string](ctx, specs, "key")
+func Get(ctx toulmin.Context, backing toulmin.Backing) error {
+	key, err := toulmin.Arg[string](ctx, backing, "key")
 	if err != nil {
 		return err
 	}
@@ -29,5 +29,5 @@ func Get(ctx toulmin.Context, specs toulmin.Specs) error {
 	if err != nil || !found {
 		return err
 	}
-	return specs.Set(ctx, "value", value)
+	return backing.Set(ctx, "value", value)
 }

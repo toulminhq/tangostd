@@ -8,27 +8,27 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // action, resource, resource_id) and the data.owners lookup. A nil claim or
 // owners becomes an empty map so rego never observes null. A missing or
 // mistyped input is the error.
-func checkInput(ctx toulmin.Context, specs toulmin.Specs) (map[string]any, map[string]map[string]any, error) {
-	action, err := toulmin.Arg[string](ctx, specs, "action")
+func checkInput(ctx toulmin.Context, backing toulmin.Backing) (map[string]any, map[string]map[string]any, error) {
+	action, err := toulmin.Arg[string](ctx, backing, "action")
 	if err != nil {
 		return nil, nil, err
 	}
-	resource, err := toulmin.Arg[string](ctx, specs, "resource")
+	resource, err := toulmin.Arg[string](ctx, backing, "resource")
 	if err != nil {
 		return nil, nil, err
 	}
-	resourceID, err := toulmin.OptArg[string](ctx, specs, "resource-id")
+	resourceID, err := toulmin.OptArg[string](ctx, backing, "resource-id")
 	if err != nil {
 		return nil, nil, err
 	}
-	owners, err := toulmin.OptArg[map[string]map[string]any](ctx, specs, "owners")
+	owners, err := toulmin.OptArg[map[string]map[string]any](ctx, backing, "owners")
 	if err != nil {
 		return nil, nil, err
 	}
 	if owners == nil {
 		owners = map[string]map[string]any{}
 	}
-	claims, _ := specs.Get(ctx, "claim")
+	claims, _ := backing.Get(ctx, "claim")
 	if claims == nil {
 		claims = map[string]any{}
 	}

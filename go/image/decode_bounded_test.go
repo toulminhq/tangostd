@@ -9,14 +9,14 @@ import (
 	"image/png"
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 	toulminerrors "github.com/toulminhq/tangostd/go/errors"
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
 func TestDecodeBounded(t *testing.T) {
 	bomb := pngHeader(100000, 100000)
-	for _, fn := range []func(toulmin.Context, toulmin.Specs) error{Thumbnail, OgImage} {
-		err := fn(toulmin.NewContext(), toulmin.Specs{toulmin.InSpec{Name: "data", Value: bomb}, toulmin.OutSpec{Name: "data", Path: []string{"out"}}})
+	for _, fn := range []func(toulmin.Context, toulmin.Backing) error{Thumbnail, OgImage} {
+		err := fn(toulmin.NewContext(), toulmin.Backing{toulmin.InSpec{Name: "data", Value: bomb}, toulmin.OutSpec{Name: "data", Path: []string{"out"}}})
 		var se *toulminerrors.ServiceError
 		if !errors.As(err, &se) || se.Status != 413 {
 			t.Fatalf("bomb: %v", err)

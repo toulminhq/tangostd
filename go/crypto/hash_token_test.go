@@ -10,15 +10,15 @@ import (
 
 func TestHashToken(t *testing.T) {
 	ctx := toulmin.NewContext()
-	specs := toulmin.Specs{toulmin.InSpec{Name: "token", Value: "abc"}, toulmin.OutSpec{Name: "hash", Path: []string{"h"}}}
-	if err := HashToken(ctx, specs); err != nil {
+	backing := toulmin.Backing{toulmin.InSpec{Name: "token", Value: "abc"}, toulmin.OutSpec{Name: "hash", Path: []string{"h"}}}
+	if err := HashToken(ctx, backing); err != nil {
 		t.Fatal(err)
 	}
 	const want = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 	if v, _ := ctx.Get("h"); v != want {
 		t.Fatalf("got %v", v)
 	}
-	if err := HashToken(ctx, toulmin.Specs{}); err == nil {
+	if err := HashToken(ctx, toulmin.Backing{}); err == nil {
 		t.Fatal("expected missing token error")
 	}
 }

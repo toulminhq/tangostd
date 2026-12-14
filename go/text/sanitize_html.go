@@ -12,10 +12,10 @@ import (
 //
 // SanitizeHTML reads html and writes sanitized, the result of
 // bluemonday.UGCPolicy (scripts, event handlers and unsafe attributes gone).
-func SanitizeHTML(ctx toulmin.Context, specs toulmin.Specs) error {
-	html, err := toulmin.Arg[string](ctx, specs, "html")
+func SanitizeHTML(ctx toulmin.Context, backing toulmin.Backing) error {
+	html, err := toulmin.Arg[string](ctx, backing, "html")
 	if err != nil {
 		return err
 	}
-	return specs.Set(ctx, "sanitized", bluemonday.UGCPolicy().Sanitize(html))
+	return backing.Set(ctx, "sanitized", bluemonday.UGCPolicy().Sanitize(html))
 }

@@ -22,8 +22,8 @@ func TestHasMinPosts(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("author", &Author{PostCount: tt.count})
-			specs := toulmin.Specs{toulmin.InSpec{Name: "post-count", Path: []string{"author", "PostCount"}}, &MinPostsSpec{MinPosts: tt.min}}
-			got, _ := HasMinPosts(ctx, specs)
+			backing := toulmin.Backing{toulmin.InSpec{Name: "post-count", Path: []string{"author", "PostCount"}}, &MinPostsSpec{MinPosts: tt.min}}
+			got, _ := HasMinPosts(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

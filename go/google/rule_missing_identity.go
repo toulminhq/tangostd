@@ -10,7 +10,7 @@ import (
 
 // missingIdentity rebuts googleVouches when sub and email do not make an
 // identity (identityParts).
-func missingIdentity(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
+func missingIdentity(ctx toulmin.Context, _ toulmin.Backing) (float64, any) {
 	if _, _, _, ok := identityParts(claimsFact(ctx, "sub"), claimsFact(ctx, "email")); ok {
 		return -1, nil
 	}

@@ -27,7 +27,7 @@ func TestIsCurrentState_ValueTypes(t *testing.T) {
 		{"bool current-state", "true", true, -1, true},
 	}
 	for _, c := range cases {
-		got, ev := IsCurrentState(ctx, toulmin.Specs{toulmin.InSpec{Name: "from", Value: c.from}, toulmin.InSpec{Name: "current-state", Value: c.current}})
+		got, ev := IsCurrentState(ctx, toulmin.Backing{toulmin.InSpec{Name: "from", Value: c.from}, toulmin.InSpec{Name: "current-state", Value: c.current}})
 		_, isErr := ev.(error)
 		if got != c.want || isErr != c.wantErr || (!c.wantErr && ev != nil) {
 			t.Errorf("%s: got (%v, %v), want %v err=%v", c.name, got, ev, c.want, c.wantErr)

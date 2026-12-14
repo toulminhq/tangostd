@@ -13,7 +13,7 @@ func TestContainsHateSpeech_Branches(t *testing.T) {
 	t.Run("NoClassifier", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("body", "test")
-		got, ev := ContainsHateSpeech(ctx, toulmin.Specs{body})
+		got, ev := ContainsHateSpeech(ctx, toulmin.Backing{body})
 		if got != -1 || ev == nil {
 			t.Errorf("got %v, %v, want -1 with error", got, ev)
 		}
@@ -23,7 +23,7 @@ func TestContainsHateSpeech_Branches(t *testing.T) {
 		cb := &ClassifierSpec{Classifier: &mockClassifier{scores: map[string]float64{"hate_speech": 0.95}}}
 		ctx := toulmin.NewContext()
 		ctx.Set("body", 123)
-		got, ev := ContainsHateSpeech(ctx, toulmin.Specs{body, cb})
+		got, ev := ContainsHateSpeech(ctx, toulmin.Backing{body, cb})
 		if got != -1 || ev == nil {
 			t.Errorf("got %v, %v, want -1 with error", got, ev)
 		}
@@ -33,7 +33,7 @@ func TestContainsHateSpeech_Branches(t *testing.T) {
 		cb := &ClassifierSpec{Classifier: &mockClassifier{scores: map[string]float64{"hate_speech": 0.2}}}
 		ctx := toulmin.NewContext()
 		ctx.Set("body", "test")
-		got, _ := ContainsHateSpeech(ctx, toulmin.Specs{body, cb})
+		got, _ := ContainsHateSpeech(ctx, toulmin.Backing{body, cb})
 		if got != -1 {
 			t.Errorf("got %v, want -1", got)
 		}

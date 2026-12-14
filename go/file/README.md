@@ -4,7 +4,7 @@
 
 ## 개요
 
-TANGO 문서는 `Funcs`에 등록된 do `Upload`·`Download`·`Delete`를 부른다. 세 do는 모두 `func(ctx toulmin.Context, specs toulmin.Specs) error` 꼴이며, 입력은 `specs`의 이름 붙은 in으로 받고 출력은 호출 자리가 선언한 out 경로에 `specs.Set`으로 쓴다. 오류를 돌려주면 업무가 멈춘다.
+TANGO 문서는 `Funcs`에 등록된 do `Upload`·`Download`·`Delete`를 부른다. 세 do는 모두 `func(ctx toulmin.Context, backing toulmin.Backing) error` 꼴이며, 입력은 `specs`의 이름 붙은 in으로 받고 출력은 호출 자리가 선언한 out 경로에 `backing.Set`으로 쓴다. 오류를 돌려주면 업무가 멈춘다.
 
 백엔드는 `FileModel` 인터페이스로 분리되어 있으며, 애플리케이션 부트스트랩에서 `file.Init(model)`을 호출해 패키지 기본 모델을 주입한다. 세 do는 이 기본 모델에 위임한다. Go `context.Context`는 `toulmin.GoContext(ctx)`로 얻는다(호스트가 요청 컨텍스트를 실어 보내면 그것, 아니면 `context.Background()`).
 
@@ -16,13 +16,13 @@ TANGO 문서는 `Funcs`에 등록된 do `Upload`·`Download`·`Delete`를 부른
 | `Download` | `key: string` | `body: string` | `key`의 내용을 문자열로 내보낸다. 원본 `@error 404`: 파일/객체가 없으면 404 `*errors.ServiceError`(아래)를 돌려준다 |
 | `Delete` | `key: string` | — | `key`를 지운다. 이미 없는 파일이면 성공(HTTP 204) |
 
-오류: 입력이 없거나 타입이 틀리면 오류. `Init` 전에(또는 `Init(nil)` 뒤에) 부르면 panic 대신 오류 `"file: model not configured (call file.Init first)"`. 백엔드 실패(디렉터리 생성, S3 PutObject/GetObject/DeleteObject 실패, 읽기 실패)는 그대로 전파. 단 삭제에서 없는 파일(로컬 `fs.ErrNotExist`, S3 NoSuchKey·404)은 오류가 아니다(`FileModel.Delete`도 같다). out 경로가 잘못되면 `specs.Set`의 오류.
+오류: 입력이 없거나 타입이 틀리면 오류. `Init` 전에(또는 `Init(nil)` 뒤에) 부르면 panic 대신 오류 `"file: model not configured (call file.Init first)"`. 백엔드 실패(디렉터리 생성, S3 PutObject/GetObject/DeleteObject 실패, 읽기 실패)는 그대로 전파. 단 삭제에서 없는 파일(로컬 `fs.ErrNotExist`, S3 NoSuchKey·404)은 오류가 아니다(`FileModel.Delete`도 같다). out 경로가 잘못되면 `backing.Set`의 오류.
 
 `Download`의 "없음": 백엔드가 파일/객체가 없다고 알리면(로컬 `errors.Is(err, fs.ErrNotExist)`, S3 `*types.NoSuchKey` 또는 HTTP 404 응답 오류 — S3 `GetObject`는 없는 키에 404를 준다) `tangostd/errors`의 `Wrap(404, "not_found", "file not found", err)`로 감싸 돌려준다. 원래 오류는 `Cause`로 남아 `errors.Is`/`errors.As`로 닿는다. 다른 오류는 그대로다.
 
 ```go
 var se *errors.ServiceError // github.com/toulminhq/tangostd/go/errors
-if err := file.Download(ctx, specs); stderrors.As(err, &se) && se.Status == 404 {
+if err := file.Download(ctx, backing); stderrors.As(err, &se) && se.Status == 404 {
     // 없음
 }
 ```
@@ -76,14 +76,14 @@ func main() {
     ctx := toulmin.NewContext()
     key := toulmin.InSpec{Name: "key", Value: "a/b/c.txt"}
 
-    err := file.Upload(ctx, toulmin.Specs{key, toulmin.InSpec{Name: "body", Value: "hello"}})
+    err := file.Upload(ctx, toulmin.Backing{key, toulmin.InSpec{Name: "body", Value: "hello"}})
     if err != nil { log.Fatal(err) }
 
-    err = file.Download(ctx, toulmin.Specs{key, toulmin.OutSpec{Name: "body", Path: []string{"content"}}})
+    err = file.Download(ctx, toulmin.Backing{key, toulmin.OutSpec{Name: "body", Path: []string{"content"}}})
     if err != nil { log.Fatal(err) }
     content, _ := ctx.Get("content")
     fmt.Println(content)
 
-    _ = file.Delete(ctx, toulmin.Specs{key})
+    _ = file.Delete(ctx, toulmin.Backing{key})
 }
 ```

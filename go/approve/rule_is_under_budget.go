@@ -11,12 +11,12 @@ import (
 // IsUnderBudget is a rule: +1 when amount is at or below the budget's
 // Remaining, -1 otherwise. amount may be float64, int64 (TANGO literal) or
 // int. A missing, mistyped or nil input is -1 with an error as evidence.
-func IsUnderBudget(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	amount, err := numArg(ctx, specs, "amount")
+func IsUnderBudget(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	amount, err := numArg(ctx, backing, "amount")
 	if err != nil {
 		return -1, err
 	}
-	b, err := toulmin.Arg[*Budget](ctx, specs, "budget")
+	b, err := toulmin.Arg[*Budget](ctx, backing, "budget")
 	if err != nil {
 		return -1, err
 	}

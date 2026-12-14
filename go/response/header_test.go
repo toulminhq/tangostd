@@ -11,14 +11,14 @@ import (
 
 func TestHeader(t *testing.T) {
 	ctx := toulmin.NewContext()
-	h := func(n, v string) toulmin.Specs {
-		return toulmin.Specs{toulmin.InSpec{Name: "name", Value: n}, toulmin.InSpec{Name: "value", Value: v}}
+	h := func(n, v string) toulmin.Backing {
+		return toulmin.Backing{toulmin.InSpec{Name: "name", Value: n}, toulmin.InSpec{Name: "value", Value: v}}
 	}
 	if err := Header(ctx, h("x-a", "1")); err != nil {
 		t.Fatal(err)
 	}
 	before, _ := From(ctx)
-	if err := Redirect(ctx, toulmin.Specs{toulmin.InSpec{Name: "location", Value: "/"}}); err != nil {
+	if err := Redirect(ctx, toulmin.Backing{toulmin.InSpec{Name: "location", Value: "/"}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := Header(ctx, h("X-A", "2")); err != nil {
@@ -28,7 +28,7 @@ func TestHeader(t *testing.T) {
 	if got.Kind != KindRedirect || !reflect.DeepEqual(got.Headers["X-A"], []string{"1", "2"}) || len(before.Headers["X-A"]) != 1 {
 		t.Fatalf("got %#v, before %#v", got, before)
 	}
-	bad := []toulmin.Specs{nil, h("", "v"), {toulmin.InSpec{Name: "name", Value: "n"}}}
+	bad := []toulmin.Backing{nil, h("", "v"), {toulmin.InSpec{Name: "name", Value: "n"}}}
 	for i, s := range bad {
 		if err := Header(ctx, s); err == nil {
 			t.Errorf("bad %d: want error", i)

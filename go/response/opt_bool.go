@@ -6,9 +6,9 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // optBool reads the bool input name; a missing input (or absent ctx path)
 // gives def, a nil value false, another type an error.
-func optBool(ctx toulmin.Context, specs toulmin.Specs, name string, def bool) (bool, error) {
-	if _, ok := specs.Get(ctx, name); !ok {
+func optBool(ctx toulmin.Context, backing toulmin.Backing, name string, def bool) (bool, error) {
+	if _, ok := backing.Get(ctx, name); !ok {
 		return def, nil
 	}
-	return toulmin.OptArg[bool](ctx, specs, name)
+	return toulmin.OptArg[bool](ctx, backing, name)
 }

@@ -24,8 +24,8 @@ func TestHasAttribute(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("attributes", tt.attr)
-			specs := toulmin.Specs{toulmin.InSpec{Name: "attributes", Path: []string{"attributes"}}, &AttributeSpec{Key: tt.key, Value: tt.val}}
-			got, _ := HasAttribute(ctx, specs)
+			backing := toulmin.Backing{toulmin.InSpec{Name: "attributes", Path: []string{"attributes"}}, &AttributeSpec{Key: tt.key, Value: tt.val}}
+			got, _ := HasAttribute(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

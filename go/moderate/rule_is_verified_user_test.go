@@ -10,7 +10,7 @@ import (
 
 func TestIsVerifiedUserRule(t *testing.T) {
 	ctx := toulmin.NewContext()
-	in := func(v any) toulmin.Specs { return toulmin.Specs{toulmin.InSpec{Name: "verified", Value: v}} }
+	in := func(v any) toulmin.Backing { return toulmin.Backing{toulmin.InSpec{Name: "verified", Value: v}} }
 	if v, ev := IsVerifiedUser(ctx, in(true)); v != 1 || ev != nil {
 		t.Fatalf("true: %v, %v", v, ev)
 	}

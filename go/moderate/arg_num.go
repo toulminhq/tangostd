@@ -9,12 +9,12 @@ import (
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
-// argNum reads the input name (see toulmin.Specs.Get) as a float64. TANGO
+// argNum reads the input name (see toulmin.Backing.Get) as a float64. TANGO
 // numeric literals arrive as int64 while ctx facts may be float64 or int, so
 // all three are accepted. A missing input or any other type (nil included) is
 // an error, and so is NaN or ±Inf (every comparison with NaN is false).
-func argNum(ctx toulmin.Context, specs toulmin.Specs, name string) (float64, error) {
-	v, ok := specs.Get(ctx, name)
+func argNum(ctx toulmin.Context, backing toulmin.Backing, name string) (float64, error) {
+	v, ok := backing.Get(ctx, name)
 	if !ok {
 		return 0, fmt.Errorf("moderate: missing input %q", name)
 	}

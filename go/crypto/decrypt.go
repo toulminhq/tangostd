@@ -19,12 +19,12 @@ import (
 // and key (32-byte hex) and writes plaintext. It fails on a base64 or hex
 // decode error, a bad key size, "ciphertext too short", or a GCM
 // authentication failure (tampering or a wrong key).
-func Decrypt(ctx toulmin.Context, specs toulmin.Specs) error {
-	ciphertext, err := toulmin.Arg[string](ctx, specs, "ciphertext")
+func Decrypt(ctx toulmin.Context, backing toulmin.Backing) error {
+	ciphertext, err := toulmin.Arg[string](ctx, backing, "ciphertext")
 	if err != nil {
 		return err
 	}
-	key, err := toulmin.Arg[string](ctx, specs, "key")
+	key, err := toulmin.Arg[string](ctx, backing, "key")
 	if err != nil {
 		return err
 	}
@@ -50,5 +50,5 @@ func Decrypt(ctx toulmin.Context, specs toulmin.Specs) error {
 	if err != nil {
 		return err
 	}
-	return specs.Set(ctx, "plaintext", string(plaintext))
+	return backing.Set(ctx, "plaintext", string(plaintext))
 }

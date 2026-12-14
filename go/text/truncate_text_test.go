@@ -22,7 +22,7 @@ func TestTruncateText(t *testing.T) {
 	}
 	for _, c := range ok {
 		ctx := toulmin.NewContext()
-		s := toulmin.Specs{toulmin.InSpec{Name: "text", Value: c.text}, toulmin.InSpec{Name: "max-length", Value: c.max}, out}
+		s := toulmin.Backing{toulmin.InSpec{Name: "text", Value: c.text}, toulmin.InSpec{Name: "max-length", Value: c.max}, out}
 		if c.suffix != nil {
 			s = append(s, toulmin.InSpec{Name: "suffix", Value: c.suffix})
 		}
@@ -33,7 +33,7 @@ func TestTruncateText(t *testing.T) {
 	}
 	text := toulmin.InSpec{Name: "text", Value: "abc"}
 	max := toulmin.InSpec{Name: "max-length", Value: int64(1)}
-	bad := []toulmin.Specs{
+	bad := []toulmin.Backing{
 		{},
 		{text},
 		{text, toulmin.InSpec{Name: "max-length", Value: int64(-1)}},

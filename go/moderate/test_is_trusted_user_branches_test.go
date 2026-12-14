@@ -13,7 +13,7 @@ func TestIsTrustedUser_Branches(t *testing.T) {
 	t.Run("NoCriterion", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("author", &Author{TrustScore: 0.95})
-		got, ev := IsTrustedUser(ctx, toulmin.Specs{score})
+		got, ev := IsTrustedUser(ctx, toulmin.Backing{score})
 		if got != -1 || ev == nil {
 			t.Errorf("got %v, %v, want -1 with error", got, ev)
 		}
@@ -22,7 +22,7 @@ func TestIsTrustedUser_Branches(t *testing.T) {
 	t.Run("NonAuthor", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("author", "not-an-author")
-		got, ev := IsTrustedUser(ctx, toulmin.Specs{score, &TrustScoreSpec{MinScore: 0.9}})
+		got, ev := IsTrustedUser(ctx, toulmin.Backing{score, &TrustScoreSpec{MinScore: 0.9}})
 		if got != -1 || ev == nil {
 			t.Errorf("got %v, %v, want -1 with error", got, ev)
 		}

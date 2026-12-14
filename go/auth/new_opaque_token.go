@@ -17,13 +17,13 @@ import (
 // and re-auth tokens all use it; either output may be left undeclared.
 // crypto/rand.Read never returns an error (since Go 1.24 it crashes
 // instead), so the only error path is an output write.
-func NewOpaqueToken(ctx toulmin.Context, specs toulmin.Specs) error {
+func NewOpaqueToken(ctx toulmin.Context, backing toulmin.Backing) error {
 	b := make([]byte, 32)
 	_, _ = rand.Read(b)
 	token := hex.EncodeToString(b)
 	sum := sha256.Sum256([]byte(token))
-	if err := specs.Set(ctx, "token", token); err != nil {
+	if err := backing.Set(ctx, "token", token); err != nil {
 		return err
 	}
-	return specs.Set(ctx, "hash", hex.EncodeToString(sum[:]))
+	return backing.Set(ctx, "hash", hex.EncodeToString(sum[:]))
 }

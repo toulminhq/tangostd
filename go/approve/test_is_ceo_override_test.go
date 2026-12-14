@@ -22,7 +22,7 @@ func TestIsCEOOverride(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("approverRole", tt.role)
 			in := toulmin.InSpec{Name: "approver-role", Path: []string{"approverRole"}}
-			got, _ := IsCEOOverride(ctx, toulmin.Specs{in})
+			got, _ := IsCEOOverride(ctx, toulmin.Backing{in})
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

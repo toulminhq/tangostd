@@ -6,6 +6,6 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // IsAtLeast is tango's "is at least": both "%v" forms parsed as float64, +1
 // when value >= target. A missing value or a side that does not parse is -1.
-func IsAtLeast(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	return judge(ctx, specs, "is at least", "target", false)
+func IsAtLeast(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	return judge(ctx, backing, "is at least", "target", false)
 }

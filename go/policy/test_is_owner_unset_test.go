@@ -10,7 +10,7 @@ import (
 
 func TestIsOwner_UserUnset(t *testing.T) {
 	ctx := toulmin.NewContext()
-	got, evidence := IsOwner(ctx, toulmin.Specs{&OwnerSpec{}, toulmin.InSpec{Name: "user", Path: []string{"user"}}})
+	got, evidence := IsOwner(ctx, toulmin.Backing{&OwnerSpec{}, toulmin.InSpec{Name: "user", Path: []string{"user"}}})
 	if got != -1 {
 		t.Errorf("expected -1 when user key is unset, got %v", got)
 	}

@@ -27,20 +27,20 @@ import (
 // printable ASCII, so a CR/LF in it cannot add a header (to and from are
 // checked for CR/LF by net/smtp). It has no outputs; a missing or mistyped required input, a template
 // error or an SMTP failure is returned as an error.
-func SendTemplateEmail(ctx toulmin.Context, specs toulmin.Specs) error {
-	to, err := toulmin.Arg[string](ctx, specs, "to")
+func SendTemplateEmail(ctx toulmin.Context, backing toulmin.Backing) error {
+	to, err := toulmin.Arg[string](ctx, backing, "to")
 	if err != nil {
 		return err
 	}
-	subject, err := toulmin.Arg[string](ctx, specs, "subject")
+	subject, err := toulmin.Arg[string](ctx, backing, "subject")
 	if err != nil {
 		return err
 	}
-	templateName, err := toulmin.Arg[string](ctx, specs, "template-name")
+	templateName, err := toulmin.Arg[string](ctx, backing, "template-name")
 	if err != nil {
 		return err
 	}
-	data, _ := specs.Get(ctx, "data") // optional; absent → nil, any type accepted
+	data, _ := backing.Get(ctx, "data") // optional; absent → nil, any type accepted
 	host := os.Getenv("SMTP_HOST")
 	port, _ := strconv.Atoi(os.Getenv("SMTP_PORT"))
 	from := os.Getenv("SMTP_FROM")

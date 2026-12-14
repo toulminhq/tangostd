@@ -11,7 +11,7 @@ import (
 func TestPricerEvaluateNonDiscountEvidenceCase(t *testing.T) {
 	// nonDiscountRule is an always-active rule whose evidence is not a *DiscountSpec,
 	// exercising the `!ok` side of `db, ok := r.Evidence.(*DiscountSpec)`.
-	nonDiscountRule := func(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	nonDiscountRule := func(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
 		return 1, "not-a-discount-spec"
 	}
 

@@ -10,8 +10,8 @@ import (
 
 // IsBudgetFrozen is a rule: +1 when budget is frozen, -1 otherwise. A
 // missing, mistyped or nil budget is -1 with an error as evidence.
-func IsBudgetFrozen(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	b, err := toulmin.Arg[*Budget](ctx, specs, "budget")
+func IsBudgetFrozen(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	b, err := toulmin.Arg[*Budget](ctx, backing, "budget")
 	if err != nil {
 		return -1, err
 	}

@@ -7,12 +7,12 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // keyInputs reads the inputs every mfa function shares: key-env, the NAME of
 // the environment variable holding the 64-hex master key, and domain, the
 // label that separates this application's derived keys and AAD from others.
-func keyInputs(ctx toulmin.Context, specs toulmin.Specs) (keyEnv, domain string, err error) {
-	keyEnv, err = toulmin.Arg[string](ctx, specs, "key-env")
+func keyInputs(ctx toulmin.Context, backing toulmin.Backing) (keyEnv, domain string, err error) {
+	keyEnv, err = toulmin.Arg[string](ctx, backing, "key-env")
 	if err != nil {
 		return "", "", err
 	}
-	domain, err = toulmin.Arg[string](ctx, specs, "domain")
+	domain, err = toulmin.Arg[string](ctx, backing, "domain")
 	if err != nil {
 		return "", "", err
 	}

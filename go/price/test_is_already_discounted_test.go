@@ -9,7 +9,7 @@ import (
 )
 
 func TestIsAlreadyDiscounted(t *testing.T) {
-	meta := toulmin.Specs{toulmin.InSpec{Name: "request-metadata", Path: []string{"requestMetadata"}}}
+	meta := toulmin.Backing{toulmin.InSpec{Name: "request-metadata", Path: []string{"requestMetadata"}}}
 	tests := []struct {
 		name string
 		meta map[string]any

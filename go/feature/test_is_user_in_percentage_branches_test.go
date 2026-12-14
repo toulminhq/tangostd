@@ -13,7 +13,7 @@ func TestIsUserInPercentage_Branches(t *testing.T) {
 	t.Run("NoCriterion", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("id", "user-123")
-		got, ev := IsUserInPercentage(ctx, toulmin.Specs{id})
+		got, ev := IsUserInPercentage(ctx, toulmin.Backing{id})
 		if got != -1 || ev == nil {
 			t.Errorf("got %v, %v, want -1 with error", got, ev)
 		}
@@ -22,7 +22,7 @@ func TestIsUserInPercentage_Branches(t *testing.T) {
 	t.Run("NonStringID", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("id", 123)
-		got, ev := IsUserInPercentage(ctx, toulmin.Specs{id, &PercentageSpec{Percentage: 1.0}})
+		got, ev := IsUserInPercentage(ctx, toulmin.Backing{id, &PercentageSpec{Percentage: 1.0}})
 		if got != -1 || ev == nil {
 			t.Errorf("got %v, %v, want -1 with error", got, ev)
 		}

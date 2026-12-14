@@ -24,7 +24,7 @@ SSaC가 생성한 gin 핸들러는 `@call`, `@state`, `@auth` 등의 guard 지�
 
 ### TANGO do
 
-- `Response(ctx toulmin.Context, specs toulmin.Specs) error` — 업무를 멈추는 거절 do. in: `code: int64`, `message: string`. 늘 `*ServiceError{Status: code, Message: message}`(Code는 비움)를 돌려주므로 호출자는 `errors.As`로 꺼내 `Status`를 HTTP 상태로, `Message`를 본문으로 쓴다. 입력이 없거나 타입이 틀리면 `*ServiceError`가 아닌 일반 error다.
+- `Response(ctx toulmin.Context, backing toulmin.Backing) error` — 업무를 멈추는 거절 do. in: `code: int64`, `message: string`. 늘 `*ServiceError{Status: code, Message: message}`(Code는 비움)를 돌려주므로 호출자는 `errors.As`로 꺼내 `Status`를 HTTP 상태로, `Message`를 본문으로 쓴다. 입력이 없거나 타입이 틀리면 `*ServiceError`가 아닌 일반 error다.
 - `Funcs` — `toulmin.Registry{"Response": …}`.
 
 ```markdown

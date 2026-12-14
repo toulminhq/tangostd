@@ -11,7 +11,7 @@ import (
 func TestCheck(t *testing.T) {
 	ctx := toulmin.NewContext()
 	in := func(name string, v any) toulmin.InSpec { return toulmin.InSpec{Name: name, Value: v} }
-	base := toulmin.Specs{in("action", "TestOp"), in("resource", "test")}
+	base := toulmin.Backing{in("action", "TestOp"), in("resource", "test")}
 	type claim struct {
 		UserID int64  `json:"user_id"`
 		Email  string `json:"email"`
@@ -24,7 +24,7 @@ func TestCheck(t *testing.T) {
 	// DISABLE_AUTHZ=1 bypasses even an uninitialized policy.
 	t.Setenv("DISABLE_AUTHZ", "1")
 	globalPolicy = ""
-	if v, ev := Check(ctx, toulmin.Specs{}); v != 1 || ev != nil {
+	if v, ev := Check(ctx, toulmin.Backing{}); v != 1 || ev != nil {
 		t.Fatalf("disabled: %v %v", v, ev)
 	}
 	t.Setenv("DISABLE_AUTHZ", "")
@@ -47,10 +47,10 @@ func TestCheck(t *testing.T) {
 	}
 
 	// Input errors.
-	if v, ev := Check(ctx, toulmin.Specs{}); v != -1 || ev == nil {
+	if v, ev := Check(ctx, toulmin.Backing{}); v != -1 || ev == nil {
 		t.Fatalf("missing action: %v %v", v, ev)
 	}
-	if v, ev := Check(ctx, toulmin.Specs{in("action", "a")}); v != -1 || ev == nil {
+	if v, ev := Check(ctx, toulmin.Backing{in("action", "a")}); v != -1 || ev == nil {
 		t.Fatalf("missing resource: %v %v", v, ev)
 	}
 	if v, ev := Check(ctx, append(base, in("resource-id", int64(9)))); v != -1 || ev == nil {
@@ -62,7 +62,7 @@ func TestCheck(t *testing.T) {
 
 	// Owners reach data.owners; resource-id reaches input.resource_id.
 	globalPolicy = "package authz\n\ndefault allow := false\n\nallow if {\n\tdata.owners.gig[input.resource_id] == input.claims.user_id\n}\n"
-	owned := toulmin.Specs{in("action", "AcceptProposal"), in("resource", "gig"), in("resource-id", "99"),
+	owned := toulmin.Backing{in("action", "AcceptProposal"), in("resource", "gig"), in("resource-id", "99"),
 		in("claim", map[string]any{"user_id": int64(42)}),
 		in("owners", map[string]map[string]any{"gig": {"99": int64(42)}})}
 	if v, ev := Check(ctx, owned); v != 1 || ev != nil {

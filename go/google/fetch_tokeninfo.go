@@ -6,8 +6,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 	toulminerrors "github.com/toulminhq/tangostd/go/errors"
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
 // FetchTokeninfo is a do. Inputs: id-token (from Google Identity Services)
@@ -20,12 +20,12 @@ import (
 // A malformed token or a failed lookup is a 401 errors.ServiceError; a
 // missing or mistyped input is a plain error. The request uses the Init
 // client and a 5-second timeout.
-func FetchTokeninfo(ctx toulmin.Context, specs toulmin.Specs) error {
-	token, err := toulmin.Arg[string](ctx, specs, "id-token")
+func FetchTokeninfo(ctx toulmin.Context, backing toulmin.Backing) error {
+	token, err := toulmin.Arg[string](ctx, backing, "id-token")
 	if err != nil {
 		return err
 	}
-	envName, err := toulmin.OptArg[string](ctx, specs, "base-url-env")
+	envName, err := toulmin.OptArg[string](ctx, backing, "base-url-env")
 	if err != nil {
 		return err
 	}
@@ -38,7 +38,7 @@ func FetchTokeninfo(ctx toulmin.Context, specs toulmin.Specs) error {
 	if err != nil {
 		return toulminerrors.Wrap(401, "", "", err)
 	}
-	return specs.Set(ctx, "tokeninfo", map[string]any{
+	return backing.Set(ctx, "tokeninfo", map[string]any{
 		"iss":            info.Iss,
 		"aud":            info.Aud,
 		"sub":            info.Sub,

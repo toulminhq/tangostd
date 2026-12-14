@@ -12,15 +12,15 @@ import (
 // Header adds one response header (name and value, both string, required;
 // name non-empty). Values accumulate (http.Header.Add) and survive any
 // response-kind do called before or after.
-func Header(ctx toulmin.Context, specs toulmin.Specs) error {
-	name, err := toulmin.Arg[string](ctx, specs, "name")
+func Header(ctx toulmin.Context, backing toulmin.Backing) error {
+	name, err := toulmin.Arg[string](ctx, backing, "name")
 	if err != nil {
 		return err
 	}
 	if name == "" {
 		return fmt.Errorf("response: Header: name is empty")
 	}
-	value, err := toulmin.Arg[string](ctx, specs, "value")
+	value, err := toulmin.Arg[string](ctx, backing, "value")
 	if err != nil {
 		return err
 	}

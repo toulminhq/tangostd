@@ -7,6 +7,6 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // Equals is tango's "equals": +1 when value is present and its "%v" form
 // equals target's (so int64(5) equals "5"), else -1. A missing value is -1; a
 // missing target is nil.
-func Equals(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	return judge(ctx, specs, "equals", "target", false)
+func Equals(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	return judge(ctx, backing, "equals", "target", false)
 }

@@ -10,10 +10,10 @@ import (
 
 func TestNoContent(t *testing.T) {
 	ctx := toulmin.NewContext()
-	if err := Cookie(ctx, toulmin.Specs{toulmin.InSpec{Name: "name", Value: "a"}}); err != nil {
+	if err := Cookie(ctx, toulmin.Backing{toulmin.InSpec{Name: "name", Value: "a"}}); err != nil {
 		t.Fatal(err)
 	}
-	if err := JSON(ctx, toulmin.Specs{toulmin.InSpec{Name: "x", Value: "1"}}); err != nil {
+	if err := JSON(ctx, toulmin.Backing{toulmin.InSpec{Name: "x", Value: "1"}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := NoContent(ctx, nil); err != nil {

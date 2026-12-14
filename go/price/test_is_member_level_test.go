@@ -25,7 +25,7 @@ func TestIsMemberLevel(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("membership", tt.membership)
 			mb := &MemberSpec{Level: tt.level, Discount: &DiscountSpec{Name: tt.level, Rate: 0.1}}
-			got, _ := IsMemberLevel(ctx, toulmin.Specs{in, mb})
+			got, _ := IsMemberLevel(ctx, toulmin.Backing{in, mb})
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

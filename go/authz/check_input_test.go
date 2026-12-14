@@ -12,19 +12,19 @@ import (
 // path, the nil owners and claim defaults, and passed-through values.
 func TestCheckInput(t *testing.T) {
 	in := func(name string, v any) toulmin.InSpec { return toulmin.InSpec{Name: name, Value: v} }
-	base := toulmin.Specs{in("action", "Read"), in("resource", "gig")}
+	base := toulmin.Backing{in("action", "Read"), in("resource", "gig")}
 	errCases := []struct {
-		name  string
-		specs toulmin.Specs
+		name    string
+		backing toulmin.Backing
 	}{
-		{"missing action", toulmin.Specs{}},
-		{"missing resource", toulmin.Specs{in("action", "Read")}},
-		{"mistyped resource-id", append(append(toulmin.Specs{}, base...), in("resource-id", int64(9)))},
-		{"mistyped owners", append(append(toulmin.Specs{}, base...), in("owners", map[string]any{}))},
+		{"missing action", toulmin.Backing{}},
+		{"missing resource", toulmin.Backing{in("action", "Read")}},
+		{"mistyped resource-id", append(append(toulmin.Backing{}, base...), in("resource-id", int64(9)))},
+		{"mistyped owners", append(append(toulmin.Backing{}, base...), in("owners", map[string]any{}))},
 	}
 	for _, c := range errCases {
 		t.Run(c.name, func(t *testing.T) {
-			input, owners, err := checkInput(toulmin.NewContext(), c.specs)
+			input, owners, err := checkInput(toulmin.NewContext(), c.backing)
 			if err == nil || input != nil || owners != nil {
 				t.Fatalf("got (%v, %v, %v), want an error", input, owners, err)
 			}
@@ -51,8 +51,8 @@ func TestCheckInput(t *testing.T) {
 	t.Run("values", func(t *testing.T) {
 		claim := map[string]any{"user_id": int64(42)}
 		lookup := map[string]map[string]any{"gig": {"9": int64(42)}}
-		specs := append(append(toulmin.Specs{}, base...), in("resource-id", "9"), in("claim", claim), in("owners", lookup))
-		input, owners, err := checkInput(toulmin.NewContext(), specs)
+		backing := append(append(toulmin.Backing{}, base...), in("resource-id", "9"), in("claim", claim), in("owners", lookup))
+		input, owners, err := checkInput(toulmin.NewContext(), backing)
 		if err != nil {
 			t.Fatal(err)
 		}

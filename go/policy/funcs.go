@@ -5,7 +5,7 @@ package policy
 import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // Funcs lists the functions TANGO documents may call from this package.
-// Criteria inputs header, role and list are also accepted as the typed Specs
+// Criteria inputs header, role and list are also accepted as the typed Backing
 // HeaderSpec, RoleSpec and IPListSpec (see each rule's doc). The IDs and roles
 // compared by IsOwner and IsInRole are any: a string, json.Number, integer or
 // float, equal by value (int64 5 = "5" = json.Number "5").

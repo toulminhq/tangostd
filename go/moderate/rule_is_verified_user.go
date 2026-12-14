@@ -8,8 +8,8 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // otherwise. verified is optional — missing counts as false (evidence nil); a
 // non-bool value is -1 with the input error as evidence. With Moderator, bind
 // it to the author: InSpec{Name: "verified", Path: []string{"author", "Verified"}}.
-func IsVerifiedUser(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	verified, err := toulmin.OptArg[bool](ctx, specs, "verified")
+func IsVerifiedUser(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	verified, err := toulmin.OptArg[bool](ctx, backing, "verified")
 	if err != nil {
 		return -1, err
 	}

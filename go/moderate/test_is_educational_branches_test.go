@@ -11,7 +11,7 @@ import (
 func TestIsEducational_Branches(t *testing.T) {
 	ctx := toulmin.NewContext()
 	ctx.Set("channel", "not-a-channel")
-	got, _ := IsEducational(ctx, toulmin.Specs{toulmin.InSpec{Name: "channel-type", Path: []string{"channel", "Type"}}})
+	got, _ := IsEducational(ctx, toulmin.Backing{toulmin.InSpec{Name: "channel-type", Path: []string{"channel", "Type"}}})
 	if got != -1 {
 		t.Errorf("got %v, want -1", got)
 	}

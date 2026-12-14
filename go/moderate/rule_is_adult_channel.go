@@ -8,8 +8,8 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // otherwise. age-gated is optional — missing counts as false (evidence nil);
 // a non-bool value is -1 with the input error as evidence. With Moderator,
 // bind it to the channel: InSpec{Name: "age-gated", Path: []string{"channel", "AgeGated"}}.
-func IsAdultChannel(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	gated, err := toulmin.OptArg[bool](ctx, specs, "age-gated")
+func IsAdultChannel(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	gated, err := toulmin.OptArg[bool](ctx, backing, "age-gated")
 	if err != nil {
 		return -1, err
 	}

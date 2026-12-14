@@ -6,7 +6,7 @@ AES-256-GCM 대칭 암·복호화와 TOTP 기반 OTP 생성·검증 패키지 (s
 
 민감 데이터 저장 시 쓸 AES-256-GCM 암호화와, 2단계 인증(2FA)용 TOTP(RFC 6238) 시크릿 발급·코드 검증을 제공한다. 암호화 키는 32바이트 hex 문자열(64자)로 받고, 암호문은 base64로 인코딩된 `nonce || sealed` 구조로 주고받는다. OTP는 `otpauth://` URL을 함께 내므로 QR 코드 렌더링에 바로 쓸 수 있다.
 
-함수는 toulmin rule/do 꼴이다. 입력은 이름 붙은 in으로 받고, 출력은 호출 자리가 선언한 out으로 쓴다(`specs.Set`). TANGO 문서에서 부를 수 있는 함수 목록은 `Funcs`(toulmin.Registry)다.
+함수는 toulmin rule/do 꼴이다. 입력은 이름 붙은 in으로 받고, 출력은 호출 자리가 선언한 out으로 쓴다(`backing.Set`). TANGO 문서에서 부를 수 있는 함수 목록은 `Funcs`(toulmin.Registry)다.
 
 | 함수 | 꼴 | in | out |
 |---|---|---|---|
@@ -16,7 +16,7 @@ AES-256-GCM 대칭 암·복호화와 TOTP 기반 OTP 생성·검증 패키지 (s
 | `VerifyOTP` | rule | `code: string`, `secret: string` | — |
 | `HashToken` | do | `token: string` | `hash: string` (SHA-256 hex 64자 — 토큰은 이 해시로만 저장·조회) |
 
-모두 `func(ctx toulmin.Context, specs toulmin.Specs) error`(do) 또는 `func(ctx toulmin.Context, specs toulmin.Specs) (float64, any)`(rule)이다. 빠지거나 타입이 틀린 입력은 do에선 error, rule에선 -1 + 근거(error)다.
+모두 `func(ctx toulmin.Context, backing toulmin.Backing) error`(do) 또는 `func(ctx toulmin.Context, backing toulmin.Backing) (float64, any)`(rule)이다. 빠지거나 타입이 틀린 입력은 do에선 error, rule에선 -1 + 근거(error)다.
 
 ## 공개 API
 
@@ -68,27 +68,27 @@ Go에서 직접 부를 때(생성 코드도 같은 꼴):
 key := "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" // 32바이트 hex
 ctx := toulmin.NewContext()
 
-err := crypto.Encrypt(ctx, toulmin.Specs{
+err := crypto.Encrypt(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "plaintext", Value: "hello"},
     toulmin.InSpec{Name: "key", Value: key},
     toulmin.OutSpec{Name: "ciphertext", Path: []string{"cipher"}},
 })
 
-err = crypto.Decrypt(ctx, toulmin.Specs{
+err = crypto.Decrypt(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "ciphertext", Path: []string{"cipher"}},
     toulmin.InSpec{Name: "key", Value: key},
     toulmin.OutSpec{Name: "plaintext", Path: []string{"plain"}},
 })
 // ctx.Get("plain") == "hello"
 
-err = crypto.GenerateOTP(ctx, toulmin.Specs{
+err = crypto.GenerateOTP(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "issuer", Value: "ACME"},
     toulmin.InSpec{Name: "account-name", Value: "user@example.com"},
     toulmin.OutSpec{Name: "secret", Path: []string{"otp-secret"}},
     toulmin.OutSpec{Name: "url", Path: []string{"otp-url"}},
 })
 
-verdict, evidence := crypto.VerifyOTP(ctx, toulmin.Specs{
+verdict, evidence := crypto.VerifyOTP(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "code", Value: "123456"},
     toulmin.InSpec{Name: "secret", Path: []string{"otp-secret"}},
 })

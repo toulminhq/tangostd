@@ -28,8 +28,8 @@ import (
 // old-hash if it is still active (none → 401, which also catches reuse),
 // then store refresh-hash with expires-at. Every failure here stops the
 // workflow (callers map it to 401).
-func RefreshRotate(ctx toulmin.Context, specs toulmin.Specs) error {
-	refreshToken, err := toulmin.Arg[string](ctx, specs, "refresh-token")
+func RefreshRotate(ctx toulmin.Context, backing toulmin.Backing) error {
+	refreshToken, err := toulmin.Arg[string](ctx, backing, "refresh-token")
 	if err != nil {
 		return err
 	}
@@ -54,20 +54,20 @@ func RefreshRotate(ctx toulmin.Context, specs toulmin.Specs) error {
 		return fmt.Errorf("auth: issue refresh token: %w", err)
 	}
 
-	if err := specs.Set(ctx, "claims", plainNumbers(map[string]any(claims))); err != nil {
+	if err := backing.Set(ctx, "claims", plainNumbers(map[string]any(claims))); err != nil {
 		return err
 	}
-	if err := specs.Set(ctx, "old-hash", refreshTokenHash(refreshToken)); err != nil {
+	if err := backing.Set(ctx, "old-hash", refreshTokenHash(refreshToken)); err != nil {
 		return err
 	}
-	if err := specs.Set(ctx, "access-token", access); err != nil {
+	if err := backing.Set(ctx, "access-token", access); err != nil {
 		return err
 	}
-	if err := specs.Set(ctx, "refresh-token", refresh); err != nil {
+	if err := backing.Set(ctx, "refresh-token", refresh); err != nil {
 		return err
 	}
-	if err := specs.Set(ctx, "refresh-hash", refreshTokenHash(refresh)); err != nil {
+	if err := backing.Set(ctx, "refresh-hash", refreshTokenHash(refresh)); err != nil {
 		return err
 	}
-	return specs.Set(ctx, "expires-at", exp)
+	return backing.Set(ctx, "expires-at", exp)
 }

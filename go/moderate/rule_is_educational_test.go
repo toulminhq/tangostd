@@ -10,7 +10,7 @@ import (
 
 func TestIsEducationalRule(t *testing.T) {
 	ctx := toulmin.NewContext()
-	in := func(v any) toulmin.Specs { return toulmin.Specs{toulmin.InSpec{Name: "channel-type", Value: v}} }
+	in := func(v any) toulmin.Backing { return toulmin.Backing{toulmin.InSpec{Name: "channel-type", Value: v}} }
 	if v, ev := IsEducational(ctx, in("education")); v != 1 || ev != nil {
 		t.Fatalf("education: %v, %v", v, ev)
 	}

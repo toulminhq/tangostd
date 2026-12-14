@@ -10,7 +10,7 @@ import (
 
 func TestIsAuthenticated_UserUnset(t *testing.T) {
 	ctx := toulmin.NewContext()
-	got, evidence := IsAuthenticated(ctx, toulmin.Specs{toulmin.InSpec{Name: "user", Path: []string{"user"}}})
+	got, evidence := IsAuthenticated(ctx, toulmin.Backing{toulmin.InSpec{Name: "user", Path: []string{"user"}}})
 	if got != -1 {
 		t.Errorf("expected -1 when user key is unset, got %v", got)
 	}

@@ -12,7 +12,7 @@ func TestCountExceedsInvalid(t *testing.T) {
 	ctx := toulmin.NewContext()
 	value := toulmin.InSpec{Name: "value", Value: []int{42}}
 	max := toulmin.InSpec{Name: "max", Value: int64(0)}
-	for _, specs := range []toulmin.Specs{
+	for _, backing := range []toulmin.Backing{
 		{max},
 		{value},
 		{value, toulmin.InSpec{Name: "max", Value: int64(-1)}},
@@ -21,9 +21,9 @@ func TestCountExceedsInvalid(t *testing.T) {
 		{toulmin.InSpec{Name: "value", Value: nil}, max},
 		{toulmin.InSpec{Name: "value", Path: []string{"missing"}}, max},
 	} {
-		got, evidence := CountExceeds(ctx, specs)
+		got, evidence := CountExceeds(ctx, backing)
 		if _, ok := evidence.(error); got != -1 || !ok {
-			t.Errorf("%v: got (%v, %#v), want (-1, error)", specs, got, evidence)
+			t.Errorf("%v: got (%v, %#v), want (-1, error)", backing, got, evidence)
 		}
 	}
 }

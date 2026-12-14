@@ -6,7 +6,7 @@
 
 입력은 원본 이미지 바이트(`[]byte`), 출력은 고정 규격으로 크롭·리사이즈한 PNG 바이트(`[]byte`)다. 상태도 외부 저장소 의존도 없다(저장은 `tangostd/file`·`tangostd/storage` 몫).
 
-두 함수 모두 toulmin do 꼴(`func(ctx toulmin.Context, specs toulmin.Specs) error`)이다. 입력은 이름 붙은 in으로 받고, 출력은 호출 자리가 선언한 out으로 쓴다(`specs.Set`). TANGO 문서에서 부를 수 있는 함수 목록은 `Funcs`(toulmin.Registry)다.
+두 함수 모두 toulmin do 꼴(`func(ctx toulmin.Context, backing toulmin.Backing) error`)이다. 입력은 이름 붙은 in으로 받고, 출력은 호출 자리가 선언한 out으로 쓴다(`backing.Set`). TANGO 문서에서 부를 수 있는 함수 목록은 `Funcs`(toulmin.Registry)다.
 
 | 함수 | 꼴 | in | out |
 |---|---|---|---|
@@ -43,13 +43,13 @@
 raw, _ := os.ReadFile("photo.jpg")
 ctx := toulmin.NewContext()
 
-err := image.OgImage(ctx, toulmin.Specs{
+err := image.OgImage(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "data", Value: raw},
     toulmin.OutSpec{Name: "data", Path: []string{"og"}},
 })
 if err != nil { log.Fatal(err) }
 
-err = image.Thumbnail(ctx, toulmin.Specs{
+err = image.Thumbnail(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "data", Value: raw},
     toulmin.OutSpec{Name: "data", Path: []string{"thumb"}},
 })

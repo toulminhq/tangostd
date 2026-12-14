@@ -8,10 +8,10 @@ import (
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
-func missingInputs(t *testing.T, fn func(toulmin.Context, toulmin.Specs) error, all toulmin.Specs) {
+func missingInputs(t *testing.T, fn func(toulmin.Context, toulmin.Backing) error, all toulmin.Backing) {
 	t.Helper()
 	for i := range all {
-		if err := fn(toulmin.NewContext(), append(append(toulmin.Specs{}, all[:i]...), all[i+1:]...)); err == nil {
+		if err := fn(toulmin.NewContext(), append(append(toulmin.Backing{}, all[:i]...), all[i+1:]...)); err == nil {
 			t.Fatalf("expected error without %s", all[i].(toulmin.InSpec).Name)
 		}
 	}

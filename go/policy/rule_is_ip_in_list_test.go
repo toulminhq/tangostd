@@ -17,20 +17,20 @@ func TestIsIPInListRule(t *testing.T) {
 	other := &IPListSpec{Purpose: "whitelist", List: []string{"10.0.0.1"}}
 	tests := []struct {
 		name    string
-		specs   toulmin.Specs
+		backing toulmin.Backing
 		want    float64
 		wantErr bool
 	}{
-		{"IPListSpec in list", toulmin.Specs{ip, block}, 1, false},
-		{"IPListSpec not in list", toulmin.Specs{other, ip}, -1, false},
-		{"in list in list", toulmin.Specs{ip, toulmin.InSpec{Name: "list", Value: []string{"1.2.3.4"}}}, 1, false},
-		{"in list empty", toulmin.Specs{ip, toulmin.InSpec{Name: "list", Value: []string{}}}, -1, false},
-		{"list missing", toulmin.Specs{ip}, -1, true},
-		{"client-ip missing", toulmin.Specs{block}, -1, true},
-		{"client-ip wrong type", toulmin.Specs{block, toulmin.InSpec{Name: "client-ip", Path: []string{"badIP"}}}, -1, true},
+		{"IPListSpec in list", toulmin.Backing{ip, block}, 1, false},
+		{"IPListSpec not in list", toulmin.Backing{other, ip}, -1, false},
+		{"in list in list", toulmin.Backing{ip, toulmin.InSpec{Name: "list", Value: []string{"1.2.3.4"}}}, 1, false},
+		{"in list empty", toulmin.Backing{ip, toulmin.InSpec{Name: "list", Value: []string{}}}, -1, false},
+		{"list missing", toulmin.Backing{ip}, -1, true},
+		{"client-ip missing", toulmin.Backing{block}, -1, true},
+		{"client-ip wrong type", toulmin.Backing{block, toulmin.InSpec{Name: "client-ip", Path: []string{"badIP"}}}, -1, true},
 	}
 	for _, tt := range tests {
-		got, ev := IsIPInList(ctx, tt.specs)
+		got, ev := IsIPInList(ctx, tt.backing)
 		_, isErr := ev.(error)
 		if got != tt.want || isErr != tt.wantErr || (!tt.wantErr && ev != nil) {
 			t.Errorf("%s: got (%v, %v), want %v err=%v", tt.name, got, ev, tt.want, tt.wantErr)

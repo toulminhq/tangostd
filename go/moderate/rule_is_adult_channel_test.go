@@ -10,7 +10,7 @@ import (
 
 func TestIsAdultChannelRule(t *testing.T) {
 	ctx := toulmin.NewContext()
-	in := func(v any) toulmin.Specs { return toulmin.Specs{toulmin.InSpec{Name: "age-gated", Value: v}} }
+	in := func(v any) toulmin.Backing { return toulmin.Backing{toulmin.InSpec{Name: "age-gated", Value: v}} }
 	if v, ev := IsAdultChannel(ctx, in(true)); v != 1 || ev != nil {
 		t.Fatalf("true: %v, %v", v, ev)
 	}

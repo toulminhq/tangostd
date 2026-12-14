@@ -21,36 +21,36 @@ import (
 // net/smtp). It has no
 // outputs; a missing or mistyped input or an SMTP failure is returned as an
 // error. net/smtp takes no context.Context, so none is used.
-func SendEmail(ctx toulmin.Context, specs toulmin.Specs) error {
-	host, err := toulmin.Arg[string](ctx, specs, "host")
+func SendEmail(ctx toulmin.Context, backing toulmin.Backing) error {
+	host, err := toulmin.Arg[string](ctx, backing, "host")
 	if err != nil {
 		return err
 	}
-	port, err := toulmin.Arg[int64](ctx, specs, "port")
+	port, err := toulmin.Arg[int64](ctx, backing, "port")
 	if err != nil {
 		return err
 	}
-	username, err := toulmin.OptArg[string](ctx, specs, "username")
+	username, err := toulmin.OptArg[string](ctx, backing, "username")
 	if err != nil {
 		return err
 	}
-	password, err := toulmin.OptArg[string](ctx, specs, "password")
+	password, err := toulmin.OptArg[string](ctx, backing, "password")
 	if err != nil {
 		return err
 	}
-	from, err := toulmin.Arg[string](ctx, specs, "from")
+	from, err := toulmin.Arg[string](ctx, backing, "from")
 	if err != nil {
 		return err
 	}
-	to, err := toulmin.Arg[string](ctx, specs, "to")
+	to, err := toulmin.Arg[string](ctx, backing, "to")
 	if err != nil {
 		return err
 	}
-	subject, err := toulmin.Arg[string](ctx, specs, "subject")
+	subject, err := toulmin.Arg[string](ctx, backing, "subject")
 	if err != nil {
 		return err
 	}
-	body, err := toulmin.Arg[string](ctx, specs, "body")
+	body, err := toulmin.Arg[string](ctx, backing, "body")
 	if err != nil {
 		return err
 	}

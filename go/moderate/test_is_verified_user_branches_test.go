@@ -11,7 +11,7 @@ import (
 func TestIsVerifiedUser_NonAuthor(t *testing.T) {
 	ctx := toulmin.NewContext()
 	ctx.Set("author", "not-an-author")
-	got, _ := IsVerifiedUser(ctx, toulmin.Specs{toulmin.InSpec{Name: "verified", Path: []string{"author", "Verified"}}})
+	got, _ := IsVerifiedUser(ctx, toulmin.Backing{toulmin.InSpec{Name: "verified", Path: []string{"author", "Verified"}}})
 	if got != -1 {
 		t.Errorf("got %v, want -1", got)
 	}

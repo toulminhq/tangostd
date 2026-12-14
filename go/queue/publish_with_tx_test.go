@@ -12,7 +12,7 @@ import (
 
 func TestPublishWithTx(t *testing.T) {
 	in := func(name string, v any) toulmin.InSpec { return toulmin.InSpec{Name: name, Value: v} }
-	specs := toulmin.Specs{in("topic", "order.created"), in("payload", 7), in("delay", int64(5)), in("priority", "high")}
+	backing := toulmin.Backing{in("topic", "order.created"), in("payload", 7), in("delay", int64(5)), in("priority", "high")}
 	txCtx := goContext{WithTx(context.Background(), "tx1"), toulmin.NewContext()}
 	Close()
 	defer Close()
@@ -24,11 +24,11 @@ func TestPublishWithTx(t *testing.T) {
 	}
 	delivered := 0
 	Subscribe("order.created", func(context.Context, []byte) error { delivered++; return nil })
-	if err := Publish(txCtx, specs); !errors.Is(err, ErrTxUnsupported) || delivered != 0 {
+	if err := Publish(txCtx, backing); !errors.Is(err, ErrTxUnsupported) || delivered != 0 {
 		t.Fatalf("memory with tx: err=%v delivered=%d", err, delivered)
 	}
 	noTx := goContext{WithTx(context.Background(), nil), toulmin.NewContext()}
-	if err := Publish(noTx, specs); err != nil || delivered != 1 {
+	if err := Publish(noTx, backing); err != nil || delivered != 1 {
 		t.Fatalf("memory nil tx: err=%v delivered=%d", err, delivered)
 	}
 
@@ -36,7 +36,7 @@ func TestPublishWithTx(t *testing.T) {
 	// without a tx, Backend.Publish gets the message and no tx.
 	fb := &fakeBackend{}
 	SetBackend(fb)
-	if err := Publish(txCtx, specs); err != nil {
+	if err := Publish(txCtx, backing); err != nil {
 		t.Fatal(err)
 	}
 	if fb.tx != "tx1" || fb.topic != "order.created" || fb.data != "7" || fb.cfg != (PublishConfig{Delay: 5, Priority: "high"}) {
@@ -44,11 +44,11 @@ func TestPublishWithTx(t *testing.T) {
 	}
 	fb2 := &fakeBackend{}
 	SetBackend(fb2)
-	if err := Publish(toulmin.NewContext(), specs); err != nil || fb2.tx != nil || fb2.data != "7" {
+	if err := Publish(toulmin.NewContext(), backing); err != nil || fb2.tx != nil || fb2.data != "7" {
 		t.Fatalf("plain toulmin Context: %v %+v", err, fb2)
 	}
 	fb2.err = errors.New("tx down")
-	if err := Publish(txCtx, specs); !errors.Is(err, fb2.err) || fb2.tx != "tx1" {
+	if err := Publish(txCtx, backing); !errors.Is(err, fb2.err) || fb2.tx != "tx1" {
 		t.Fatalf("PublishTx error: %v %+v", err, fb2)
 	}
 }

@@ -12,8 +12,8 @@ func TestClaimsGraph(t *testing.T) {
 	if err := firstRebuttal(nil); err == nil || err.Error() != "google: claims rejected" {
 		t.Fatalf("empty trace: %v", err)
 	}
-	ok := func(toulmin.Context, toulmin.Specs) (float64, any) { return 1, nil }
-	no := func(toulmin.Context, toulmin.Specs) (float64, any) { return 1, nil }
+	ok := func(toulmin.Context, toulmin.Backing) (float64, any) { return 1, nil }
+	no := func(toulmin.Context, toulmin.Backing) (float64, any) { return 1, nil }
 	cyclic := toulmin.NewGraph("cyclic")
 	a, b := cyclic.Rule(ok), cyclic.Counter(no)
 	a.Attacks(b)

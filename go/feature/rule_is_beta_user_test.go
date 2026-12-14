@@ -10,7 +10,7 @@ import (
 
 func TestIsBetaUserRule(t *testing.T) {
 	ctx := toulmin.NewContext()
-	in := func(v any) toulmin.Specs { return toulmin.Specs{toulmin.InSpec{Name: "beta", Value: v}} }
+	in := func(v any) toulmin.Backing { return toulmin.Backing{toulmin.InSpec{Name: "beta", Value: v}} }
 	if v, ev := IsBetaUser(ctx, in(true)); v != 1 || ev != nil {
 		t.Fatalf("true: %v, %v", v, ev)
 	}

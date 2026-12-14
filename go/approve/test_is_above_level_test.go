@@ -25,7 +25,7 @@ func TestIsAboveLevel(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("approverLevel", tt.level)
 			in := toulmin.InSpec{Name: "approver-level", Path: []string{"approverLevel"}}
-			got, _ := IsAboveLevel(ctx, toulmin.Specs{in, ab})
+			got, _ := IsAboveLevel(ctx, toulmin.Backing{in, ab})
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

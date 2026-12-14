@@ -15,24 +15,24 @@ import (
 // label), default-from and default-base-url. SMTP settings are those of
 // SendAccountMail. It has no outputs; a delivery failure is only logged. A
 // missing or mistyped required input or a template error is an error.
-func SendSecurityNotice(ctx toulmin.Context, specs toulmin.Specs) error {
-	to, err := toulmin.OptArg[string](ctx, specs, "to")
+func SendSecurityNotice(ctx toulmin.Context, backing toulmin.Backing) error {
+	to, err := toulmin.OptArg[string](ctx, backing, "to")
 	if err != nil {
 		return err
 	}
-	subject, err := toulmin.Arg[string](ctx, specs, "subject")
+	subject, err := toulmin.Arg[string](ctx, backing, "subject")
 	if err != nil {
 		return err
 	}
-	src, err := toulmin.Arg[string](ctx, specs, "body")
+	src, err := toulmin.Arg[string](ctx, backing, "body")
 	if err != nil {
 		return err
 	}
-	detail, err := toulmin.OptArg[string](ctx, specs, "detail")
+	detail, err := toulmin.OptArg[string](ctx, backing, "detail")
 	if err != nil {
 		return err
 	}
-	kind, defaultFrom, defaultBase, err := mailOptions(ctx, specs, "kind")
+	kind, defaultFrom, defaultBase, err := mailOptions(ctx, backing, "kind")
 	if err != nil {
 		return err
 	}

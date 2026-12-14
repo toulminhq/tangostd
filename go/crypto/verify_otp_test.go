@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 	"github.com/pquerna/otp/totp"
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
 func TestVerifyOTP(t *testing.T) {
@@ -18,10 +18,10 @@ func TestVerifyOTP(t *testing.T) {
 	}
 	ctx := toulmin.NewContext()
 	sec := toulmin.InSpec{Name: "secret", Value: secret}
-	if v, ev := VerifyOTP(ctx, toulmin.Specs{toulmin.InSpec{Name: "code", Value: code}, sec}); v != 1 || ev != nil {
+	if v, ev := VerifyOTP(ctx, toulmin.Backing{toulmin.InSpec{Name: "code", Value: code}, sec}); v != 1 || ev != nil {
 		t.Fatalf("valid: %v %v", v, ev)
 	}
-	bad := []toulmin.Specs{
+	bad := []toulmin.Backing{
 		{},
 		{toulmin.InSpec{Name: "code", Value: code}},
 		{toulmin.InSpec{Name: "code", Value: "abcdef"}, sec},

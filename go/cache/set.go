@@ -16,16 +16,16 @@ import (
 // (string), ttl (int64 seconds). A missing or mistyped input, or a model
 // failure, is returned as an error.
 // Calling it before Init (no model configured) returns an error.
-func Set(ctx toulmin.Context, specs toulmin.Specs) error {
-	key, err := toulmin.Arg[string](ctx, specs, "key")
+func Set(ctx toulmin.Context, backing toulmin.Backing) error {
+	key, err := toulmin.Arg[string](ctx, backing, "key")
 	if err != nil {
 		return err
 	}
-	value, err := toulmin.Arg[string](ctx, specs, "value")
+	value, err := toulmin.Arg[string](ctx, backing, "value")
 	if err != nil {
 		return err
 	}
-	ttl, err := toulmin.Arg[int64](ctx, specs, "ttl")
+	ttl, err := toulmin.Arg[int64](ctx, backing, "ttl")
 	if err != nil {
 		return err
 	}

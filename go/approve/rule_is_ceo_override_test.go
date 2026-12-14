@@ -13,20 +13,20 @@ import (
 func TestIsCEOOverrideInputs(t *testing.T) {
 	cases := []struct {
 		name    string
-		specs   toulmin.Specs
+		backing toulmin.Backing
 		want    float64
 		wantErr bool
 	}{
-		{"ceo from ctx path", toulmin.Specs{toulmin.InSpec{Name: "approver-role", Path: []string{"approverRole"}}}, 1, false},
-		{"not ceo", toulmin.Specs{toulmin.InSpec{Name: "approver-role", Value: "manager"}}, -1, false},
+		{"ceo from ctx path", toulmin.Backing{toulmin.InSpec{Name: "approver-role", Path: []string{"approverRole"}}}, 1, false},
+		{"not ceo", toulmin.Backing{toulmin.InSpec{Name: "approver-role", Value: "manager"}}, -1, false},
 		{"missing", nil, -1, true},
-		{"wrong type", toulmin.Specs{toulmin.InSpec{Name: "approver-role", Value: int64(42)}}, -1, true},
+		{"wrong type", toulmin.Backing{toulmin.InSpec{Name: "approver-role", Value: int64(42)}}, -1, true},
 	}
 	ctx := toulmin.NewContext()
 	ctx.Set("approverRole", "ceo")
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			got, ev := IsCEOOverride(ctx, c.specs)
+			got, ev := IsCEOOverride(ctx, c.backing)
 			if _, isErr := ev.(error); got != c.want || isErr != c.wantErr {
 				t.Errorf("got %v, %v; want %v (wantErr %v)", got, ev, c.want, c.wantErr)
 			}

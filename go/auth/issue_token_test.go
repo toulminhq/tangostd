@@ -15,7 +15,7 @@ func TestIssueToken(t *testing.T) {
 	ctx := toulmin.NewContext()
 	src := sampleClaim{UserID: 1, Email: "a@b.c", Role: "admin", OrgID: 42}
 	ctx.Set("user", src)
-	outs := toulmin.Specs{
+	outs := toulmin.Backing{
 		toulmin.InSpec{Name: "claims", Path: []string{"user"}},
 		toulmin.OutSpec{Name: "access-token", Path: []string{"access"}},
 		toulmin.OutSpec{Name: "expires-at", Path: []string{"exp"}},
@@ -39,17 +39,17 @@ func TestIssueToken(t *testing.T) {
 		t.Fatalf("claims round-trip: %+v, %v", got, err)
 	}
 
-	if err := IssueToken(ctx, toulmin.Specs{}); err != nil {
+	if err := IssueToken(ctx, toulmin.Backing{}); err != nil {
 		t.Fatalf("no claims, no outputs: %v", err)
 	}
-	if err := IssueToken(ctx, toulmin.Specs{toulmin.OutSpec{Name: "access-token"}}); err == nil {
+	if err := IssueToken(ctx, toulmin.Backing{toulmin.OutSpec{Name: "access-token"}}); err == nil {
 		t.Fatal("expected access-token output error")
 	}
-	if err := IssueToken(ctx, toulmin.Specs{toulmin.OutSpec{Name: "expires-at"}}); err == nil {
+	if err := IssueToken(ctx, toulmin.Backing{toulmin.OutSpec{Name: "expires-at"}}); err == nil {
 		t.Fatal("expected expires-at output error")
 	}
 	Configure(Config{SecretEnv: "JWT_SECRET"})
-	if err := IssueToken(ctx, toulmin.Specs{}); err == nil || err.Error() != "auth: AccessTTL not configured" {
+	if err := IssueToken(ctx, toulmin.Backing{}); err == nil || err.Error() != "auth: AccessTTL not configured" {
 		t.Fatalf("AccessTTL: %v", err)
 	}
 }

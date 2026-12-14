@@ -18,12 +18,12 @@ func TestIsLegacyBrowser(t *testing.T) {
 		{"unset", map[string]any{"legacy_browser": false}, -1},
 		{"no attr", map[string]any{}, -1},
 	}
-	specs := toulmin.Specs{toulmin.InSpec{Name: "legacy-browser", Path: []string{"attributes", "legacy_browser"}}}
+	backing := toulmin.Backing{toulmin.InSpec{Name: "legacy-browser", Path: []string{"attributes", "legacy_browser"}}}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("attributes", tt.attr)
-			got, _ := IsLegacyBrowser(ctx, specs)
+			got, _ := IsLegacyBrowser(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

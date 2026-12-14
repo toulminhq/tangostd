@@ -15,7 +15,7 @@ func TestHasActivePromotion_Branches(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("promotions", []Promotion{{Name: "blackfriday", Active: true}})
 
-		got, evidence := HasActivePromotion(ctx, toulmin.Specs{promos})
+		got, evidence := HasActivePromotion(ctx, toulmin.Backing{promos})
 		if got != -1 {
 			t.Errorf("expected -1 without a discount, got %v", got)
 		}
@@ -29,7 +29,7 @@ func TestHasActivePromotion_Branches(t *testing.T) {
 		ctx.Set("promotions", "not-a-slice")
 
 		db := &DiscountSpec{Name: "blackfriday", Fixed: 5000}
-		got, _ := HasActivePromotion(ctx, toulmin.Specs{promos, db})
+		got, _ := HasActivePromotion(ctx, toulmin.Backing{promos, db})
 		if got != -1 {
 			t.Errorf("expected -1 when promotions is not a []Promotion, got %v", got)
 		}
@@ -39,7 +39,7 @@ func TestHasActivePromotion_Branches(t *testing.T) {
 		ctx := toulmin.NewContext()
 
 		db := &DiscountSpec{Name: "blackfriday", Fixed: 5000}
-		got, _ := HasActivePromotion(ctx, toulmin.Specs{promos, db})
+		got, _ := HasActivePromotion(ctx, toulmin.Backing{promos, db})
 		if got != -1 {
 			t.Errorf("expected -1 when promotions is unset, got %v", got)
 		}

@@ -12,12 +12,12 @@ import (
 // CountExceeds reports whether value has more than max elements. Typed nil
 // maps and slices have zero elements. Invalid inputs return -1 with an error.
 // The witness records the count without exposing the collection's contents.
-func CountExceeds(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	value, err := toulmin.Arg[any](ctx, specs, "value")
+func CountExceeds(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	value, err := toulmin.Arg[any](ctx, backing, "value")
 	if err != nil {
 		return -1, err
 	}
-	max, err := toulmin.Arg[int64](ctx, specs, "max")
+	max, err := toulmin.Arg[int64](ctx, backing, "max")
 	if err != nil {
 		return -1, err
 	}

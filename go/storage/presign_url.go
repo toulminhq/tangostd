@@ -14,24 +14,24 @@ import (
 // bucket/key valid for expires-in seconds (optional; <= 0 or absent means
 // 3600) and writes it to the "url" output. endpoint is optional (MinIO etc.).
 // A missing input, client setup failure or signing failure is an error.
-func PresignURL(ctx toulmin.Context, specs toulmin.Specs) error {
-	bucket, err := toulmin.Arg[string](ctx, specs, "bucket")
+func PresignURL(ctx toulmin.Context, backing toulmin.Backing) error {
+	bucket, err := toulmin.Arg[string](ctx, backing, "bucket")
 	if err != nil {
 		return err
 	}
-	key, err := toulmin.Arg[string](ctx, specs, "key")
+	key, err := toulmin.Arg[string](ctx, backing, "key")
 	if err != nil {
 		return err
 	}
-	expiresIn, err := toulmin.OptArg[int64](ctx, specs, "expires-in")
+	expiresIn, err := toulmin.OptArg[int64](ctx, backing, "expires-in")
 	if err != nil {
 		return err
 	}
-	endpoint, err := toulmin.OptArg[string](ctx, specs, "endpoint")
+	endpoint, err := toulmin.OptArg[string](ctx, backing, "endpoint")
 	if err != nil {
 		return err
 	}
-	region, err := toulmin.Arg[string](ctx, specs, "region")
+	region, err := toulmin.Arg[string](ctx, backing, "region")
 	if err != nil {
 		return err
 	}
@@ -51,5 +51,5 @@ func PresignURL(ctx toulmin.Context, specs toulmin.Specs) error {
 	if err != nil {
 		return err
 	}
-	return specs.Set(ctx, "url", presigned.URL)
+	return backing.Set(ctx, "url", presigned.URL)
 }

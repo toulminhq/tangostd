@@ -17,25 +17,25 @@ func TestIsMemberLevelInputs(t *testing.T) {
 	gold := toulmin.InSpec{Name: "membership", Path: []string{"membership"}}
 	cases := []struct {
 		name    string
-		specs   toulmin.Specs
+		backing toulmin.Backing
 		want    float64
 		wantEv  any
 		wantErr bool
 	}{
-		{"missing membership", toulmin.Specs{&MemberSpec{Level: "gold", Discount: db}}, -1, nil, true},
-		{"spec match", toulmin.Specs{gold, &MemberSpec{Level: "gold", Discount: db}}, 1, db, false},
-		{"spec mismatch", toulmin.Specs{gold, &MemberSpec{Level: "vip", Discount: db}}, -1, nil, false},
-		{"empty membership", toulmin.Specs{toulmin.InSpec{Name: "membership", Value: ""}, toulmin.InSpec{Name: "level", Value: ""}}, -1, nil, false},
-		{"level input with discount", toulmin.Specs{gold, toulmin.InSpec{Name: "level", Value: "gold"}, toulmin.InSpec{Name: "discount", Value: db}}, 1, db, false},
-		{"level input without discount", toulmin.Specs{gold, toulmin.InSpec{Name: "level", Value: "gold"}}, 1, (*DiscountSpec)(nil), false},
-		{"level input missing", toulmin.Specs{gold}, -1, nil, true},
-		{"discount wrong type", toulmin.Specs{gold, toulmin.InSpec{Name: "level", Value: "gold"}, toulmin.InSpec{Name: "discount", Value: "gold"}}, -1, nil, true},
+		{"missing membership", toulmin.Backing{&MemberSpec{Level: "gold", Discount: db}}, -1, nil, true},
+		{"spec match", toulmin.Backing{gold, &MemberSpec{Level: "gold", Discount: db}}, 1, db, false},
+		{"spec mismatch", toulmin.Backing{gold, &MemberSpec{Level: "vip", Discount: db}}, -1, nil, false},
+		{"empty membership", toulmin.Backing{toulmin.InSpec{Name: "membership", Value: ""}, toulmin.InSpec{Name: "level", Value: ""}}, -1, nil, false},
+		{"level input with discount", toulmin.Backing{gold, toulmin.InSpec{Name: "level", Value: "gold"}, toulmin.InSpec{Name: "discount", Value: db}}, 1, db, false},
+		{"level input without discount", toulmin.Backing{gold, toulmin.InSpec{Name: "level", Value: "gold"}}, 1, (*DiscountSpec)(nil), false},
+		{"level input missing", toulmin.Backing{gold}, -1, nil, true},
+		{"discount wrong type", toulmin.Backing{gold, toulmin.InSpec{Name: "level", Value: "gold"}, toulmin.InSpec{Name: "discount", Value: "gold"}}, -1, nil, true},
 	}
 	ctx := toulmin.NewContext()
 	ctx.Set("membership", "gold")
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			got, ev := IsMemberLevel(ctx, c.specs)
+			got, ev := IsMemberLevel(ctx, c.backing)
 			if _, isErr := ev.(error); got != c.want || isErr != c.wantErr || (!isErr && ev != c.wantEv) {
 				t.Errorf("got %v, %v; want %v, %v (wantErr %v)", got, ev, c.want, c.wantEv, c.wantErr)
 			}

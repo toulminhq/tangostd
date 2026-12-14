@@ -13,7 +13,7 @@ func TestHasMinPosts_Branches(t *testing.T) {
 	t.Run("NoCriterion", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("author", &Author{PostCount: 100})
-		got, ev := HasMinPosts(ctx, toulmin.Specs{count})
+		got, ev := HasMinPosts(ctx, toulmin.Backing{count})
 		if got != -1 || ev == nil {
 			t.Errorf("got %v, %v, want -1 with error", got, ev)
 		}
@@ -22,7 +22,7 @@ func TestHasMinPosts_Branches(t *testing.T) {
 	t.Run("NonAuthor", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set("author", "not-an-author")
-		got, ev := HasMinPosts(ctx, toulmin.Specs{count, &MinPostsSpec{MinPosts: 10}})
+		got, ev := HasMinPosts(ctx, toulmin.Backing{count, &MinPostsSpec{MinPosts: 10}})
 		if got != -1 || ev == nil {
 			t.Errorf("got %v, %v, want -1 with error", got, ev)
 		}

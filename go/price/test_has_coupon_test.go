@@ -10,7 +10,7 @@ import (
 
 func TestHasCoupon(t *testing.T) {
 	db := &DiscountSpec{Name: "SAVE30", Rate: 0.3}
-	specs := toulmin.Specs{
+	backing := toulmin.Backing{
 		toulmin.InSpec{Name: "base-price", Path: []string{"basePrice"}},
 		toulmin.InSpec{Name: "coupons", Path: []string{"coupons"}},
 		db,
@@ -30,7 +30,7 @@ func TestHasCoupon(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("basePrice", tt.base)
 			ctx.Set("coupons", tt.coupons)
-			got, _ := HasCoupon(ctx, specs)
+			got, _ := HasCoupon(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

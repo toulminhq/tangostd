@@ -12,27 +12,27 @@ import (
 // readCookie reads name (required, non-empty), value, path (default "/"),
 // domain, max-age, secure and http-only (default true), same-site (default
 // lax). SameSite=None needs Secure.
-func readCookie(ctx toulmin.Context, specs toulmin.Specs) (*http.Cookie, error) {
-	name, err := toulmin.Arg[string](ctx, specs, "name")
+func readCookie(ctx toulmin.Context, backing toulmin.Backing) (*http.Cookie, error) {
+	name, err := toulmin.Arg[string](ctx, backing, "name")
 	if err != nil {
 		return nil, err
 	}
 	if name == "" {
 		return nil, fmt.Errorf("response: Cookie: name is empty")
 	}
-	s, err := optStrings(ctx, specs, "value", "path", "domain", "same-site")
+	s, err := optStrings(ctx, backing, "value", "path", "domain", "same-site")
 	if err != nil {
 		return nil, err
 	}
-	maxAge, err := toulmin.OptArg[int64](ctx, specs, "max-age")
+	maxAge, err := toulmin.OptArg[int64](ctx, backing, "max-age")
 	if err != nil {
 		return nil, err
 	}
-	secure, err := optBool(ctx, specs, "secure", true)
+	secure, err := optBool(ctx, backing, "secure", true)
 	if err != nil {
 		return nil, err
 	}
-	httpOnly, err := optBool(ctx, specs, "http-only", true)
+	httpOnly, err := optBool(ctx, backing, "http-only", true)
 	if err != nil {
 		return nil, err
 	}

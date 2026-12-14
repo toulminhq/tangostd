@@ -14,22 +14,22 @@ import (
 func TestNumArg(t *testing.T) {
 	cases := []struct {
 		name    string
-		specs   toulmin.Specs
+		backing toulmin.Backing
 		want    float64
 		wantErr bool
 	}{
 		{"missing", nil, 0, true},
-		{"float64", toulmin.Specs{toulmin.InSpec{Name: "n", Value: 9.99}}, 9.99, false},
-		{"int64", toulmin.Specs{toulmin.InSpec{Name: "n", Value: int64(50)}}, 50, false},
-		{"int", toulmin.Specs{toulmin.InSpec{Name: "n", Value: 3}}, 3, false},
-		{"nil", toulmin.Specs{toulmin.InSpec{Name: "n", Value: nil}}, 0, true},
-		{"string", toulmin.Specs{toulmin.InSpec{Name: "n", Value: "5"}}, 0, true},
-		{"NaN", toulmin.Specs{toulmin.InSpec{Name: "n", Value: math.NaN()}}, 0, true},
-		{"+Inf", toulmin.Specs{toulmin.InSpec{Name: "n", Value: math.Inf(1)}}, 0, true},
+		{"float64", toulmin.Backing{toulmin.InSpec{Name: "n", Value: 9.99}}, 9.99, false},
+		{"int64", toulmin.Backing{toulmin.InSpec{Name: "n", Value: int64(50)}}, 50, false},
+		{"int", toulmin.Backing{toulmin.InSpec{Name: "n", Value: 3}}, 3, false},
+		{"nil", toulmin.Backing{toulmin.InSpec{Name: "n", Value: nil}}, 0, true},
+		{"string", toulmin.Backing{toulmin.InSpec{Name: "n", Value: "5"}}, 0, true},
+		{"NaN", toulmin.Backing{toulmin.InSpec{Name: "n", Value: math.NaN()}}, 0, true},
+		{"+Inf", toulmin.Backing{toulmin.InSpec{Name: "n", Value: math.Inf(1)}}, 0, true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			got, err := numArg(toulmin.NewContext(), c.specs, "n")
+			got, err := numArg(toulmin.NewContext(), c.backing, "n")
 			if (err != nil) != c.wantErr {
 				t.Fatalf("err = %v, wantErr %v", err, c.wantErr)
 			}

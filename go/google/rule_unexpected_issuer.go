@@ -10,7 +10,7 @@ import (
 
 // unexpectedIssuer rebuts googleVouches when iss is neither
 // "accounts.google.com" nor "https://accounts.google.com".
-func unexpectedIssuer(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
+func unexpectedIssuer(ctx toulmin.Context, _ toulmin.Backing) (float64, any) {
 	if iss := claimsFact(ctx, "iss"); iss == "accounts.google.com" || iss == "https://accounts.google.com" {
 		return -1, nil
 	}

@@ -16,28 +16,28 @@ import (
 // output — https://<bucket>.s3.<region>.amazonaws.com/<key>, or
 // <endpoint>/<bucket>/<key> when endpoint (optional; MinIO etc.) is given.
 // A missing input, client setup failure or PutObject failure is an error.
-func UploadFile(ctx toulmin.Context, specs toulmin.Specs) error {
-	bucket, err := toulmin.Arg[string](ctx, specs, "bucket")
+func UploadFile(ctx toulmin.Context, backing toulmin.Backing) error {
+	bucket, err := toulmin.Arg[string](ctx, backing, "bucket")
 	if err != nil {
 		return err
 	}
-	key, err := toulmin.Arg[string](ctx, specs, "key")
+	key, err := toulmin.Arg[string](ctx, backing, "key")
 	if err != nil {
 		return err
 	}
-	data, err := toulmin.Arg[[]byte](ctx, specs, "data")
+	data, err := toulmin.Arg[[]byte](ctx, backing, "data")
 	if err != nil {
 		return err
 	}
-	contentType, err := toulmin.Arg[string](ctx, specs, "content-type")
+	contentType, err := toulmin.Arg[string](ctx, backing, "content-type")
 	if err != nil {
 		return err
 	}
-	endpoint, err := toulmin.OptArg[string](ctx, specs, "endpoint")
+	endpoint, err := toulmin.OptArg[string](ctx, backing, "endpoint")
 	if err != nil {
 		return err
 	}
-	region, err := toulmin.Arg[string](ctx, specs, "region")
+	region, err := toulmin.Arg[string](ctx, backing, "region")
 	if err != nil {
 		return err
 	}
@@ -59,5 +59,5 @@ func UploadFile(ctx toulmin.Context, specs toulmin.Specs) error {
 	if endpoint != "" {
 		url = fmt.Sprintf("%s/%s/%s", endpoint, bucket, key)
 	}
-	return specs.Set(ctx, "url", url)
+	return backing.Set(ctx, "url", url)
 }

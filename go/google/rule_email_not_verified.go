@@ -10,7 +10,7 @@ import (
 
 // emailNotVerified rebuts googleVouches unless email-verified is exactly
 // "true".
-func emailNotVerified(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
+func emailNotVerified(ctx toulmin.Context, _ toulmin.Backing) (float64, any) {
 	if claimsFact(ctx, "email-verified") == "true" {
 		return -1, nil
 	}

@@ -12,13 +12,13 @@ func TestContainsSpamRule(t *testing.T) {
 	ctx := toulmin.NewContext()
 	body := toulmin.InSpec{Name: "body", Value: "text"}
 	cls := func(score float64) *mockClassifier { return &mockClassifier{scores: map[string]float64{"spam": score}} }
-	if v, ev := ContainsSpam(ctx, toulmin.Specs{body, &ClassifierSpec{Classifier: cls(0.71)}}); v != 1 || ev != 0.71 {
+	if v, ev := ContainsSpam(ctx, toulmin.Backing{body, &ClassifierSpec{Classifier: cls(0.71)}}); v != 1 || ev != 0.71 {
 		t.Fatalf("above: %v, %v", v, ev)
 	}
-	if v, ev := ContainsSpam(ctx, toulmin.Specs{toulmin.InSpec{Name: "classifier", Value: cls(0.7)}, body}); v != -1 || ev != 0.7 {
+	if v, ev := ContainsSpam(ctx, toulmin.Backing{toulmin.InSpec{Name: "classifier", Value: cls(0.7)}, body}); v != -1 || ev != 0.7 {
 		t.Fatalf("at threshold: %v, %v", v, ev)
 	}
-	if v, ev := ContainsSpam(ctx, toulmin.Specs{body}); v != -1 || ev == nil {
+	if v, ev := ContainsSpam(ctx, toulmin.Backing{body}); v != -1 || ev == nil {
 		t.Fatalf("no classifier: %v, %v", v, ev)
 	}
 }

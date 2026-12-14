@@ -9,7 +9,7 @@ import (
 )
 
 func TestIsCurrentState(t *testing.T) {
-	specs := toulmin.Specs{
+	backing := toulmin.Backing{
 		toulmin.InSpec{Name: "from", Path: []string{"from"}},
 		toulmin.InSpec{Name: "current-state", Path: []string{"currentState"}},
 	}
@@ -27,7 +27,7 @@ func TestIsCurrentState(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("from", tt.from)
 			ctx.Set("currentState", tt.current)
-			got, _ := IsCurrentState(ctx, specs)
+			got, _ := IsCurrentState(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

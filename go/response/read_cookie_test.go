@@ -13,19 +13,19 @@ import (
 func TestReadCookie(t *testing.T) {
 	ctx := toulmin.NewContext()
 	in := func(n string, v any) toulmin.InSpec { return toulmin.InSpec{Name: n, Value: v} }
-	got, err := readCookie(ctx, toulmin.Specs{in("name", "sid"), in("value", "v")})
+	got, err := readCookie(ctx, toulmin.Backing{in("name", "sid"), in("value", "v")})
 	want := &http.Cookie{Name: "sid", Value: "v", Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("defaults: got %#v %v", got, err)
 	}
-	got, err = readCookie(ctx, toulmin.Specs{in("name", "c"), in("path", "/api"), in("domain", "ex.com"), in("max-age", int64(60)),
+	got, err = readCookie(ctx, toulmin.Backing{in("name", "c"), in("path", "/api"), in("domain", "ex.com"), in("max-age", int64(60)),
 		in("secure", true), in("http-only", false), in("same-site", "none")})
 	want = &http.Cookie{Name: "c", Path: "/api", Domain: "ex.com", MaxAge: 60, Secure: true, SameSite: http.SameSiteNoneMode}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("set: got %#v %v", got, err)
 	}
 	name := in("name", "c")
-	bad := []toulmin.Specs{
+	bad := []toulmin.Backing{
 		nil,
 		{in("name", "")},
 		{name, in("value", 1)},

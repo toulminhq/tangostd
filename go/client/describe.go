@@ -20,18 +20,18 @@ import (
 //
 // It only recognises common browsers and systems (for a user to tell their
 // own devices apart, not exact device identification) and does no GeoIP.
-func Describe(ctx toulmin.Context, specs toulmin.Specs) error {
-	ip, err := toulmin.OptArg[string](ctx, specs, "ip")
+func Describe(ctx toulmin.Context, backing toulmin.Backing) error {
+	ip, err := toulmin.OptArg[string](ctx, backing, "ip")
 	if err != nil {
 		return err
 	}
-	ua, err := toulmin.OptArg[string](ctx, specs, "user-agent")
+	ua, err := toulmin.OptArg[string](ctx, backing, "user-agent")
 	if err != nil {
 		return err
 	}
 	ua = truncateUTF8(strings.TrimSpace(ua), 512)
 	os := osOf(ua)
-	return specs.Set(ctx, "info", map[string]any{
+	return backing.Set(ctx, "info", map[string]any{
 		"ip":          truncateUTF8(ip, 45),
 		"user-agent":  ua,
 		"browser":     browserOf(ua),

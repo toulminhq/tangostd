@@ -17,7 +17,7 @@ func TestVerifyToken(t *testing.T) {
 	}
 	ctx := toulmin.NewContext()
 	in := toulmin.InSpec{Name: "token", Value: tok}
-	if err := VerifyToken(ctx, toulmin.Specs{in, toulmin.OutSpec{Name: "claims", Path: []string{"me"}}}); err != nil {
+	if err := VerifyToken(ctx, toulmin.Backing{in, toulmin.OutSpec{Name: "claims", Path: []string{"me"}}}); err != nil {
 		t.Fatalf("VerifyToken: %v", err)
 	}
 	v, _ := ctx.Get("me")
@@ -26,13 +26,13 @@ func TestVerifyToken(t *testing.T) {
 		t.Fatalf("claims: %#v", v)
 	}
 
-	if err := VerifyToken(ctx, toulmin.Specs{}); err == nil {
+	if err := VerifyToken(ctx, toulmin.Backing{}); err == nil {
 		t.Fatal("expected missing-input error")
 	}
-	if err := VerifyToken(ctx, toulmin.Specs{toulmin.InSpec{Name: "token", Value: "garbage.not.jwt"}}); err == nil {
+	if err := VerifyToken(ctx, toulmin.Backing{toulmin.InSpec{Name: "token", Value: "garbage.not.jwt"}}); err == nil {
 		t.Fatal("expected invalid-token error")
 	}
-	if err := VerifyToken(ctx, toulmin.Specs{in, toulmin.OutSpec{Name: "claims"}}); err == nil {
+	if err := VerifyToken(ctx, toulmin.Backing{in, toulmin.OutSpec{Name: "claims"}}); err == nil {
 		t.Fatal("expected output error")
 	}
 }

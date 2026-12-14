@@ -16,25 +16,25 @@ func TestIsAtMost(t *testing.T) {
 	ctx.Set("blank", "")
 	ctx.Set("grades", toulmin.NewStringListSpec("grades", []string{"VIP"}))
 	cases := []struct {
-		name  string
-		specs toulmin.Specs
-		want  float64
+		name    string
+		backing toulmin.Backing
+		want    float64
 	}{
-		{"holds int64", toulmin.Specs{toulmin.InSpec{Name: "value", Value: int64(699)}, toulmin.InSpec{Name: "target", Value: int64(700)}}, 1},
-		{"fails int64", toulmin.Specs{toulmin.InSpec{Name: "value", Value: int64(701)}, toulmin.InSpec{Name: "target", Value: int64(700)}}, -1},
-		{"boundary equal int64", toulmin.Specs{toulmin.InSpec{Name: "value", Value: int64(700)}, toulmin.InSpec{Name: "target", Value: int64(700)}}, 1},
-		{"float vs int", toulmin.Specs{toulmin.InSpec{Name: "value", Value: float64(700.5)}, toulmin.InSpec{Name: "target", Value: int64(700)}}, -1},
-		{"numeric string", toulmin.Specs{toulmin.InSpec{Name: "value", Value: "699"}, toulmin.InSpec{Name: "target", Value: "700"}}, 1},
-		{"missing value", toulmin.Specs{toulmin.InSpec{Name: "target", Value: int64(700)}}, -1},
-		{"absent ctx path", toulmin.Specs{toulmin.InSpec{Name: "value", Path: []string{"nope"}}, toulmin.InSpec{Name: "target", Value: int64(700)}}, -1},
-		{"missing target", toulmin.Specs{toulmin.InSpec{Name: "value", Value: int64(1)}}, -1},
-		{"type mismatch: not a number", toulmin.Specs{toulmin.InSpec{Name: "value", Value: "abc"}, toulmin.InSpec{Name: "target", Value: int64(700)}}, -1},
-		{"type mismatch: bool", toulmin.Specs{toulmin.InSpec{Name: "value", Value: true}, toulmin.InSpec{Name: "target", Value: int64(700)}}, -1},
-		{"ctx path", toulmin.Specs{toulmin.InSpec{Name: "value", Path: []string{"score"}}, toulmin.InSpec{Name: "target", Value: int64(700)}}, 1},
-		{"ctx ref", toulmin.Specs{toulmin.InSpec{Name: "value", Value: toulmin.CtxRef{Path: []string{"score"}}}, toulmin.InSpec{Name: "target", Value: "701"}}, 1},
+		{"holds int64", toulmin.Backing{toulmin.InSpec{Name: "value", Value: int64(699)}, toulmin.InSpec{Name: "target", Value: int64(700)}}, 1},
+		{"fails int64", toulmin.Backing{toulmin.InSpec{Name: "value", Value: int64(701)}, toulmin.InSpec{Name: "target", Value: int64(700)}}, -1},
+		{"boundary equal int64", toulmin.Backing{toulmin.InSpec{Name: "value", Value: int64(700)}, toulmin.InSpec{Name: "target", Value: int64(700)}}, 1},
+		{"float vs int", toulmin.Backing{toulmin.InSpec{Name: "value", Value: float64(700.5)}, toulmin.InSpec{Name: "target", Value: int64(700)}}, -1},
+		{"numeric string", toulmin.Backing{toulmin.InSpec{Name: "value", Value: "699"}, toulmin.InSpec{Name: "target", Value: "700"}}, 1},
+		{"missing value", toulmin.Backing{toulmin.InSpec{Name: "target", Value: int64(700)}}, -1},
+		{"absent ctx path", toulmin.Backing{toulmin.InSpec{Name: "value", Path: []string{"nope"}}, toulmin.InSpec{Name: "target", Value: int64(700)}}, -1},
+		{"missing target", toulmin.Backing{toulmin.InSpec{Name: "value", Value: int64(1)}}, -1},
+		{"type mismatch: not a number", toulmin.Backing{toulmin.InSpec{Name: "value", Value: "abc"}, toulmin.InSpec{Name: "target", Value: int64(700)}}, -1},
+		{"type mismatch: bool", toulmin.Backing{toulmin.InSpec{Name: "value", Value: true}, toulmin.InSpec{Name: "target", Value: int64(700)}}, -1},
+		{"ctx path", toulmin.Backing{toulmin.InSpec{Name: "value", Path: []string{"score"}}, toulmin.InSpec{Name: "target", Value: int64(700)}}, 1},
+		{"ctx ref", toulmin.Backing{toulmin.InSpec{Name: "value", Value: toulmin.CtxRef{Path: []string{"score"}}}, toulmin.InSpec{Name: "target", Value: "701"}}, 1},
 	}
 	for _, c := range cases {
-		v, ev := IsAtMost(ctx, c.specs)
+		v, ev := IsAtMost(ctx, c.backing)
 		if _, isFact := ev.(toulmin.Fact); v != c.want || !isFact {
 			t.Errorf("%s: got %v, %v; want %v", c.name, v, ev, c.want)
 		}

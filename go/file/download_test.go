@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 	toulminerrors "github.com/toulminhq/tangostd/go/errors"
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
 func TestDownload(t *testing.T) {
@@ -22,21 +22,21 @@ func TestDownload(t *testing.T) {
 	Init(NewLocalFile(root))
 	ctx := toulmin.NewContext()
 	key := toulmin.InSpec{Name: "key", Value: "a.txt"}
-	if err := Download(ctx, toulmin.Specs{key, toulmin.OutSpec{Name: "body", Path: []string{"content"}}}); err != nil {
+	if err := Download(ctx, toulmin.Backing{key, toulmin.OutSpec{Name: "body", Path: []string{"content"}}}); err != nil {
 		t.Fatal(err)
 	}
 	if v, _ := ctx.Get("content"); v != "hello" {
 		t.Fatalf("content = %v", v)
 	}
-	if err := Download(ctx, toulmin.Specs{}); err == nil {
+	if err := Download(ctx, toulmin.Backing{}); err == nil {
 		t.Fatal("missing key: want error")
 	}
-	missing := toulmin.Specs{toulmin.InSpec{Name: "key", Value: "missing.txt"}}
+	missing := toulmin.Backing{toulmin.InSpec{Name: "key", Value: "missing.txt"}}
 	var se *toulminerrors.ServiceError
 	if err := Download(ctx, missing); !errors.As(err, &se) || se.Status != 404 {
 		t.Fatalf("missing local file: want 404 ServiceError, got %v", err)
 	}
-	if err := Download(ctx, toulmin.Specs{key, toulmin.OutSpec{Name: "body"}}); err == nil {
+	if err := Download(ctx, toulmin.Backing{key, toulmin.OutSpec{Name: "body"}}); err == nil {
 		t.Fatal("bad out path: want error")
 	}
 	short := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -45,7 +45,7 @@ func TestDownload(t *testing.T) {
 	}))
 	defer short.Close()
 	Init(NewS3File(newTestS3Client(short.URL), "bkt"))
-	if err := Download(ctx, toulmin.Specs{key}); err == nil || errors.As(err, &se) {
+	if err := Download(ctx, toulmin.Backing{key}); err == nil || errors.As(err, &se) {
 		t.Fatalf("truncated body: want plain error, got %v", err)
 	}
 	notFound := httptest.NewServer(http.NotFoundHandler())
@@ -56,7 +56,7 @@ func TestDownload(t *testing.T) {
 		t.Fatalf("missing S3 object: want 404 ServiceError, got %v", err)
 	}
 	Init(nil)
-	if err := Download(ctx, toulmin.Specs{key}); err == nil {
+	if err := Download(ctx, toulmin.Backing{key}); err == nil {
 		t.Fatal("before Init: want error")
 	}
 }

@@ -5,8 +5,8 @@ package crypto
 import (
 	"fmt"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 	"github.com/pquerna/otp/totp"
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
 // @func verifyOTP
@@ -17,12 +17,12 @@ import (
 // base32 secret). It returns +1 when the code is valid now, and -1 with the
 // error "invalid OTP code" as evidence when it is not. A missing or mistyped
 // input is also -1, with that input error as evidence.
-func VerifyOTP(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	code, err := toulmin.Arg[string](ctx, specs, "code")
+func VerifyOTP(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	code, err := toulmin.Arg[string](ctx, backing, "code")
 	if err != nil {
 		return -1, err
 	}
-	secret, err := toulmin.Arg[string](ctx, specs, "secret")
+	secret, err := toulmin.Arg[string](ctx, backing, "secret")
 	if err != nil {
 		return -1, err
 	}

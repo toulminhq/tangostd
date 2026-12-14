@@ -35,7 +35,7 @@ do의 `value`는 `string`이지만 모델의 `Set`은 `value any`를 받는다. 
 | `Get` | `key: string` | `value: string` | 저장한 문자열을 그대로 쓴다. 미존재/만료 → 404 `*errors.ServiceError`(code `not_found`), `value`는 쓰지 않음. 저장된 값이 문자열이 아니면 error |
 | `Delete` | `key: string` | — | 키 제거. 없어도 성공 |
 
-꼴은 모두 `func(ctx toulmin.Context, specs toulmin.Specs) error`. 입력이 없거나 타입이
+꼴은 모두 `func(ctx toulmin.Context, backing toulmin.Backing) error`. 입력이 없거나 타입이
 틀리면, 또는 모델이 실패하면 error를 돌려주어 업무가 멈춘다. `Init` 전에(또는 `Init(nil)` 뒤에)
 부르면 panic 대신 error `"session: model not configured (call session.Init first)"`를 돌려준다. Go `context.Context`는
 `toulmin.GoContext(ctx)`로 모델에 넘긴다. `Funcs`(funcs.go)가 세 함수를 등록한다.
@@ -46,15 +46,15 @@ do의 `value`는 `string`이지만 모델의 `Set`은 `value any`를 받는다. 
 session.Init(session.NewMemorySession())
 
 ctx := toulmin.NewContext()
-err := session.Set(ctx, toulmin.Specs{
+err := session.Set(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "key", Value: sid},
     toulmin.InSpec{Name: "value", Value: tokenJSON},
     toulmin.InSpec{Name: "ttl", Value: int64(3600)},
 })
-err = session.Get(ctx, toulmin.Specs{
+err = session.Get(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "key", Value: sid},
     toulmin.OutSpec{Name: "value", Path: []string{"sess"}},
 })
 // 없거나 만료되면 err는 404 *errors.ServiceError(code "not_found")
-err = session.Delete(ctx, toulmin.Specs{toulmin.InSpec{Name: "key", Value: sid}})
+err = session.Delete(ctx, toulmin.Backing{toulmin.InSpec{Name: "key", Value: sid}})
 ```

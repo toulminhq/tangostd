@@ -9,7 +9,7 @@ import (
 )
 
 // invalidExp rebuts googleVouches when the exp claim is not an integer.
-func invalidExp(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
+func invalidExp(ctx toulmin.Context, _ toulmin.Backing) (float64, any) {
 	if _, ok := claimsExp(ctx); ok {
 		return -1, nil
 	}

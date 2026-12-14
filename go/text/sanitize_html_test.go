@@ -10,14 +10,14 @@ import (
 
 func TestSanitizeHTML(t *testing.T) {
 	ctx := toulmin.NewContext()
-	err := SanitizeHTML(ctx, toulmin.Specs{
+	err := SanitizeHTML(ctx, toulmin.Backing{
 		toulmin.InSpec{Name: "html", Value: `<p onclick="x()">hi</p><script>evil()</script>`},
 		toulmin.OutSpec{Name: "sanitized", Path: []string{"h"}},
 	})
 	if h, _ := ctx.Get("h"); err != nil || h != "<p>hi</p>" {
 		t.Fatalf("sanitize: %v %v", err, h)
 	}
-	if err := SanitizeHTML(ctx, toulmin.Specs{}); err == nil {
+	if err := SanitizeHTML(ctx, toulmin.Backing{}); err == nil {
 		t.Fatal("missing html: want error")
 	}
 }

@@ -10,14 +10,14 @@ import (
 
 func TestSpecOf(t *testing.T) {
 	ts := &TrustScoreSpec{MinScore: 0.9}
-	specs := toulmin.Specs{toulmin.InSpec{Name: "trust-score", Value: 0.5}, ts}
-	if got, ok := specOf[*TrustScoreSpec](specs); !ok || got != ts {
+	backing := toulmin.Backing{toulmin.InSpec{Name: "trust-score", Value: 0.5}, ts}
+	if got, ok := specOf[*TrustScoreSpec](backing); !ok || got != ts {
 		t.Fatalf("found: %v, %v", got, ok)
 	}
-	if got, ok := specOf[*MinPostsSpec](specs); ok || got != nil {
+	if got, ok := specOf[*MinPostsSpec](backing); ok || got != nil {
 		t.Fatalf("absent: %v, %v", got, ok)
 	}
 	if _, ok := specOf[*TrustScoreSpec](nil); ok {
-		t.Fatal("nil specs: want not found")
+		t.Fatal("nil backing: want not found")
 	}
 }

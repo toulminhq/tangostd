@@ -11,7 +11,7 @@ import (
 
 func TestArgNum(t *testing.T) {
 	ctx := toulmin.NewContext()
-	in := func(v any) toulmin.Specs { return toulmin.Specs{toulmin.InSpec{Name: "n", Value: v}} }
+	in := func(v any) toulmin.Backing { return toulmin.Backing{toulmin.InSpec{Name: "n", Value: v}} }
 	if got, err := argNum(ctx, in(0.25), "n"); err != nil || got != 0.25 {
 		t.Fatalf("float64: %v, %v", got, err)
 	}

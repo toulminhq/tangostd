@@ -25,7 +25,7 @@ func TestHasDotDot(t *testing.T) {
 		if got := hasDotDot(c.path); got != c.bad {
 			t.Errorf("hasDotDot(%q) = %v", c.path, got)
 		}
-		err := File(toulmin.NewContext(), toulmin.Specs{toulmin.InSpec{Name: "path", Value: c.path}})
+		err := File(toulmin.NewContext(), toulmin.Backing{toulmin.InSpec{Name: "path", Value: c.path}})
 		if (err != nil) != c.bad {
 			t.Errorf("File(%q): %v", c.path, err)
 		}

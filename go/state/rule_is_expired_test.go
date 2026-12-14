@@ -16,20 +16,20 @@ func TestIsExpiredRule(t *testing.T) {
 	ctx.Set("resource", &testResource{ExpiresAt: past})
 	tests := []struct {
 		name    string
-		specs   toulmin.Specs
+		backing toulmin.Backing
 		want    float64
 		wantErr bool
 	}{
-		{"ExpirySpec past", toulmin.Specs{toulmin.InSpec{Name: "from", Value: "x"}, &ExpirySpec{ExpiresAt: past}}, 1, false},
-		{"ExpirySpec future", toulmin.Specs{&ExpirySpec{ExpiresAt: future}}, -1, false},
-		{"ExpirySpec wins over input", toulmin.Specs{toulmin.InSpec{Name: "expires-at", Value: past}, &ExpirySpec{ExpiresAt: future}}, -1, false},
-		{"in expires-at from ctx path", toulmin.Specs{toulmin.InSpec{Name: "expires-at", Path: []string{"resource", "ExpiresAt"}}}, 1, false},
-		{"in expires-at future", toulmin.Specs{toulmin.InSpec{Name: "expires-at", Value: future}}, -1, false},
+		{"ExpirySpec past", toulmin.Backing{toulmin.InSpec{Name: "from", Value: "x"}, &ExpirySpec{ExpiresAt: past}}, 1, false},
+		{"ExpirySpec future", toulmin.Backing{&ExpirySpec{ExpiresAt: future}}, -1, false},
+		{"ExpirySpec wins over input", toulmin.Backing{toulmin.InSpec{Name: "expires-at", Value: past}, &ExpirySpec{ExpiresAt: future}}, -1, false},
+		{"in expires-at from ctx path", toulmin.Backing{toulmin.InSpec{Name: "expires-at", Path: []string{"resource", "ExpiresAt"}}}, 1, false},
+		{"in expires-at future", toulmin.Backing{toulmin.InSpec{Name: "expires-at", Value: future}}, -1, false},
 		{"expires-at missing", nil, -1, true},
-		{"expires-at wrong type", toulmin.Specs{toulmin.InSpec{Name: "expires-at", Value: "tomorrow"}}, -1, true},
+		{"expires-at wrong type", toulmin.Backing{toulmin.InSpec{Name: "expires-at", Value: "tomorrow"}}, -1, true},
 	}
 	for _, tt := range tests {
-		got, ev := IsExpired(ctx, tt.specs)
+		got, ev := IsExpired(ctx, tt.backing)
 		_, isErr := ev.(error)
 		if got != tt.want || isErr != tt.wantErr || (!tt.wantErr && ev != nil) {
 			t.Errorf("%s: got (%v, %v), want %v err=%v", tt.name, got, ev, tt.want, tt.wantErr)

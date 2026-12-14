@@ -9,18 +9,18 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // HashRefreshToken). It stores nothing: the issuing op saves hash (with
 // expires-at) through its model so a later refresh can be checked against
 // it.
-func RefreshToken(ctx toulmin.Context, specs toulmin.Specs) error {
-	claims, _ := specs.Get(ctx, "claims")
+func RefreshToken(ctx toulmin.Context, backing toulmin.Backing) error {
+	claims, _ := backing.Get(ctx, "claims")
 	cfg := currentConfig()
 	token, exp, err := signToken(cfg, cfg.RefreshTTL, "RefreshTTL", claims)
 	if err != nil {
 		return err
 	}
-	if err := specs.Set(ctx, "refresh-token", token); err != nil {
+	if err := backing.Set(ctx, "refresh-token", token); err != nil {
 		return err
 	}
-	if err := specs.Set(ctx, "expires-at", exp); err != nil {
+	if err := backing.Set(ctx, "expires-at", exp); err != nil {
 		return err
 	}
-	return specs.Set(ctx, "hash", refreshTokenHash(token))
+	return backing.Set(ctx, "hash", refreshTokenHash(token))
 }

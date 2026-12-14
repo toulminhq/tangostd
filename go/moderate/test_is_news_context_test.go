@@ -17,12 +17,12 @@ func TestIsNewsContext(t *testing.T) {
 		{"match", &Channel{Type: "news"}, 1},
 		{"no match", &Channel{Type: "general"}, -1},
 	}
-	specs := toulmin.Specs{toulmin.InSpec{Name: "channel-type", Path: []string{"channel", "Type"}}}
+	backing := toulmin.Backing{toulmin.InSpec{Name: "channel-type", Path: []string{"channel", "Type"}}}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("channel", tt.ch)
-			got, _ := IsNewsContext(ctx, specs)
+			got, _ := IsNewsContext(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

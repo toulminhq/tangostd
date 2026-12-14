@@ -9,12 +9,12 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // otherwise. The discount is a typed *DiscountSpec when one is attached
 // (타입 Spec DiscountSpec로도 받는다), else the discount input. A missing or
 // mistyped input is -1 with the input error as evidence.
-func HasActivePromotion(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	db, err := discountArg(ctx, specs)
+func HasActivePromotion(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	db, err := discountArg(ctx, backing)
 	if err != nil {
 		return -1, err
 	}
-	promotions, err := toulmin.Arg[[]Promotion](ctx, specs, "promotions")
+	promotions, err := toulmin.Arg[[]Promotion](ctx, backing, "promotions")
 	if err != nil {
 		return -1, err
 	}

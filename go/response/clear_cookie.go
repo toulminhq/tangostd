@@ -15,15 +15,15 @@ import (
 // Secure, HttpOnly and SameSite=Lax as Cookie's defaults.
 //
 //	{name: "sid"} 로 `response`.`ClearCookie` 한다
-func ClearCookie(ctx toulmin.Context, specs toulmin.Specs) error {
-	name, err := toulmin.Arg[string](ctx, specs, "name")
+func ClearCookie(ctx toulmin.Context, backing toulmin.Backing) error {
+	name, err := toulmin.Arg[string](ctx, backing, "name")
 	if err != nil {
 		return err
 	}
 	if name == "" {
 		return fmt.Errorf("response: ClearCookie: name is empty")
 	}
-	s, err := optStrings(ctx, specs, "path", "domain")
+	s, err := optStrings(ctx, backing, "path", "domain")
 	if err != nil {
 		return err
 	}

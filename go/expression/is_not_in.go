@@ -6,6 +6,6 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // IsNotIn is tango's not "is in" (중 하나가 아니면): the inverse of IsIn, so a
 // missing value is +1.
-func IsNotIn(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
-	return judge(ctx, specs, "is in", "list", true)
+func IsNotIn(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
+	return judge(ctx, backing, "is in", "list", true)
 }

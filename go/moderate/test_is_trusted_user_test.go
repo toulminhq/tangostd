@@ -23,8 +23,8 @@ func TestIsTrustedUser(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("author", &Author{TrustScore: tt.score})
-			specs := toulmin.Specs{toulmin.InSpec{Name: "trust-score", Path: []string{"author", "TrustScore"}}, &TrustScoreSpec{MinScore: tt.min}}
-			got, _ := IsTrustedUser(ctx, specs)
+			backing := toulmin.Backing{toulmin.InSpec{Name: "trust-score", Path: []string{"author", "TrustScore"}}, &TrustScoreSpec{MinScore: tt.min}}
+			got, _ := IsTrustedUser(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

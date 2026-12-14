@@ -23,8 +23,8 @@ func TestHasHeader(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := toulmin.NewContext()
 			ctx.Set("headers", tt.headers)
-			specs := toulmin.Specs{toulmin.InSpec{Name: "headers", Path: []string{"headers"}}, &HeaderSpec{Header: tt.header}}
-			got, _ := HasHeader(ctx, specs)
+			backing := toulmin.Backing{toulmin.InSpec{Name: "headers", Path: []string{"headers"}}, &HeaderSpec{Header: tt.header}}
+			got, _ := HasHeader(ctx, backing)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}

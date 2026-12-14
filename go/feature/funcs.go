@@ -6,7 +6,7 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // Funcs lists the functions TANGO documents may call from this package.
 // Criteria inputs (region, key/value, percentage) may also arrive as the
-// typed Specs RegionSpec, AttributeSpec and PercentageSpec.
+// typed Backing RegionSpec, AttributeSpec and PercentageSpec.
 var Funcs = toulmin.Registry{
 	"IsBetaUser": {Fn: IsBetaUser, Usage: `
 in:

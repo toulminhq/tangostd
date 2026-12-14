@@ -16,9 +16,9 @@ import (
 
 func TestActiveVerdict(t *testing.T) {
 	graph := toulmin.NewGraph("two")
-	graph.Rule(func(toulmin.Context, toulmin.Specs) (float64, any) { return 1, nil })
-	disputed := graph.Rule(func(toulmin.Context, toulmin.Specs) (float64, any) { return 1, nil })
-	graph.Counter(func(toulmin.Context, toulmin.Specs) (float64, any) { return 1, nil }).Attacks(disputed)
+	graph.Rule(func(toulmin.Context, toulmin.Backing) (float64, any) { return 1, nil })
+	disputed := graph.Rule(func(toulmin.Context, toulmin.Backing) (float64, any) { return 1, nil })
+	graph.Counter(func(toulmin.Context, toulmin.Backing) (float64, any) { return 1, nil }).Attacks(disputed)
 
 	request := func(*http.Request) *policy.RequestContext { return &policy.RequestContext{} }
 	next := http.HandlerFunc(func(http.ResponseWriter, *http.Request) { t.Error("allowed a disputed policy") })

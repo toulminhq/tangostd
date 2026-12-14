@@ -15,8 +15,8 @@ import (
 // Thumbnail reads data (image bytes: JPEG, PNG, GIF, ...) and writes data
 // as a 200x200 PNG (center crop, Lanczos). It fails when the image cannot be
 // decoded or encoded, or (413) when it is over maxPixels.
-func Thumbnail(ctx toulmin.Context, specs toulmin.Specs) error {
-	data, err := toulmin.Arg[[]byte](ctx, specs, "data")
+func Thumbnail(ctx toulmin.Context, backing toulmin.Backing) error {
+	data, err := toulmin.Arg[[]byte](ctx, backing, "data")
 	if err != nil {
 		return err
 	}
@@ -28,5 +28,5 @@ func Thumbnail(ctx toulmin.Context, specs toulmin.Specs) error {
 	var buf bytes.Buffer
 	// PNG-encoding a decoded image into a bytes.Buffer cannot fail.
 	_ = imaging.Encode(&buf, thumb, imaging.PNG)
-	return specs.Set(ctx, "data", buf.Bytes())
+	return backing.Set(ctx, "data", buf.Bytes())
 }

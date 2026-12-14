@@ -13,8 +13,8 @@ import (
 // the "body" output. A missing file is returned as a 404 *errors.ServiceError
 // (code "not_found") wrapping the backend's error; any other I/O failure is
 // returned as the backend's error. Calling it before Init is an error.
-func Download(ctx toulmin.Context, specs toulmin.Specs) error {
-	key, err := toulmin.Arg[string](ctx, specs, "key")
+func Download(ctx toulmin.Context, backing toulmin.Backing) error {
+	key, err := toulmin.Arg[string](ctx, backing, "key")
 	if err != nil {
 		return err
 	}
@@ -31,5 +31,5 @@ func Download(ctx toulmin.Context, specs toulmin.Specs) error {
 	if err != nil {
 		return err
 	}
-	return specs.Set(ctx, "body", string(data))
+	return backing.Set(ctx, "body", string(data))
 }

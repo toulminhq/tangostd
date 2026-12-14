@@ -15,18 +15,18 @@ func TestIsRateLimitedRule(t *testing.T) {
 	limiter := toulmin.InSpec{Name: "rate-limiter", Path: []string{"rateLimiter"}}
 	tests := []struct {
 		name    string
-		specs   toulmin.Specs
+		backing toulmin.Backing
 		want    float64
 		wantErr bool
 	}{
-		{"limited", toulmin.Specs{limiter, toulmin.InSpec{Name: "client-ip", Value: "1.2.3.4"}}, 1, false},
-		{"not limited", toulmin.Specs{limiter, toulmin.InSpec{Name: "client-ip", Value: "5.6.7.8"}}, -1, false},
-		{"limiter missing", toulmin.Specs{toulmin.InSpec{Name: "client-ip", Value: "1.2.3.4"}}, -1, false},
-		{"limiter wrong type", toulmin.Specs{toulmin.InSpec{Name: "rate-limiter", Path: []string{"badLimiter"}}}, -1, true},
-		{"client-ip missing", toulmin.Specs{limiter}, -1, true},
+		{"limited", toulmin.Backing{limiter, toulmin.InSpec{Name: "client-ip", Value: "1.2.3.4"}}, 1, false},
+		{"not limited", toulmin.Backing{limiter, toulmin.InSpec{Name: "client-ip", Value: "5.6.7.8"}}, -1, false},
+		{"limiter missing", toulmin.Backing{toulmin.InSpec{Name: "client-ip", Value: "1.2.3.4"}}, -1, false},
+		{"limiter wrong type", toulmin.Backing{toulmin.InSpec{Name: "rate-limiter", Path: []string{"badLimiter"}}}, -1, true},
+		{"client-ip missing", toulmin.Backing{limiter}, -1, true},
 	}
 	for _, tt := range tests {
-		got, ev := IsRateLimited(ctx, tt.specs)
+		got, ev := IsRateLimited(ctx, tt.backing)
 		_, isErr := ev.(error)
 		if got != tt.want || isErr != tt.wantErr || (!tt.wantErr && ev != nil) {
 			t.Errorf("%s: got (%v, %v), want %v err=%v", tt.name, got, ev, tt.want, tt.wantErr)
