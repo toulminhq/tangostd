@@ -12,18 +12,5 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // mistyped input is -1 with the input error as evidence. With Moderator, bind
 // post-count to the author: InSpec{Name: "post-count", Path: []string{"author", "PostCount"}}.
 func HasMinPosts(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
-	count, err := argNum(ctx, backing, "post-count")
-	if err != nil {
-		return -1, err
-	}
-	var minPosts float64
-	if mp, ok := specOf[*MinPostsSpec](backing); ok {
-		minPosts = float64(mp.MinPosts)
-	} else if minPosts, err = argNum(ctx, backing, "min-posts"); err != nil {
-		return -1, err
-	}
-	if count < minPosts {
-		return -1, nil
-	}
-	return 1, nil
+	return meetsMinimum(ctx, backing, "post-count", "min-posts", func(s *MinPostsSpec) float64 { return float64(s.MinPosts) })
 }

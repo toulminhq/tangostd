@@ -12,18 +12,5 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // with the input error as evidence. With Moderator, bind trust-score to the
 // author: InSpec{Name: "trust-score", Path: []string{"author", "TrustScore"}}.
 func IsTrustedUser(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
-	score, err := argNum(ctx, backing, "trust-score")
-	if err != nil {
-		return -1, err
-	}
-	var minScore float64
-	if ts, ok := specOf[*TrustScoreSpec](backing); ok {
-		minScore = ts.MinScore
-	} else if minScore, err = argNum(ctx, backing, "min-score"); err != nil {
-		return -1, err
-	}
-	if score < minScore {
-		return -1, nil
-	}
-	return 1, nil
+	return meetsMinimum(ctx, backing, "trust-score", "min-score", func(s *TrustScoreSpec) float64 { return s.MinScore })
 }

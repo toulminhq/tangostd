@@ -9,12 +9,5 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // a non-bool value is -1 with the input error as evidence. With Moderator,
 // bind it to the channel: InSpec{Name: "age-gated", Path: []string{"channel", "AgeGated"}}.
 func IsAdultChannel(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
-	gated, err := toulmin.OptArg[bool](ctx, backing, "age-gated")
-	if err != nil {
-		return -1, err
-	}
-	if !gated {
-		return -1, nil
-	}
-	return 1, nil
+	return matchesInput(ctx, backing, toulmin.OptArg[bool], "age-gated", true)
 }

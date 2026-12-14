@@ -9,12 +9,5 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // as evidence. With Moderator, bind it to the channel:
 // InSpec{Name: "channel-type", Path: []string{"channel", "Type"}}.
 func IsNewsContext(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
-	channelType, err := toulmin.Arg[string](ctx, backing, "channel-type")
-	if err != nil {
-		return -1, err
-	}
-	if channelType != "news" {
-		return -1, nil
-	}
-	return 1, nil
+	return matchesInput(ctx, backing, toulmin.Arg[string], "channel-type", "news")
 }

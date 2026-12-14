@@ -11,12 +11,8 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // ClassifierSpec). A missing or mistyped input, or a nil classifier, is -1
 // with the error as evidence.
 func ContainsHateSpeech(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
-	score, err := classify(ctx, backing, "hate_speech")
-	if err != nil {
-		return -1, err
-	}
-	if score <= 0.8 {
-		return -1, score
-	}
-	return 1, score
+	return classificationExceeds(ctx, append(toulmin.Backing{
+		toulmin.InSpec{Name: "category", Value: "hate_speech"},
+		toulmin.InSpec{Name: "threshold", Value: 0.8},
+	}, backing...))
 }

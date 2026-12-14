@@ -10,12 +10,5 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // it to the user's attributes:
 // InSpec{Name: "legacy-browser", Path: []string{"attributes", "legacy_browser"}}.
 func IsLegacyBrowser(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
-	legacy, err := toulmin.OptArg[bool](ctx, backing, "legacy-browser")
-	if err != nil {
-		return -1, err
-	}
-	if !legacy {
-		return -1, nil
-	}
-	return 1, nil
+	return flagEnabled(ctx, backing, "legacy-browser")
 }

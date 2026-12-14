@@ -16,7 +16,7 @@ require (
 	github.com/oapi-codegen/runtime v1.9.1
 	github.com/open-policy-agent/opa v1.23.0
 	github.com/pquerna/otp v1.5.0
-	github.com/toulminhq/toulmin/go v0.10.1-0.20261214131507-fce333f6564d
+	github.com/toulminhq/toulmin/go v0.10.1-0.20261214131824-fd70f86294b0
 	go.opentelemetry.io/otel v1.48.0
 	go.opentelemetry.io/otel/trace v1.48.0
 	golang.org/x/crypto v0.60.0

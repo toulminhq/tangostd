@@ -11,12 +11,8 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 // ClassifierSpec). A missing or mistyped input, or a nil classifier, is -1
 // with the error as evidence.
 func ContainsSpam(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
-	score, err := classify(ctx, backing, "spam")
-	if err != nil {
-		return -1, err
-	}
-	if score <= 0.7 {
-		return -1, score
-	}
-	return 1, score
+	return classificationExceeds(ctx, append(toulmin.Backing{
+		toulmin.InSpec{Name: "category", Value: "spam"},
+		toulmin.InSpec{Name: "threshold", Value: 0.7},
+	}, backing...))
 }
