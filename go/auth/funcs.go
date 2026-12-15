@@ -30,6 +30,7 @@ out:
 	"IssueToken": {Fn: IssueToken, Usage: `
 in:
   claims: any
+  session-start: string
 out:
   access-token: string
   expires-at: time.Time
@@ -37,6 +38,7 @@ out:
 	"RefreshToken": {Fn: RefreshToken, Usage: `
 in:
   claims: any
+  session-start: string
 out:
   refresh-token: string
   expires-at: time.Time

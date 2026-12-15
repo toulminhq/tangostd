@@ -10,14 +10,22 @@ import "github.com/golang-jwt/jwt/v5"
 // (alg-confusion, alg=none) before the key is looked up. A token without
 // `exp` is refused (every token signToken makes has one).
 func parseToken(token string) (jwt.MapClaims, error) {
-	secret, err := jwtSecret(currentConfig())
+	cfg := currentConfig()
+	secret, err := jwtSecret(cfg)
 	if err != nil {
 		return nil, err
+	}
+	opts := []jwt.ParserOption{jwt.WithValidMethods([]string{"HS256"}), jwt.WithJSONNumber(), jwt.WithExpirationRequired()}
+	if cfg.Issuer != "" {
+		opts = append(opts, jwt.WithIssuer(cfg.Issuer))
+	}
+	if cfg.Audience != "" {
+		opts = append(opts, jwt.WithAudience(cfg.Audience))
 	}
 	claims := jwt.MapClaims{}
 	_, err = jwt.ParseWithClaims(token, claims, func(*jwt.Token) (any, error) {
 		return []byte(secret), nil
-	}, jwt.WithValidMethods([]string{"HS256"}), jwt.WithJSONNumber(), jwt.WithExpirationRequired())
+	}, opts...)
 	if err != nil {
 		return nil, err
 	}

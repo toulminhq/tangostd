@@ -12,6 +12,10 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 func RefreshToken(ctx toulmin.Context, backing toulmin.Backing) error {
 	claims, _ := backing.Get(ctx, "claims")
 	cfg := currentConfig()
+	claims, err := sessionClaims(ctx, backing, cfg, claims)
+	if err != nil {
+		return err
+	}
 	token, exp, err := signToken(cfg, cfg.RefreshTTL, "RefreshTTL", claims)
 	if err != nil {
 		return err

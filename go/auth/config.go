@@ -9,6 +9,11 @@ import "time"
 // call. This preserves the ability to rotate secrets without re-calling
 // Configure and keeps test isolation simple via t.Setenv.
 type Config struct {
+	// SessionTTL caps tokens at the session's original deadline across rotations.
+	SessionTTL time.Duration
+	Issuer     string
+	Audience   string
+
 	// SecretEnv is the name of the environment variable holding the signing
 	// secret (e.g. "JWT_SECRET"). Empty SecretEnv causes issue/verify calls
 	// to return an error.
