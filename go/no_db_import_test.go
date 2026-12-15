@@ -34,7 +34,7 @@ func TestNoDBImport(t *testing.T) {
 	}
 
 	imports := repoImports(t, modulePath(t))
-	if len(imports) < 20 {
+	if imports[modulePath(t)+"/expression"] == nil {
 		t.Fatalf("found only %d packages; the walk is broken", len(imports))
 	}
 	pkgs := make([]string, 0, len(imports))

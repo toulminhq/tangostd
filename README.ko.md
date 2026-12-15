@@ -8,8 +8,19 @@
 TANGO 표준 함수 패키지. [toulmin](https://github.com/toulminhq/toulmin) 엔진 위에서 TANGO 업무 문서가 부르는 rule·do 함수와 그 Go API를 모았다. 엔진 코어(`toulmin` 패키지)는 toulmin 저장소에 남아 있다.
 
 - 모듈: `github.com/toulminhq/tangostd/go`
-- Go 패키지는 `go/` 폴더 바로 아래에 있다. 예: `github.com/toulminhq/tangostd/go/response`. 다른 언어 구현은 `ts/`·`py/`·`c/`·`rust/` 폴더에 둔다. 실행 의존성은 언어별 README에 적는다.
+- Go 패키지는 `go/` 폴더 바로 아래에 있다. 예: `github.com/toulminhq/tangostd/go/expression`. 다른 언어 구현은 `ts/`·`py/`·`c/`·`rust/` 폴더에 둔다. 실행 의존성은 언어별 README에 적는다.
 - toulmin `go/pkg/`(커밋 `10d098f`)에서 옮겼다.
+
+TANGO 문서는 `tangostd/<패키지>`를 쓴다. Go 생성기는 아래 표에 따라 `github.com/toulminhq/<모듈>/go/<패키지>`로 변환한다. Go 소스 분석은 별도 라이브러리 `tangoast/go`가 담당한다.
+
+| Go module | Packages |
+|---|---|
+| tangostd | expression, diagnostic, text, errors, image |
+| tangomodel | file, storage, session, cache, pgtypex |
+| tangoauth | auth, authz, mfa, crypto, redact |
+| tangoweb | response, client, pagination |
+| tangobiz | approve, moderate, price, policy, state, feature |
+| tangoinfra | google, mail, queue, config |
 
 ## 함수 규격
 
