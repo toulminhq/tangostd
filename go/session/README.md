@@ -32,7 +32,7 @@ do의 `value`는 `string`이지만 모델의 `Set`은 `value any`를 받는다. 
 | 함수 | in | out | 동작 |
 |---|---|---|---|
 | `Set` | `key: string`, `value: string`, `ttl: int64` | — | `ttl`초 동안 저장 |
-| `Get` | `key: string` | `value: string` | 저장한 문자열을 그대로 쓴다. 미존재/만료 → 404 `*errors.ServiceError`(code `not_found`), `value`는 쓰지 않음. 저장된 값이 문자열이 아니면 error |
+| `Get` | key: string | value: string, found: bool | 저장된 빈 문자열도 found=true. 미존재·만료는 found=false와 빈 문자열. 저장소·디코딩 오류는 전파한다 |
 | `Delete` | `key: string` | — | 키 제거. 없어도 성공 |
 
 꼴은 모두 `func(ctx toulmin.Context, backing toulmin.Backing) error`. 입력이 없거나 타입이
@@ -54,7 +54,8 @@ err := session.Set(ctx, toulmin.Backing{
 err = session.Get(ctx, toulmin.Backing{
     toulmin.InSpec{Name: "key", Value: sid},
     toulmin.OutSpec{Name: "value", Path: []string{"sess"}},
+    toulmin.OutSpec{Name: "found", Path: []string{"present"}},
 })
-// 없거나 만료되면 err는 404 *errors.ServiceError(code "not_found")
+// 없거나 만료되면 found=false. 거절 여부는 업무에서 결정한다.
 err = session.Delete(ctx, toulmin.Backing{toulmin.InSpec{Name: "key", Value: sid}})
 ```

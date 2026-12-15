@@ -1,12 +1,8 @@
 # errors
 
-서비스 계층 표준 에러 타입. HTTP 상태코드와 기계 판독 가능한 코드를 함께 운반한다.
+일반 DoFunc은 HTTP 상태를 결정하지 않는다(TSV-021). 조회 결과의 부재는 `session.Get`처럼 `found`로 전달한다. 기술적 오류는 그대로 전파하거나 `Status`를 생략한 `ServiceError`로 감싼다. HTTP·CLI Controller가 각 전송 방식에 맞게 변환한다.
 
-## 개요
-
-SSaC가 생성한 gin 핸들러는 `@call`, `@state`, `@auth` 등의 guard 지점에서 반환된 에러를 `errors.As`로 `*ServiceError`에 캐스팅해 내부의 `Status`를 꺼내 `c.JSON(status, ...)`로 응답한다. 그래서 서비스 레이어(특히 `@call`로 호출되는 외부 패키지 함수)는 이 타입을 반환해야 HTTP 상태코드가 정확히 전달된다.
-
-`Cause` 필드는 서버 로그 전용이며 클라이언트에 직접 노출하지 않는다. 핸들러는 `slog.Error(..., "err", se.Cause)`로 내부 원인을 남기고, `Status/Code/Message/Details`만 응답 바디로 내보낸다.
+`Cause`는 내부 원인이다. 외부에 표시할 수 있는 내용만 `Message`와 `Details`에 넣는다. `New`와 `Wrap`은 HTTP 상태를 지정하므로 일반 DoFunc에서 호출하지 않는다.
 
 ## 공개 API
 
@@ -30,49 +26,3 @@ SSaC가 생성한 gin 핸들러는 `@call`, `@state`, `@auth` 등의 guard 지�
 ```markdown
 2. `응시 가능` 이 아니면 {code: 403, message: "exam_close"} 로 `error`.`Response` 한다
 ```
-
-## 사용 예시
-
-### Go 직접 호출
-
-```go
-import "github.com/toulminhq/tangostd/go/errors"
-
-// 의도된 비즈니스 에러
-if user.Credits < cost {
-    return errors.New(402, "credit_insufficient", "크레딧이 부족합니다")
-}
-
-// 하위 에러 래핑 (Cause는 로그용으로만 보존)
-row, err := q.GetUser(ctx, id)
-if err != nil {
-    return errors.Wrap(500, "internal_error", "사용자 조회 실패", err)
-}
-
-// 필드 검증 details 부착
-return errors.WithDetails(
-    errors.New(400, "validation_failed", "입력값이 올바르지 않습니다"),
-    map[string]any{"email": []string{"required"}},
-)
-```
-
-### SSaC 맥락 — 생성 코드에서의 사용
-
-`@call` guard는 반환 에러를 이 타입으로 unwrap해 상태코드를 꺼낸다:
-
-```go
-// SSaC:  @call Session session = auth.Login({Email: request.Email, Password: request.Password})
-result, err := auth.Login(c.Request.Context(), auth.LoginRequest{...})
-if err != nil {
-    var se *errors.ServiceError
-    if stderrors.As(err, &se) {
-        slog.Error("login failed", "err", se.Cause)
-        c.JSON(se.Status, gin.H{"error": se.Message, "code": se.Code, "details": se.Details})
-        return
-    }
-    c.JSON(500, gin.H{"error": "internal_error"})
-    return
-}
-```
-
-`@call`로 호출되는 외부 패키지 함수(`pkg.Func`)가 이 패키지의 `ServiceError`를 반환하도록 구현하면, 생성된 핸들러와 HTTP 상태가 자연스럽게 맞춰진다.

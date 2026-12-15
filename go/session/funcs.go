@@ -16,6 +16,7 @@ in:
 in:
   key: string
 out:
+  found: bool
   value: string
 `},
 	"Delete": {Fn: Delete, Usage: `

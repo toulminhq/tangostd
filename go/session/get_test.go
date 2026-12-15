@@ -1,14 +1,12 @@
 //ff:func feature=session type=util control=iteration dimension=1
-//ff:what TestGet — 값 있음·빈 값은 out value에 쓰고, 없음·만료는 404 ServiceError(not_found)이며 쓰지 않는다; 입력·디코딩·모델 오류와 Init 전은 error
+//ff:what TestGet — 값 있음·빈 값은 out value에 쓰고, 없음·만료는 found=false; 입력·디코딩·모델 오류와 Init 전은 error
 package session
 
 import (
 	"context"
-	"errors"
 	"testing"
 	"time"
 
-	toulminerrors "github.com/toulminhq/tangostd/go/errors"
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
@@ -21,27 +19,24 @@ func TestGet(t *testing.T) {
 	_ = m.Set(bg, "old", "v", -time.Second)
 	_ = m.Set(bg, "obj", map[string]int{"a": 1}, time.Minute)
 	out := toulmin.OutSpec{Name: "value", Path: []string{"stored"}}
-	cases := []struct {
-		key      string
-		want     any
-		written  bool
-		notFound bool
+	presence := toulmin.OutSpec{Name: "found", Path: []string{"present"}}
+	for _, c := range []struct {
+		key, want string
+		found     bool
 	}{
-		{"live", "v", true, false},
-		{"blank", "", true, false},
-		{"old", nil, false, true},
-		{"none", nil, false, true},
-	}
-	for _, c := range cases {
+		{"live", "v", true}, {"blank", "", true}, {"old", "", false}, {"none", "", false},
+	} {
 		ctx := toulmin.NewContext()
-		err := Get(ctx, toulmin.Backing{toulmin.InSpec{Name: "key", Value: c.key}, out})
-		var se *toulminerrors.ServiceError
-		isNotFound := errors.As(err, &se) && se.Status == 404 && se.Code == "not_found"
-		if isNotFound != c.notFound || (err != nil && !isNotFound) {
-			t.Fatalf("%s: err = %#v, want not_found %v", c.key, err, c.notFound)
+		ctx.Set("stored", "stale")
+		ctx.Set("present", true)
+		if err := Get(ctx, toulmin.Backing{toulmin.InSpec{Name: "key", Value: c.key}, out, presence}); err != nil {
+			t.Fatal(err)
 		}
-		if got, ok := ctx.Get("stored"); ok != c.written || got != c.want {
-			t.Fatalf("%s: value = %#v (written %v), want %#v (written %v)", c.key, got, ok, c.want, c.written)
+		if got, ok := ctx.Get("present"); !ok || got != c.found {
+			t.Fatalf("%s: found=%v", c.key, got)
+		}
+		if got, ok := ctx.Get("stored"); !ok || got != c.want {
+			t.Fatalf("%s: value=%v", c.key, got)
 		}
 	}
 	ctx := toulmin.NewContext()

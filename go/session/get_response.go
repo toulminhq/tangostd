@@ -3,5 +3,6 @@
 package session
 
 type GetResponse struct {
+	Found bool
 	Value string
 }

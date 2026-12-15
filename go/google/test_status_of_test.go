@@ -1,5 +1,5 @@
 //ff:func feature=google type=util control=sequence
-//ff:what statusOf — 시험 도우미: errors.ServiceError 의 상태 (아니면 0)
+//ff:what rejected — 시험 도우미: HTTP 상태 없이 인증 거부를 보고했는지 검사
 package google
 
 import (
@@ -8,10 +8,10 @@ import (
 	toulminerrors "github.com/toulminhq/tangostd/go/errors"
 )
 
-func statusOf(err error) int {
+func rejected(err error) bool {
 	var se *toulminerrors.ServiceError
 	if stderrors.As(err, &se) {
-		return se.Status
+		return se.Status == 0 && se.Code == "unauthorized"
 	}
-	return 0
+	return false
 }

@@ -1,5 +1,5 @@
 //ff:func feature=google type=util control=iteration dimension=1
-//ff:what TestAllowedTokeninfoURL — https·루프백 http 주소는 부르고, 네트워크 http·다른 스킴 주소는 부르지 않고 401, 200 이 아닌 상태·큰 본문도 401
+//ff:what TestAllowedTokeninfoURL — https·루프백 http 주소는 부르고, 네트워크 http·다른 스킴 주소는 부르지 않고 unauthorized, 200 이 아닌 상태·큰 본문도 unauthorized
 package google
 
 import (
@@ -35,7 +35,7 @@ func TestAllowedTokeninfoURL(t *testing.T) {
 	backing := toulmin.Backing{toulmin.InSpec{Name: "id-token", Value: "a.b.c"}, toulmin.InSpec{Name: "base-url-env", Value: "TANGOSTD_GOOGLE_TEST_BASE"}, toulmin.OutSpec{Name: "tokeninfo", Path: []string{"info"}}}
 	seen := fakeGoogle(t, 200, `{"aud":"x"}`)
 	t.Setenv("TANGOSTD_GOOGLE_TEST_BASE", "http://attacker.test")
-	if err := FetchTokeninfo(ctx, backing); statusOf(err) != 401 || len(*seen) != 0 {
+	if err := FetchTokeninfo(ctx, backing); !rejected(err) || len(*seen) != 0 {
 		t.Fatalf("network http base: %v, %d calls", err, len(*seen))
 	}
 	t.Setenv("TANGOSTD_GOOGLE_TEST_BASE", "http://127.0.0.1:9")
@@ -43,11 +43,11 @@ func TestAllowedTokeninfoURL(t *testing.T) {
 		t.Fatalf("loopback base: %v, %d calls", err, len(*seen))
 	}
 	fakeGoogle(t, 302, `{"aud":"x"}`)
-	if err := FetchTokeninfo(ctx, backing); statusOf(err) != 401 {
+	if err := FetchTokeninfo(ctx, backing); !rejected(err) {
 		t.Fatalf("status 302: %v", err)
 	}
 	fakeGoogle(t, 200, `{"name":"`+strings.Repeat("a", maxBodyLen)+`"}`)
-	if err := FetchTokeninfo(ctx, backing); statusOf(err) != 401 {
+	if err := FetchTokeninfo(ctx, backing); !rejected(err) {
 		t.Fatalf("oversized body: %v", err)
 	}
 }

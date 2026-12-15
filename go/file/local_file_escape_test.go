@@ -1,5 +1,5 @@
 //ff:func feature=file type=util control=iteration dimension=1
-//ff:what TestLocalFileEscape — ../·절대 경로·루트 밖 심볼릭 링크 키는 올리기·내려받기·지우기 모두 막히고(400), 루트 안 키는 그대로 된다
+//ff:what TestLocalFileEscape — ../·절대 경로·루트 밖 심볼릭 링크 키는 올리기·내려받기·지우기 모두 막히고(bad_request), 루트 안 키는 그대로 된다
 package file
 
 import (
@@ -22,18 +22,18 @@ func TestLocalFileEscape(t *testing.T) {
 		t.Fatal(err)
 	}
 	f := NewLocalFile(root)
-	is400 := func(err error) bool {
+	invalidKey := func(err error) bool {
 		var se *toulminerrors.ServiceError
-		return errors.As(err, &se) && se.Status == 400
+		return errors.As(err, &se) && se.Status == 0 && se.Code == "bad_request"
 	}
 	for _, key := range []string{"../secret.txt", "a/../../secret.txt", outside, ""} {
-		if err := f.Upload(ctx, key, strings.NewReader("pwned")); !is400(err) {
+		if err := f.Upload(ctx, key, strings.NewReader("pwned")); !invalidKey(err) {
 			t.Errorf("Upload(%q): %v", key, err)
 		}
-		if _, err := f.Download(ctx, key); !is400(err) {
+		if _, err := f.Download(ctx, key); !invalidKey(err) {
 			t.Errorf("Download(%q): %v", key, err)
 		}
-		if err := f.Delete(ctx, key); !is400(err) {
+		if err := f.Delete(ctx, key); !invalidKey(err) {
 			t.Errorf("Delete(%q): %v", key, err)
 		}
 	}

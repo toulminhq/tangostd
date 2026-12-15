@@ -1,5 +1,5 @@
 //ff:func feature=google type=util control=iteration dimension=1
-//ff:what TestValidateClaimsRejects — aud·iss·exp·email_verified·sub·email 이 틀리면 401, 클라이언트 ID 가 없으면 모두 거절, 입력 오류는 일반 오류
+//ff:what TestValidateClaimsRejects — aud·iss·exp·email_verified·sub·email 이 틀리면 unauthorized, 클라이언트 ID 가 없으면 모두 거절, 입력 오류는 일반 오류
 package google
 
 import (
@@ -35,14 +35,14 @@ func TestValidateClaimsRejects(t *testing.T) {
 	for name, mutate := range cases {
 		info := validInfo()
 		mutate(info)
-		if _, err := validate(t, info); statusOf(err) != 401 {
-			t.Fatalf("%s: got %v, want 401", name, err)
+		if _, err := validate(t, info); !rejected(err) {
+			t.Fatalf("%s: got %v, want unauthorized", name, err)
 		}
 	}
 	t.Setenv("TANGOSTD_GOOGLE_TEST_CLIENT_ID", "")
 	info := validInfo()
 	info["aud"] = ""
-	if _, err := validate(t, info); statusOf(err) != 401 {
+	if _, err := validate(t, info); !rejected(err) {
 		t.Fatalf("unset client id must reject even an empty aud, got %v", err)
 	}
 	ctx := toulmin.NewContext()
@@ -51,7 +51,7 @@ func TestValidateClaimsRejects(t *testing.T) {
 		{toulmin.InSpec{Name: "tokeninfo", Value: validInfo()}},
 		{toulmin.InSpec{Name: "tokeninfo", Value: "x"}, toulmin.InSpec{Name: "client-id-env", Value: "X"}},
 	} {
-		if err := ValidateClaims(ctx, backing); err == nil || statusOf(err) != 0 {
+		if err := ValidateClaims(ctx, backing); err == nil || rejected(err) {
 			t.Fatalf("input error must be a plain error, got %v", err)
 		}
 	}

@@ -1,5 +1,5 @@
 //ff:func feature=file type=util control=iteration dimension=1
-//ff:what TestWrapNotFound — fs.ErrNotExist, S3 NoSuchKey and S3 404 become 404 ServiceError; other errors pass through
+//ff:what TestWrapNotFound — fs.ErrNotExist, S3 NoSuchKey and S3 404 become not_found ServiceError; other errors pass through
 package file
 
 import (
@@ -42,7 +42,7 @@ func TestWrapNotFound(t *testing.T) {
 	for _, err := range []error{fmt.Errorf("open: %w", fs.ErrNotExist), noSuchKey, &types.NoSuchKey{}, s3Err("gone")} {
 		var se *toulminerrors.ServiceError
 		got := wrapNotFound(err)
-		if !errors.As(got, &se) || se.Status != 404 || se.Code != "not_found" || !errors.Is(got, err) {
+		if !errors.As(got, &se) || se.Status != 0 || se.Code != "not_found" || !errors.Is(got, err) {
 			t.Fatalf("wrapNotFound(%v) = %v", err, got)
 		}
 	}

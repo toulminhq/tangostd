@@ -1,5 +1,5 @@
 //ff:func feature=file type=util control=sequence
-//ff:what TestOpenLocalRoot — 루트 밖 키는 400, create면 루트를 만들고(실패는 그대로), 없는 루트는 OpenRoot 오류, 정상이면 루트와 OS 꼴 키
+//ff:what TestOpenLocalRoot — 루트 밖 키는 bad_request, create면 루트를 만들고(실패는 그대로), 없는 루트는 OpenRoot 오류, 정상이면 루트와 OS 꼴 키
 package file
 
 import (
@@ -18,8 +18,8 @@ func TestOpenLocalRoot(t *testing.T) {
 
 	_, _, err := openLocalRoot(dir, "../x", false)
 	var se *toulminerrors.ServiceError
-	if !stderrors.As(err, &se) || se.Status != 400 {
-		t.Fatalf("key out of the root: got %v, want a 400 ServiceError", err)
+	if !stderrors.As(err, &se) || se.Status != 0 || se.Code != "bad_request" {
+		t.Fatalf("key out of the root: got %v, want a bad_request ServiceError", err)
 	}
 
 	blocker := filepath.Join(dir, "file")

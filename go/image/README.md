@@ -15,7 +15,7 @@
 
 이미지 처리는 [`github.com/disintegration/imaging`](https://github.com/disintegration/imaging)을 쓴다. 흐름:
 
-1. `image.DecodeConfig`로 헤더의 크기를 먼저 읽어 4천만 픽셀(`maxPixels`)을 넘으면 디코드하지 않고 413 `*errors.ServiceError`를 돌려준다(압축 폭탄 방어). 그다음 `imaging.Decode` — PNG/JPEG/GIF 등 포맷 자동 감지
+1. `image.DecodeConfig`로 헤더의 크기를 먼저 읽어 4천만 픽셀(`maxPixels`)을 넘으면 디코드하지 않고 payload_too_large `*errors.ServiceError`를 돌려준다(압축 폭탄 방어). 그다음 `imaging.Decode` — PNG/JPEG/GIF 등 포맷 자동 감지
 2. `imaging.Fill(src, W, H, imaging.Center, imaging.Lanczos)` — 비율을 지키며 중앙 기준 크롭·리사이즈
 3. `imaging.Encode(..., imaging.PNG)` — 항상 PNG로 출력
 

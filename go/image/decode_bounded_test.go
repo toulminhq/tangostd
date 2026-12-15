@@ -1,5 +1,5 @@
 //ff:func feature=image type=util control=iteration dimension=1
-//ff:what TestDecodeBounded — 상한을 넘는 크기를 선언한 이미지는 디코드 전에 413, 상한 안 이미지는 그대로 디코드한다
+//ff:what TestDecodeBounded — 상한을 넘는 크기를 선언한 이미지는 디코드 전에 payload_too_large, 상한 안 이미지는 그대로 디코드한다
 package image
 
 import (
@@ -18,7 +18,7 @@ func TestDecodeBounded(t *testing.T) {
 	for _, fn := range []func(toulmin.Context, toulmin.Backing) error{Thumbnail, OgImage} {
 		err := fn(toulmin.NewContext(), toulmin.Backing{toulmin.InSpec{Name: "data", Value: bomb}, toulmin.OutSpec{Name: "data", Path: []string{"out"}}})
 		var se *toulminerrors.ServiceError
-		if !errors.As(err, &se) || se.Status != 413 {
+		if !errors.As(err, &se) || se.Status != 0 || se.Code != "payload_too_large" {
 			t.Fatalf("bomb: %v", err)
 		}
 	}

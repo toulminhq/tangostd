@@ -8,9 +8,9 @@ import (
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
-// Download is the file-download do (@func download, @error 404): it reads
+// Download is the file-download do (@func download): it reads
 // key from the FileModel set by Init and writes the content as a string to
-// the "body" output. A missing file is returned as a 404 *errors.ServiceError
+// the "body" output. A missing file is returned as a not_found *errors.ServiceError
 // (code "not_found") wrapping the backend's error; any other I/O failure is
 // returned as the backend's error. Calling it before Init is an error.
 func Download(ctx toulmin.Context, backing toulmin.Backing) error {

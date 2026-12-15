@@ -1,5 +1,5 @@
 //ff:func feature=image type=util control=sequence
-//ff:what decodeBounded — 헤더로 크기를 먼저 읽고 픽셀 수가 상한을 넘으면 413, 아니면 이미지를 디코드한다
+//ff:what decodeBounded — 헤더로 크기를 먼저 읽고 픽셀 수가 상한을 넘으면 payload_too_large, 아니면 이미지를 디코드한다
 package image
 
 import (
@@ -18,7 +18,7 @@ import (
 const maxPixels = 40_000_000
 
 // decodeBounded reads the image header first (image.DecodeConfig) and
-// refuses an image over maxPixels with a 413 ServiceError before any pixel
+// refuses an image over maxPixels with a payload_too_large ServiceError before any pixel
 // is decoded; otherwise it decodes data with imaging.Decode.
 func decodeBounded(data []byte) (stdimage.Image, error) {
 	cfg, _, err := stdimage.DecodeConfig(bytes.NewReader(data))
@@ -26,8 +26,7 @@ func decodeBounded(data []byte) (stdimage.Image, error) {
 		return nil, err
 	}
 	if px := int64(cfg.Width) * int64(cfg.Height); px > maxPixels {
-		return nil, toulminerrors.Wrap(413, "payload_too_large", "image too large",
-			fmt.Errorf("image: %dx%d is %d pixels, over %d", cfg.Width, cfg.Height, px, maxPixels))
+		return nil, &toulminerrors.ServiceError{Code: "payload_too_large", Message: "image too large", Cause: fmt.Errorf("image: %dx%d is %d pixels, over %d", cfg.Width, cfg.Height, px, maxPixels)}
 	}
 	return imaging.Decode(bytes.NewReader(data))
 }

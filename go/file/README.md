@@ -13,16 +13,16 @@ TANGO 문서는 `Funcs`에 등록된 do `Upload`·`Download`·`Delete`를 부른
 | 이름 | in | out | 설명 |
 |---|---|---|---|
 | `Upload` | `key: string`, `body: string` | `key: string` | `body`를 `key`에 저장하고 `key`를 그대로 내보낸다 |
-| `Download` | `key: string` | `body: string` | `key`의 내용을 문자열로 내보낸다. 원본 `@error 404`: 파일/객체가 없으면 404 `*errors.ServiceError`(아래)를 돌려준다 |
+| `Download` | `key: string` | `body: string` | `key`의 내용을 문자열로 내보낸다. 파일/객체가 없으면 not_found `*errors.ServiceError`(아래)를 돌려준다 |
 | `Delete` | `key: string` | — | `key`를 지운다. 이미 없는 파일이면 성공(HTTP 204) |
 
 오류: 입력이 없거나 타입이 틀리면 오류. `Init` 전에(또는 `Init(nil)` 뒤에) 부르면 panic 대신 오류 `"file: model not configured (call file.Init first)"`. 백엔드 실패(디렉터리 생성, S3 PutObject/GetObject/DeleteObject 실패, 읽기 실패)는 그대로 전파. 단 삭제에서 없는 파일(로컬 `fs.ErrNotExist`, S3 NoSuchKey·404)은 오류가 아니다(`FileModel.Delete`도 같다). out 경로가 잘못되면 `backing.Set`의 오류.
 
-`Download`의 "없음": 백엔드가 파일/객체가 없다고 알리면(로컬 `errors.Is(err, fs.ErrNotExist)`, S3 `*types.NoSuchKey` 또는 HTTP 404 응답 오류 — S3 `GetObject`는 없는 키에 404를 준다) `tangostd/errors`의 `Wrap(404, "not_found", "file not found", err)`로 감싸 돌려준다. 원래 오류는 `Cause`로 남아 `errors.Is`/`errors.As`로 닿는다. 다른 오류는 그대로다.
+`Download`의 "없음": 백엔드가 파일/객체가 없다고 알리면(로컬 `errors.Is(err, fs.ErrNotExist)`, S3 `*types.NoSuchKey` 또는 HTTP 404 응답 오류 — S3 `GetObject`는 없는 키에 404를 준다) `tangostd/errors`의 `ServiceError{Code: "not_found", Cause: err}`로 감싸 돌려준다. 원래 오류는 `Cause`로 남아 `errors.Is`/`errors.As`로 닿는다. 다른 오류는 그대로다.
 
 ```go
 var se *errors.ServiceError // github.com/toulminhq/tangostd/go/errors
-if err := file.Download(ctx, backing); stderrors.As(err, &se) && se.Status == 404 {
+if err := file.Download(ctx, backing); stderrors.As(err, &se) && se.Code == "not_found" {
     // 없음
 }
 ```
@@ -47,9 +47,9 @@ if err := file.Download(ctx, backing); stderrors.As(err, &se) && se.Status == 40
 ### Local (`NewLocalFile`)
 
 - 루트 디렉터리 `root` 아래 `key` 경로에 파일을 저장한다. 경로는 `os.Root`로 풀어서 루트 밖으로 나갈 수 없다.
-- `key`는 루트 아래 상대 경로여야 한다(`filepath.IsLocal`). 절대 경로·`..`로 루트를 벗어나는 키·빈 키는 400 `*errors.ServiceError`다. 루트 안의 심볼릭 링크가 루트 밖을 가리켜도 오류다.
+- `key`는 루트 아래 상대 경로여야 한다(`filepath.IsLocal`). 절대 경로·`..`로 루트를 벗어나는 키·빈 키는 bad_request `*errors.ServiceError`다. 루트 안의 심볼릭 링크가 루트 밖을 가리켜도 오류다.
 - Upload 시 루트와 중첩 디렉터리를 `0o755`로 자동 생성한다(`a/b/c/d.txt` 허용).
-- Download는 `Root.Open`, Delete는 `Root.Remove`를 쓴다. 루트가 없으면 Download는 404, Delete는 성공이다.
+- Download는 `Root.Open`, Delete는 `Root.Remove`를 쓴다. 루트가 없으면 Download는 not_found, Delete는 성공이다.
 
 ### S3 (`NewS3File`)
 
