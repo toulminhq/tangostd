@@ -5,6 +5,21 @@ package diagnostic
 import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 var Funcs = toulmin.Registry{
+	"Report": {Fn: Report, Usage: `
+in:
+  format: any
+  findings: any
+  level: any
+out:
+  count: any
+`},
+	"Begin": {Fn: Begin, Usage: `
+in:
+  catalog: any
+out:
+  codes: any
+  findings: any
+`},
 	"FromJudgment": {Fn: FromJudgment, Usage: `
 in:
   result: any
