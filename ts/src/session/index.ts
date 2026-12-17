@@ -1,7 +1,6 @@
 import { arg, FuncKind, specsSet, type Context, type Registry, type Specs } from "toulmin";
 import { tInt64, tString } from "../internal/check.js";
 import { stringValue } from "../internal/cache-decode.js";
-import { newError } from "../errors/index.js";
 import { requireModel } from "./model.js";
 
 export {
@@ -30,19 +29,14 @@ export async function Set(ctx: Context, specs: Specs): Promise<void> {
   await model.set(key, value, ttl * 1000);
 }
 
-/**
- * Get reads key from the package model (see init) and writes the stored
- * string, decoded back from the model's JSON, to the output value. A missing
- * or expired key throws a 404 ServiceError (code "not_found") and writes
- * nothing. A missing or mistyped input, a stored value that is not a string,
- * or a model failure throws. Calling it before init throws.
- */
+/** Get differentiates a missing or expired key from a stored empty string via found. */
 export async function Get(ctx: Context, specs: Specs): Promise<void> {
   const key = arg(ctx, specs, "key", tString);
   const model = requireModel();
   const r = await model.get(key);
-  if (!r.found) throw newError(404, "not_found", "session not found");
-  specsSet(specs, ctx, "value", stringValue(r.value));
+  const value = r.found ? stringValue(r.value) : "";
+  specsSet(specs, ctx, "found", r.found);
+  specsSet(specs, ctx, "value", value);
 }
 
 /**
@@ -75,6 +69,7 @@ in:
 in:
   key: string
 out:
+  found: bool
   value: string
 `,
   },

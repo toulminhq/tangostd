@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { newContext, registryCheck, InSpec, type Context, type Specs } from "toulmin";
+import { newContext, registryCheck, OutSpec, InSpec, type Context, type Specs } from "toulmin";
 import {
-  Funcs, HasCoupon, IsMemberLevel, HasActivePromotion, IsAlreadyDiscounted, IsBulkOrder,
+  Funcs, CalculateDiscount, SumDiscounts, CapDiscount, HasCoupon, IsMemberLevel, HasActivePromotion, IsAlreadyDiscounted, IsBulkOrder,
   DiscountSpec, MemberSpec, BulkOrderSpec,
 } from "../../src/price/index.js";
 import { discountArg, numArg } from "../../src/price/args.js";
@@ -187,4 +187,26 @@ describe("price rules", () => {
     expect(() => new BulkOrderSpec(-1).validate()).toThrow();
     expect(() => new BulkOrderSpec(5).validate()).not.toThrow();
   });
+});
+
+it("calculates, clears, sums and caps discounts", () => {
+  const ctx = newContext();
+  const out = (name: string) => new OutSpec({ name, path: [name] });
+  const base = inp("base-price", 100);
+  const spec = new DiscountSpec({ rate: .2, fixed: 5, max: 22 });
+  CalculateDiscount(ctx, [base, inp("discount", spec), out("item")]);
+  const first = ctx.get("item");
+  expect(first).toEqual({ amount: 22, discount: spec });
+  CalculateDiscount(ctx, [base, inp("discount", null), out("item")]);
+  expect(ctx.get("item")).toBeNull();
+  SumDiscounts(ctx, [inp("items", [first, null, first]), out("total"), out("applied")]);
+  expect(ctx.get("total")).toBe(44);
+  expect(ctx.get("applied")).toEqual([spec, spec]);
+  CapDiscount(ctx, [base, path("total", "total"), inp("cap", 30), out("final"), out("discount")]);
+  expect(ctx.get("final")).toBe(70);
+  expect(ctx.get("discount")).toBe(30);
+  CapDiscount(ctx, [base, inp("total", 110), inp("cap", 0), out("final")]);
+  expect(ctx.get("final")).toBe(0);
+  expect(() => CalculateDiscount(ctx, [base, inp("discount", new DiscountSpec({ rate: NaN }))])).toThrow();
+  expect(() => SumDiscounts(ctx, [inp("items", [false])])).toThrow();
 });

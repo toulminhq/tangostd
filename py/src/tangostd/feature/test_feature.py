@@ -2,14 +2,9 @@ import math
 import os
 
 import pytest
-from toulmin import Graph, InSpec, MapContext, Specs
+from toulmin import InSpec, MapContext, Specs
 
-from tangostd.feature import (
-    AttributeSpec, Funcs, PercentageSpec, RegionSpec, UserContext, has_attribute,
-    is_beta_user, is_internal_staff, is_legacy_browser, is_region, is_user_in_percentage,
-    new_flags,
-)
-from tangostd.feature.flags import _build_feature_context
+from tangostd.feature import AttributeSpec, Funcs, PercentageSpec, RegionSpec, has_attribute, is_beta_user, is_internal_staff, is_legacy_browser, is_region, is_user_in_percentage
 from tangostd.feature.util import _arg_num, _hash_percentage, _spec_of
 
 
@@ -30,27 +25,6 @@ def _ctx(**kv):
 
 def _err(ev):
     return isinstance(ev, Exception)
-
-
-def _cycle_graph(name):
-    def cycle_a(ctx, specs) -> tuple[float, object]:
-        return 1, None
-
-    def cycle_b(ctx, specs) -> tuple[float, object]:
-        return 1, None
-
-    g = Graph(name)
-    a = g.rule(cycle_a)
-    b = g.counter(cycle_b)
-    b.attacks(a)
-    a.attacks(b)
-    return g
-
-
-def _beta_graph(name):
-    g = Graph(name)
-    g.rule(is_beta_user).with_spec(_p("beta", "attributes", "beta"))
-    return g
 
 
 def test_funcs():
@@ -197,97 +171,6 @@ def test_specs():
     AttributeSpec(key="beta", value=True).validate()
     PercentageSpec(percentage=0.5).validate()
     RegionSpec(region="KR").validate()
-
-
-def test_build_feature_context():
-    uc = UserContext(user="someUser", id="u-1", region="KR", attributes={"beta": True})
-    ctx = _build_feature_context("myFeature", uc)
-    assert ctx.get("featureName") == "myFeature"
-    assert ctx.get("user") == "someUser"
-    assert ctx.get("id") == "u-1"
-    assert ctx.get("region") == "KR"
-    assert ctx.get("attributes") == {"beta": True}
-
-
-def test_flags_evaluate_trace():
-    flags = new_flags()
-    flags.register("dark-mode", _beta_graph("feature:dark-mode"))
-    r = flags.evaluate_trace("dark-mode", UserContext(attributes={"beta": True}))
-    assert r.enabled and r.trace
-    with pytest.raises(KeyError):
-        flags.evaluate_trace("missing", UserContext())
-    flags.register("cycle", _cycle_graph("feature:cycle"))
-    with pytest.raises(Exception):
-        flags.evaluate_trace("cycle", UserContext())
-    flags.register("empty", Graph("feature:empty"))
-    r = flags.evaluate_trace("empty", UserContext())
-    assert not r.enabled and r.verdict == -1
-    flags.register("dark-mode-off", _beta_graph("feature:dark-mode-off"))
-    assert not flags.evaluate_trace("dark-mode-off", UserContext(attributes={"beta": False})).enabled
-
-
-def test_flags_is_enabled():
-    flags = new_flags()
-    flags.register("dark-mode", _beta_graph("feature:dark-mode"))
-    assert flags.is_enabled("dark-mode", UserContext(attributes={"beta": True}))
-    assert not flags.is_enabled("dark-mode", UserContext(attributes={"beta": False}))
-    with pytest.raises(KeyError):
-        flags.is_enabled("nonexistent", UserContext())
-    flags.register("cycle", _cycle_graph("feature:cycle"))
-    with pytest.raises(Exception):
-        flags.is_enabled("cycle", UserContext())
-    flags.register("empty", Graph("feature:empty"))
-    assert not flags.is_enabled("empty", UserContext())
-
-
-def test_flags_is_enabled_legacy_defeat():
-    flags = new_flags()
-    g = Graph("feature:dark-mode")
-    beta = g.rule(is_beta_user).with_spec(_p("beta", "attributes", "beta"))
-    legacy = g.counter(is_legacy_browser).with_spec(_p("legacy-browser", "attributes", "legacy_browser"))
-    internal = g.except_(is_internal_staff).with_spec(_p("internal", "attributes", "internal"))
-    legacy.attacks(beta)
-    internal.attacks(legacy)
-    flags.register("dark-mode", g)
-    uc = UserContext(attributes={"beta": True, "legacy_browser": True, "internal": True})
-    assert flags.is_enabled("dark-mode", uc)
-
-
-def _two_flags():
-    flags = new_flags()
-    flags.register("a", _beta_graph("feature:a"))
-    g2 = Graph("feature:b")
-    g2.rule(is_region).with_spec(_p("user-region", "region")).with_spec(RegionSpec(region="KR"))
-    flags.register("b", g2)
-    return flags
-
-
-def test_flags_list():
-    assert _two_flags().list(UserContext(region="KR", attributes={"beta": True})) == ["a", "b"]
-    assert _two_flags().list(UserContext(region="US", attributes={"beta": False})) == []
-    assert new_flags().list(UserContext()) == []
-    flags = new_flags()
-    flags.register("cycle", _cycle_graph("feature:cycle"))
-    with pytest.raises(Exception):
-        flags.list(UserContext())
-
-
-def test_flags_percentage_deterministic():
-    flags = new_flags()
-    g = Graph("feature:rollout")
-    g.rule(is_user_in_percentage).with_spec(_p("user-id", "id")).with_spec(PercentageSpec(percentage=0.5))
-    flags.register("rollout", g)
-    uc = UserContext(id="user-42")
-    assert flags.is_enabled("rollout", uc) == flags.is_enabled("rollout", uc)
-
-
-def test_flags_register():
-    flags = new_flags()
-    g1, g2 = Graph("feature:a-v1"), Graph("feature:a-v2")
-    flags.register("a", g1)
-    assert flags.order == ["a"] and flags.features["a"] is g1
-    flags.register("a", g2)
-    assert flags.order == ["a"] and flags.features["a"] is g2
 
 
 def test_hash_percentage():

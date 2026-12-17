@@ -15,12 +15,8 @@ pub(super) fn read_cookie(
     ctx: &dyn Context,
     specs: &[Rc<dyn Spec>],
 ) -> Result<Cookie, Box<dyn Error>> {
-    let name: String = arg(ctx, specs, "name")?;
-    if name.is_empty() {
-        return Err("response: Cookie: name is empty".into());
-    }
-    let [value, path, domain, same_site] =
-        opt_strings(ctx, specs, ["value", "path", "domain", "same-site"])?;
+    let (name, path, domain) = cookie_scope(ctx, specs, "Cookie")?;
+    let [value, same_site] = opt_strings(ctx, specs, ["value", "same-site"])?;
     let max_age: i64 = opt_arg(ctx, specs, "max-age")?;
     let secure = opt_bool(ctx, specs, "secure", true)?;
     let http_only = opt_bool(ctx, specs, "http-only", true)?;
@@ -31,11 +27,28 @@ pub(super) fn read_cookie(
     Ok(Cookie {
         name,
         value,
-        path: if path.is_empty() { "/".into() } else { path },
+        path,
         domain,
         max_age,
         secure,
         http_only,
         same_site,
     })
+}
+
+pub(super) fn cookie_scope(
+    ctx: &dyn Context,
+    specs: &[Rc<dyn Spec>],
+    op: &str,
+) -> Result<(String, String, String), Box<dyn Error>> {
+    let name: String = arg(ctx, specs, "name")?;
+    if name.is_empty() {
+        return Err(format!("response: {op}: name is empty").into());
+    }
+    let [path, domain] = opt_strings(ctx, specs, ["path", "domain"])?;
+    Ok((
+        name,
+        if path.is_empty() { "/".into() } else { path },
+        domain,
+    ))
 }

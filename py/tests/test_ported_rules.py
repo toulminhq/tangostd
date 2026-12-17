@@ -1,6 +1,5 @@
-from toulmin import MapContext, Specs, InSpec, EvalResult
+from toulmin import MapContext, Specs, InSpec
 from tangostd import authz, expression
-from tangostd._verdict import minimum
 
 
 def inputs(**kwargs):
@@ -23,9 +22,6 @@ def test_collection_questions():
         c, inputs(items=[2, 1], do=lambda ctx, b: seen.append(b.get(ctx, "item")[0]))
     )
     assert seen == [2, 1]
-    assert minimum(
-        [EvalResult(verdict=0.8, trace=[1]), EvalResult(verdict=0, trace=[2])]
-    ) == (0, [1, 2])
 
 
 def test_policy(monkeypatch):

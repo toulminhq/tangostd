@@ -2,7 +2,6 @@
 #include "session_internal.h"
 
 #include <stdlib.h>
-#include <tangostd/errors.h>
 
 #include "../internal/internal.h"
 
@@ -60,12 +59,8 @@ toulmin_error *tangostd_session_get(toulmin_context *ctx, toulmin_spec *const *s
         toulmin_value_release(v);
         return err;
     }
-    if (!found) {
-        tangostd_service_error *se = tangostd_errors_new(404, "not_found", "session not found");
-        return se ? &se->base : toulmin_errorf("out of memory");
-    }
     /* null은 Go에서 string을 바꾸지 않는다(빈 문자열로 남는다) */
-    if (toulmin_value_is_nil(v)) {
+    if (!found || toulmin_value_is_nil(v)) {
         toulmin_value_release(v);
         v = toulmin_value_string("");
     } else if (toulmin_value_kind_of(v) != TOULMIN_VALUE_STRING) {
@@ -74,6 +69,11 @@ toulmin_error *tangostd_session_get(toulmin_context *ctx, toulmin_spec *const *s
         return err;
     }
     if (!v) return toulmin_errorf("out of memory");
+    err = toulmin_specs_set(ctx, specs, n_specs, "found", toulmin_value_bool(found));
+    if (err) {
+        toulmin_value_release(v);
+        return err;
+    }
     return toulmin_specs_set(ctx, specs, n_specs, "value", v);
 }
 

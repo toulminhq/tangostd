@@ -3,10 +3,9 @@ use std::collections::HashMap;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{Context, Graph, InSpec, MapContext, Spec};
+use toulmin::{Context, InSpec, MapContext, Spec};
 
 use super::arg_num::arg_num;
-use super::build_moderate_context::{author_fields, build_moderate_context, channel_fields};
 use super::classify::classify;
 use super::spec_of::spec_of;
 use super::*;
@@ -148,43 +147,6 @@ fn test_non_finite() {
     assert!(v == -1.0 && is_err(&ev), "+Inf trust score");
     let (v, _) = is_trusted_user(&ctx, &[lit("trust-score", 0.9), lit("min-score", 0.5)]).unwrap();
     assert_eq!(v, 1.0, "trusted");
-}
-
-/// rule_contains_*_test.go 공통: 임계값 위(spec), 임계값(입력 classifier), 분류기 없음.
-fn check_contains_rule(rule: RuleFn, category: &str, th: f64) {
-    let ctx = MapContext::new();
-    let body = || lit("body", "text".to_string());
-    let above = th + 0.01;
-    let (v, ev) = rule(&ctx, &[body(), cspec(category, above)]).unwrap();
-    assert!(
-        v == 1.0 && ev_f64(&ev) == Some(above),
-        "{category} above: {v}"
-    );
-    let (v, ev) = rule(&ctx, &[lit("classifier", mock(category, th)), body()]).unwrap();
-    assert!(
-        v == -1.0 && ev_f64(&ev) == Some(th),
-        "{category} at threshold: {v}"
-    );
-    let (v, ev) = rule(&ctx, &[body()]).unwrap();
-    assert!(v == -1.0 && is_err(&ev), "{category} no classifier");
-}
-
-// rule_contains_hate_speech_test.go
-#[test]
-fn test_contains_hate_speech_rule() {
-    check_contains_rule(contains_hate_speech, "hate_speech", 0.8);
-}
-
-// rule_contains_nsfw_test.go
-#[test]
-fn test_contains_nsfw_rule() {
-    check_contains_rule(contains_nsfw, "nsfw", 0.8);
-}
-
-// rule_contains_spam_test.go
-#[test]
-fn test_contains_spam_rule() {
-    check_contains_rule(contains_spam, "spam", 0.7);
 }
 
 fn min_posts(n: i64) -> Rc<dyn Spec> {
@@ -342,55 +304,6 @@ fn test_spec_of() {
     assert!(spec_of::<TrustScoreSpec>(&[]).is_none());
 }
 
-// test_build_moderate_context_test.go: author·channel은 Go 필드 이름 map이다.
-#[test]
-fn test_build_moderate_context() {
-    let content = Content {
-        body: "hello world".into(),
-        media_urls: vec!["http://example.com/a.png".into()],
-        content_type: "text".into(),
-        metadata: AnyMap::from([("lang".to_string(), rc("en".to_string()))]),
-    };
-    let author = Author {
-        id: "u1".into(),
-        verified: true,
-        post_count: 5,
-        trust_score: 0.8,
-    };
-    let channel = Channel {
-        id: "c1".into(),
-        r#type: "public".into(),
-        age_gated: false,
-    };
-    let cc = ContentContext {
-        author: Some(author),
-        channel: Some(channel),
-        metadata: AnyMap::from([("source".to_string(), rc("web".to_string()))]),
-    };
-    let ctx = build_moderate_context(&content, &cc);
-    let get = |k: &str| ctx.get(k).unwrap_or_else(|| panic!("{k} not set"));
-    assert_eq!(get("body").downcast_ref::<String>().unwrap(), "hello world");
-    assert!(get("mediaURLs").downcast_ref::<Vec<String>>().is_some());
-    assert_eq!(get("contentType").downcast_ref::<String>().unwrap(), "text");
-    assert!(get("contentMetadata").downcast_ref::<AnyMap>().is_some());
-    let a = get("author");
-    let a = a.downcast_ref::<AnyMap>().unwrap();
-    assert_eq!(a["ID"].downcast_ref::<String>().unwrap(), "u1");
-    assert!(*a["Verified"].downcast_ref::<bool>().unwrap());
-    assert_eq!(*a["PostCount"].downcast_ref::<i64>().unwrap(), 5);
-    assert_eq!(*a["TrustScore"].downcast_ref::<f64>().unwrap(), 0.8);
-    let c = get("channel");
-    let c = c.downcast_ref::<AnyMap>().unwrap();
-    assert_eq!(c["ID"].downcast_ref::<String>().unwrap(), "c1");
-    assert_eq!(c["Type"].downcast_ref::<String>().unwrap(), "public");
-    assert!(!*c["AgeGated"].downcast_ref::<bool>().unwrap());
-    assert!(get("metadata").downcast_ref::<AnyMap>().is_some());
-    // nil 작성자·채널은 nil이다.
-    let ctx = build_moderate_context(&content, &ContentContext::default());
-    assert!(ctx.get("author").unwrap().is::<()>());
-    assert!(ctx.get("channel").unwrap().is::<()>());
-}
-
 // test_classifier_spec_name_test.go
 #[test]
 fn test_classifier_spec_spec_name() {
@@ -408,45 +321,6 @@ fn test_classifier_spec_validate() {
         classifier: Some(Rc::new(MockClassifier::default())),
     };
     assert!(ok.validate().is_ok());
-}
-
-/// test_contains_*_branches_test.go, test_contains_*_test.go 공통.
-fn check_contains_branches(rule: RuleFn, category: &str, high: f64) {
-    let body = || pin("body", &["body"]);
-    let text = || ctx_of(vec![("body", rc("test".to_string()))]);
-    let (v, ev) = rule(&text(), &[body()]).unwrap();
-    assert!(v == -1.0 && is_err(&ev), "{category} NoClassifier");
-    let ctx = ctx_of(vec![("body", rc(123isize))]);
-    let (v, ev) = rule(&ctx, &[body(), cspec(category, high)]).unwrap();
-    assert!(v == -1.0 && is_err(&ev), "{category} NonStringBody");
-    assert_eq!(
-        rule(&text(), &[body(), cspec(category, 0.2)]).unwrap().0,
-        -1.0,
-        "{category} BelowThreshold"
-    );
-    assert_eq!(
-        rule(&text(), &[body(), cspec(category, high)]).unwrap().0,
-        1.0,
-        "{category} above"
-    );
-}
-
-// test_contains_hate_speech_branches_test.go, test_contains_hate_speech_test.go
-#[test]
-fn test_contains_hate_speech_branches() {
-    check_contains_branches(contains_hate_speech, "hate_speech", 0.95);
-}
-
-// test_contains_nsfw_branches_test.go, test_contains_nsfw_test.go
-#[test]
-fn test_contains_nsfw_branches() {
-    check_contains_branches(contains_nsfw, "nsfw", 0.95);
-}
-
-// test_contains_spam_branches_test.go, test_contains_spam_test.go
-#[test]
-fn test_contains_spam_branches() {
-    check_contains_branches(contains_spam, "spam", 0.9);
 }
 
 // test_has_min_posts_branches_test.go
@@ -593,198 +467,6 @@ fn test_min_posts_spec_validate() {
     assert!(MinPostsSpec { min_posts: 5 }.validate().is_ok());
 }
 
-fn verified_cc(r#type: &str) -> ContentContext {
-    ContentContext {
-        author: Some(Author {
-            verified: true,
-            ..Default::default()
-        }),
-        channel: Some(Channel {
-            r#type: r#type.into(),
-            ..Default::default()
-        }),
-        ..Default::default()
-    }
-}
-
-fn hello() -> Content {
-    Content {
-        body: "hello".into(),
-        ..Default::default()
-    }
-}
-
-fn add_verified(g: &Graph) -> toulmin::Rule {
-    g.rule(is_verified_user)
-        .unwrap()
-        .with_spec(p("verified", &["author", "Verified"]))
-        .unwrap()
-}
-
-// test_review_allow_test.go
-#[test]
-fn test_review_allow() {
-    let g = Graph::new("test:allow");
-    add_verified(&g);
-    let result = new_moderator(g)
-        .review(&hello(), &verified_cc("general"))
-        .unwrap();
-    assert_eq!(result.action, Action::Allow, "got {}", result.action);
-}
-
-fn hate_graph(name: &str) -> (Graph, toulmin::Rule) {
-    let g = Graph::new(name);
-    let verified = add_verified(&g);
-    let hate = g
-        .counter(contains_hate_speech)
-        .unwrap()
-        .with_spec(p("body", &["body"]))
-        .unwrap()
-        .with_spec(ClassifierSpec {
-            classifier: Some(mock("hate_speech", 0.95)),
-        })
-        .unwrap();
-    hate.attacks(&verified).unwrap();
-    (g, hate)
-}
-
-// test_review_block_test.go
-#[test]
-fn test_review_block() {
-    let (g, _) = hate_graph("test:block");
-    let content = Content {
-        body: "hate content".into(),
-        ..Default::default()
-    };
-    let result = new_moderator(g)
-        .review(&content, &verified_cc("general"))
-        .unwrap();
-    assert_eq!(result.action, Action::Block, "got {}", result.action);
-}
-
-fn cycle_a(
-    _: &dyn Context,
-    _: &[Rc<dyn Spec>],
-) -> Result<(f64, Option<Rc<dyn Any>>), Box<dyn Error>> {
-    Ok((1.0, None))
-}
-
-fn cycle_b(
-    _: &dyn Context,
-    _: &[Rc<dyn Spec>],
-) -> Result<(f64, Option<Rc<dyn Any>>), Box<dyn Error>> {
-    Ok((1.0, None))
-}
-
-fn empty_cc() -> ContentContext {
-    ContentContext {
-        author: Some(Author::default()),
-        channel: Some(Channel::default()),
-        ..Default::default()
-    }
-}
-
-// test_review_branches_test.go
-#[test]
-fn test_review_branches() {
-    // Error
-    let g = Graph::new("test:cycle");
-    let a = g.rule(cycle_a).unwrap();
-    let b = g.counter(cycle_b).unwrap();
-    b.attacks(&a).unwrap();
-    a.attacks(&b).unwrap();
-    assert!(
-        new_moderator(g).review(&hello(), &empty_cc()).is_err(),
-        "cyclic defeat graph"
-    );
-    // EmptyGraph
-    let result = new_moderator(Graph::new("test:empty"))
-        .review(&hello(), &empty_cc())
-        .unwrap();
-    assert_eq!(result.action, Action::Block);
-    assert!(!result.allowed);
-    assert_eq!(result.verdict, -1.0);
-    // Flag
-    let g = Graph::new("test:flag");
-    add_verified(&g).qualifier(0.6).unwrap();
-    let result = new_moderator(g)
-        .review(&hello(), &verified_cc("general"))
-        .unwrap();
-    assert_eq!(result.action, Action::Flag, "got {}", result.action);
-    assert!(!result.allowed);
-}
-
-// test_review_news_defeat_test.go
-#[test]
-fn test_review_news_defeat() {
-    let (g, hate) = hate_graph("test:news-defeat");
-    let news = g
-        .except(is_news_context)
-        .unwrap()
-        .with_spec(p("channel-type", &["channel", "Type"]))
-        .unwrap();
-    news.attacks(&hate).unwrap();
-    let content = Content {
-        body: "news quote with hate speech".into(),
-        ..Default::default()
-    };
-    let result = new_moderator(g)
-        .review(&content, &verified_cc("news"))
-        .unwrap();
-    assert_ne!(result.action, Action::Block, "news defeats hate");
-}
-
-// test_review_spam_trusted_defeat_test.go
-#[test]
-fn test_review_spam_trusted_defeat() {
-    let g = Graph::new("test:trusted-defeat");
-    let verified = add_verified(&g);
-    let spam = g
-        .counter(contains_spam)
-        .unwrap()
-        .with_spec(p("body", &["body"]))
-        .unwrap()
-        .with_spec(ClassifierSpec {
-            classifier: Some(mock("spam", 0.9)),
-        })
-        .unwrap();
-    let trusted = g
-        .except(is_trusted_user)
-        .unwrap()
-        .with_spec(p("trust-score", &["author", "TrustScore"]))
-        .unwrap()
-        .with_spec(TrustScoreSpec { min_score: 0.9 })
-        .unwrap();
-    spam.attacks(&verified).unwrap();
-    trusted.attacks(&spam).unwrap();
-    let content = Content {
-        body: "looks like spam".into(),
-        ..Default::default()
-    };
-    let cc = ContentContext {
-        author: Some(Author {
-            verified: true,
-            trust_score: 0.95,
-            ..Default::default()
-        }),
-        channel: Some(Channel::default()),
-        ..Default::default()
-    };
-    let result = new_moderator(g).review(&content, &cc).unwrap();
-    assert_ne!(result.action, Action::Block, "trusted defeats spam");
-}
-
-// test_review_trace_included_test.go
-#[test]
-fn test_review_trace_included() {
-    let g = Graph::new("test:trace");
-    add_verified(&g);
-    let mut cc = verified_cc("");
-    cc.channel = Some(Channel::default());
-    let result = new_moderator(g).review(&hello(), &cc).unwrap();
-    assert!(!result.trace.is_empty());
-}
-
 // test_trust_score_spec_name_test.go
 #[test]
 fn test_trust_score_spec_spec_name() {
@@ -802,10 +484,44 @@ fn test_trust_score_spec_validate() {
     assert!(TrustScoreSpec { min_score: 0.5 }.validate().is_ok());
 }
 
-// Action 문자열 값(Go `Action` 상수).
+/// 작성자를 Go 필드 이름 map으로 바꾼다.
+fn author_fields(a: &Author) -> AnyMap {
+    AnyMap::from([
+        ("ID".to_string(), Rc::new(a.id.clone()) as Rc<dyn Any>),
+        ("Verified".to_string(), Rc::new(a.verified)),
+        ("PostCount".to_string(), Rc::new(a.post_count)),
+        ("TrustScore".to_string(), Rc::new(a.trust_score)),
+    ])
+}
+
+/// 채널을 Go 필드 이름 map으로 바꾼다.
+fn channel_fields(c: &Channel) -> AnyMap {
+    AnyMap::from([
+        ("ID".to_string(), Rc::new(c.id.clone()) as Rc<dyn Any>),
+        ("Type".to_string(), Rc::new(c.r#type.clone())),
+        ("AgeGated".to_string(), Rc::new(c.age_gated)),
+    ])
+}
+
 #[test]
-fn test_action_strings() {
-    assert_eq!(Action::Allow.to_string(), "allow");
-    assert_eq!(Action::Flag.to_string(), "flag");
-    assert_eq!(Action::Block.to_string(), "block");
+fn test_classification_exceeds() {
+    let c = MapContext::new();
+    for (score, want) in [(0.75, -1.), (0.751, 1.), (f64::NAN, -1.)] {
+        let (v, ev) = classification_exceeds(
+            &c,
+            &[
+                lit("category", "custom".to_string()),
+                lit("body", "body".to_string()),
+                lit("threshold", 0.75),
+                cspec("custom", score),
+            ],
+        )
+        .unwrap();
+        assert_eq!(v, want);
+        if score.is_nan() {
+            assert!(is_err(&ev));
+        } else {
+            assert_eq!(ev_f64(&ev), Some(score));
+        }
+    }
 }

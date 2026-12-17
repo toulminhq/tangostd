@@ -7,7 +7,6 @@ from toulmin import InSpec, MapContext, OutSpec, Specs
 from tangostd.session import Funcs, delete, get, init, new_memory_session, set
 from tangostd.session import default_model
 from tangostd.session.require_model import _require_model
-from tangostd.errors import ServiceError
 
 
 class ErrModel:
@@ -58,17 +57,11 @@ def test_get():
     m.set("old", "v", -1)
     m.set("obj", {"a": 1}, 60)
     out = OutSpec("value", ["stored"])
-    for key, want, written, not_found in [("live", "v", True, False), ("blank", "", True, False),
-                                          ("old", None, False, True), ("none", None, False, True)]:
-        ctx = MapContext()
-        if not_found:
-            with pytest.raises(ServiceError) as ei:
-                get(ctx, Specs([InSpec("key", value=key), out]))
-            assert ei.value.status == 404 and ei.value.code == "not_found"
-        else:
-            get(ctx, Specs([InSpec("key", value=key), out]))
-        assert ("stored" in ctx._data) is written and ctx.get("stored") == want, key
     ctx = MapContext()
+    for key, want, found in [("live", "v", True), ("old", "", False),
+                             ("blank", "", True), ("none", "", False)]:
+        get(ctx, Specs([InSpec("key", value=key), out, OutSpec("found", ["found"])]))
+        assert ctx.get("stored") == want and ctx.get("found") is found
     key = InSpec("key", value="live")
     with pytest.raises(ValueError):
         get(ctx, Specs([out]))

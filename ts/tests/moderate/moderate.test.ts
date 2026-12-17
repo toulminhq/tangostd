@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { Graph, InSpec, newContext, registryCheck, type Context, type Specs } from "toulmin";
+import { InSpec, newContext, registryCheck, type Context, type Specs } from "toulmin";
 import {
-  ActionAllow, ActionBlock, ActionFlag, Author, Channel, ClassifierSpec, ContainsHateSpeech, ContainsNSFW, ContainsSpam,
+  Author, Channel, ClassifierSpec, ClassificationExceeds,
   Funcs, HasMinPosts, IsAdultChannel, IsEducational, IsNewsContext, IsTrustedUser, IsVerifiedUser, MinPostsSpec,
-  TrustScoreSpec, newModerator, type Classifier,
+  TrustScoreSpec, type Classifier,
 } from "../../src/moderate/index.js";
-import { argNum, buildModerateContext, classify, specOf } from "../../src/moderate/helpers.js";
+import { argNum, classify, specOf } from "../../src/moderate/helpers.js";
 
 // Guard / ExtractFunc (net/http middleware) are not ported, so TestGuard is skipped.
 
@@ -63,11 +63,12 @@ describe("moderate", () => {
     expect(IsTrustedUser(ctx, [inp("trust-score", 0.9), inp("min-score", 0.5)])[0]).toBe(1);
   });
 
-  for (const [name, rule, category, above, limit] of [
-    ["ContainsHateSpeech", ContainsHateSpeech, "hate_speech", 0.81, 0.8],
-    ["ContainsNSFW", ContainsNSFW, "nsfw", 0.81, 0.8],
-    ["ContainsSpam", ContainsSpam, "spam", 0.71, 0.7],
-  ] as [string, RuleFn, string, number, number][]) {
+  for (const [name, category, above, limit] of [
+    ["ContainsHateSpeech", "hate_speech", 0.81, 0.8],
+    ["ContainsNSFW", "nsfw", 0.81, 0.8],
+    ["ContainsSpam", "spam", 0.71, 0.7],
+  ] as [string, string, number, number][]) {
+    const rule: RuleFn = (ctx, specs) => ClassificationExceeds(ctx, [...specs, inp("category", category), inp("threshold", limit)]);
     it(`${name} rule`, () => {
       const ctx = newContext();
       const body = inp("body", "text");
@@ -229,23 +230,6 @@ describe("moderate", () => {
     expect(specOf(null, TrustScoreSpec)).toBeNull();
   });
 
-  it("buildModerateContext", () => {
-    const content = { body: "hello world", mediaURLs: ["http://example.com/a.png"], contentType: "text", metadata: { lang: "en" } };
-    const cc = {
-      author: new Author({ id: "u1", verified: true, postCount: 5, trustScore: 0.8 }),
-      channel: new Channel({ id: "c1", type: "public", ageGated: false }),
-      metadata: { source: "web" },
-    };
-    const ctx = buildModerateContext(content, cc);
-    expect(ctx.get("body")).toBe(content.body);
-    expect(ctx.get("mediaURLs")).toBe(content.mediaURLs);
-    expect(ctx.get("contentType")).toBe(content.contentType);
-    expect(ctx.get("contentMetadata")).toBe(content.metadata);
-    expect(ctx.get("author")).toBe(cc.author);
-    expect(ctx.get("channel")).toBe(cc.channel);
-    expect(ctx.get("metadata")).toBe(cc.metadata);
-  });
-
   it("SpecName and Validate", () => {
     expect(new ClassifierSpec({ classifier: new MockClassifier() }).specName()).toBe("ClassifierSpec");
     expect(() => new ClassifierSpec({ classifier: null }).validate()).toThrow("ClassifierSpec: Classifier must not be nil");
@@ -258,77 +242,5 @@ describe("moderate", () => {
       .toThrow("TrustScoreSpec: MinScore must be between 0 and 1, got -0.100000");
     expect(() => new TrustScoreSpec({ minScore: 1.1 }).validate()).toThrow();
     expect(() => new TrustScoreSpec({ minScore: 0.5 }).validate()).not.toThrow();
-  });
-
-  const verifiedSpec = at("verified", "author", "Verified");
-  const verifiedAuthor = () => ({ author: new Author({ verified: true }), channel: new Channel({ type: "general" }) });
-
-  it("Review allow", () => {
-    const g = new Graph("test:allow");
-    g.rule(IsVerifiedUser).with(verifiedSpec);
-    expect(newModerator(g).review({ body: "hello" }, verifiedAuthor()).action).toBe(ActionAllow);
-  });
-
-  it("Review block", () => {
-    const g = new Graph("test:block");
-    const verified = g.rule(IsVerifiedUser).with(verifiedSpec);
-    const hate = g.counter(ContainsHateSpeech).with(at("body", "body"))
-      .with(new ClassifierSpec({ classifier: mock("hate_speech", 0.95) }));
-    hate.attacks(verified);
-    expect(newModerator(g).review({ body: "hate content" }, verifiedAuthor()).action).toBe(ActionBlock);
-  });
-
-  it("Review branches", () => {
-    const cycleA: RuleFn = () => [1, null];
-    const cycleB: RuleFn = () => [1, null];
-    let g = new Graph("test:cycle");
-    const a = g.rule(cycleA);
-    const b = g.counter(cycleB);
-    b.attacks(a);
-    a.attacks(b);
-    const cc = { author: new Author(), channel: new Channel() };
-    expect(thrown(() => newModerator(g).review({ body: "hello" }, cc))).toBeInstanceOf(Error);
-
-    const empty = newModerator(new Graph("test:empty")).review({ body: "hello" }, cc);
-    expect(empty).toEqual({ allowed: false, verdict: -1, action: ActionBlock, trace: [] });
-
-    g = new Graph("test:flag");
-    g.rule(IsVerifiedUser).with(verifiedSpec).qualifier(0.6);
-    const flag = newModerator(g).review({ body: "hello" }, verifiedAuthor());
-    expect(flag.action).toBe(ActionFlag);
-    expect(flag.allowed).toBe(false);
-  });
-
-  it("Review news defeat", () => {
-    const g = new Graph("test:news-defeat");
-    const verified = g.rule(IsVerifiedUser).with(verifiedSpec);
-    const hate = g.counter(ContainsHateSpeech).with(at("body", "body"))
-      .with(new ClassifierSpec({ classifier: mock("hate_speech", 0.95) }));
-    const news = g.except(IsNewsContext).with(at("channel-type", "channel", "Type"));
-    hate.attacks(verified);
-    news.attacks(hate);
-    const r = newModerator(g).review({ body: "news quote with hate speech" },
-      { author: new Author({ verified: true }), channel: new Channel({ type: "news" }) });
-    expect(r.action).not.toBe(ActionBlock);
-  });
-
-  it("Review spam trusted defeat", () => {
-    const g = new Graph("test:trusted-defeat");
-    const verified = g.rule(IsVerifiedUser).with(verifiedSpec);
-    const spam = g.counter(ContainsSpam).with(at("body", "body")).with(new ClassifierSpec({ classifier: mock("spam", 0.9) }));
-    const trusted = g.except(IsTrustedUser).with(at("trust-score", "author", "TrustScore"))
-      .with(new TrustScoreSpec({ minScore: 0.9 }));
-    spam.attacks(verified);
-    trusted.attacks(spam);
-    const r = newModerator(g).review({ body: "looks like spam" },
-      { author: new Author({ verified: true, trustScore: 0.95 }), channel: new Channel() });
-    expect(r.action).not.toBe(ActionBlock);
-  });
-
-  it("Review trace included", () => {
-    const g = new Graph("test:trace");
-    g.rule(IsVerifiedUser).with(verifiedSpec);
-    const r = newModerator(g).review({ body: "hello" }, { author: new Author({ verified: true }), channel: new Channel() });
-    expect(r.trace.length).toBeGreaterThan(0);
   });
 });

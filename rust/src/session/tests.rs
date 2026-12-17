@@ -6,10 +6,8 @@ use serde_json::{json, Value};
 use toulmin::{Context, MapContext};
 
 use super::default_model::DEFAULT_MODEL;
-use super::memory_session::MemorySession;
 use super::require_model::require_model;
 use super::*;
-use crate::errors::ServiceError;
 use crate::internal::testutil::{lit, out};
 
 /// 패키지 기본 모델을 건드리는 시험을 차례로 돌린다.
@@ -84,31 +82,32 @@ fn test_get() {
     m.set("blank", &s(""), MIN).unwrap();
     m.set("old", &s("v"), Duration::ZERO).unwrap();
     m.set("obj", &json!({"a": 1}), MIN).unwrap();
+    let ctx = MapContext::new();
     for (key, want) in [
         ("live", Some("v")),
         ("blank", Some("")),
         ("old", None),
         ("none", None),
     ] {
-        let ctx = MapContext::new();
-        let res = get(
+        get(
             &ctx,
-            &[lit("key", key.to_string()), out("value", &["stored"])],
+            &[
+                lit("key", key.to_string()),
+                out("value", &["stored"]),
+                out("found", &["present"]),
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            ctx.get("present").unwrap().downcast_ref::<bool>(),
+            Some(&want.is_some()),
+            "{key}"
         );
-        match &res {
-            Ok(()) => assert!(want.is_some(), "{key}: want not_found"),
-            Err(e) => {
-                let se = e.downcast_ref::<ServiceError>().expect("ServiceError");
-                assert!(
-                    want.is_none() && se.status == 404 && se.code == "not_found",
-                    "{key}: {se:?}"
-                );
-            }
-        }
-        let got = ctx
-            .get("stored")
-            .map(|v| v.downcast_ref::<String>().unwrap().clone());
-        assert_eq!(got.as_deref(), want, "{key}");
+        assert_eq!(
+            ctx.get("stored").unwrap().downcast_ref::<String>().unwrap(),
+            want.unwrap_or_default(),
+            "{key}"
+        );
     }
     let ctx = MapContext::new();
     let key = || lit("key", "live".to_string());
@@ -193,9 +192,9 @@ fn test_memory_session_get() {
 
 #[test]
 fn test_memory_session_set() {
-    let m = MemorySession::default();
+    let m = new_memory_session();
     m.set("k", &json!({"a": 1}), MIN).unwrap();
-    assert_eq!(m.store.read().unwrap()["k"].value, r#"{"a":1}"#);
+    assert!(new_memory_session().get("k").unwrap().is_none());
     assert_eq!(m.get("k").unwrap().unwrap()["a"], json!(1));
 }
 

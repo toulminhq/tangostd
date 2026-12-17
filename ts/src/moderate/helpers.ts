@@ -1,9 +1,9 @@
 // Package-internal helpers of moderate (not re-exported from index.ts).
-import { arg, newContext, specsGet, type Context, type Spec, type Specs, type TypeCheck } from "toulmin";
+import { arg, specsGet, type Context, type Spec, type Specs, type TypeCheck } from "toulmin";
 import { tString } from "../internal/check.js";
 import { formatFloat } from "../internal/go-fmt.js";
 import { goTypeName } from "../internal/policy-go-type.js";
-import { ClassifierSpec, type Classifier, type Content, type ContentContext } from "./types.js";
+import { ClassifierSpec, type Classifier } from "./types.js";
 
 /** tClassifier: any object with a predict method (Go: the Classifier interface). */
 export const tClassifier: TypeCheck<Classifier> = {
@@ -48,21 +48,4 @@ export function classify(ctx: Context, specs: Specs, category: string): number {
   const c = cs ? cs.classifier : arg(ctx, specs, "classifier", tClassifier);
   if (c === null) throw new Error("moderate: classifier is nil");
   return c.predict(body, category);
-}
-
-/**
- * buildModerateContext puts a Content and ContentContext into a toulmin
- * Context: body, mediaURLs, contentType, contentMetadata, author, channel,
- * metadata. Absent fields are stored as their zero value (null, "").
- */
-export function buildModerateContext(content: Content, cc: ContentContext): Context {
-  const ctx = newContext();
-  ctx.set("body", content.body ?? "");
-  ctx.set("mediaURLs", content.mediaURLs ?? null);
-  ctx.set("contentType", content.contentType ?? "");
-  ctx.set("contentMetadata", content.metadata ?? null);
-  ctx.set("author", cc.author ?? null);
-  ctx.set("channel", cc.channel ?? null);
-  ctx.set("metadata", cc.metadata ?? null);
-  return ctx;
 }

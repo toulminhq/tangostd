@@ -3,6 +3,9 @@
 
 /* Funcs — price 패키지의 TANGO 호출 함수 */
 static const toulmin_func_entry entries[] = {
+    {"CalculateDiscount", NULL, tangostd_price_calculate_discount, "\nin:\n  base-price: float64\n  discount: \"*DiscountSpec\"\nout:\n  item: map[string]any\n"},
+    {"SumDiscounts", NULL, tangostd_price_sum_discounts, "\nin:\n  items: \"[]any\"\nout:\n  total: float64\n  applied: \"[]*DiscountSpec\"\n"},
+    {"CapDiscount", NULL, tangostd_price_cap_discount, "\nin:\n  base-price: float64\n  total: float64\n  cap: float64\nout:\n  discount: float64\n  final: float64\n"},
     {"HasCoupon", tangostd_price_has_coupon, NULL, "\n"
                                                    "in:\n"
                                                    "  base-price: float64\n"

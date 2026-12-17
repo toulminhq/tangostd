@@ -1,15 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any, Optional, Protocol, runtime_checkable
-
-
-class Action(str, Enum):
-    """검수 결정(Go Action). verdict > 0.3 → ALLOW, 0 < verdict <= 0.3 → FLAG, verdict <= 0 → BLOCK."""
-    ALLOW = "allow"
-    FLAG = "flag"
-    BLOCK = "block"
+from dataclasses import dataclass
+from typing import Optional, Protocol, runtime_checkable
 
 
 @runtime_checkable
@@ -34,32 +26,6 @@ class Channel:
     id: str = ""
     type: str = ""
     age_gated: bool = False
-
-
-@dataclass
-class Content:
-    """검수할 내용(Go Content)."""
-    body: str = ""
-    media_urls: list[str] = field(default_factory=list)
-    content_type: str = ""
-    metadata: Optional[dict[str, Any]] = None
-
-
-@dataclass
-class ContentContext:
-    """요청마다의 검수 사실(Go ContentContext)."""
-    author: Optional[Author] = None
-    channel: Optional[Channel] = None
-    metadata: Optional[dict[str, Any]] = None
-
-
-@dataclass
-class ReviewResult:
-    """검수 결과(Go ReviewResult)."""
-    allowed: bool = False
-    verdict: float = 0.0
-    action: Action = Action.BLOCK
-    trace: list[Any] = field(default_factory=list)
 
 
 @dataclass

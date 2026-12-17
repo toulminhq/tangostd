@@ -87,11 +87,17 @@ static toulmin_status channel_rule(toulmin_context *ctx, toulmin_spec *const *sp
 }
 
 /* score <= threshold → -1, 넘으면 1. 근거는 점수. */
-static toulmin_status classify_rule(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
-                                    const char *category, double threshold, double *out_verdict, void **out_evidence) {
+toulmin_status tangostd_moderate_classification_exceeds(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+                                    void *ud, double *out_verdict, void **out_evidence) {
+    (void)ud;
     *out_evidence = NULL;
-    double score;
-    toulmin_error *err = tangostd__moderate_classify(ctx, specs, n_specs, category, &score);
+    double score, threshold;
+    char *category = NULL;
+    toulmin_error *err = tangostd__moderate_arg_num(ctx, specs, n_specs, "threshold", &threshold);
+    if (!err) err = tangostd__arg_string(ctx, specs, n_specs, "category", &category);
+    if (!err) err = tangostd__moderate_classify(ctx, specs, n_specs, category, &score);
+    free(category);
+    if (!err && !isfinite(score)) err = toulmin_errorf("invalid score");
     if (err) return fail(err, out_verdict, out_evidence);
     *out_verdict = score <= threshold ? -1 : 1;
     *out_evidence = toulmin_value_float(score);
@@ -119,23 +125,6 @@ toulmin_status tangostd_moderate_is_trusted_user(toulmin_context *ctx, toulmin_s
     return TOULMIN_OK;
 }
 
-toulmin_status tangostd_moderate_contains_hate_speech(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
-                                                      void *user_data, double *out_verdict, void **out_evidence) {
-    (void)user_data;
-    return classify_rule(ctx, specs, n_specs, "hate_speech", 0.8, out_verdict, out_evidence);
-}
-
-toulmin_status tangostd_moderate_contains_spam(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
-                                               void *user_data, double *out_verdict, void **out_evidence) {
-    (void)user_data;
-    return classify_rule(ctx, specs, n_specs, "spam", 0.7, out_verdict, out_evidence);
-}
-
-toulmin_status tangostd_moderate_contains_nsfw(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
-                                               void *user_data, double *out_verdict, void **out_evidence) {
-    (void)user_data;
-    return classify_rule(ctx, specs, n_specs, "nsfw", 0.8, out_verdict, out_evidence);
-}
 
 toulmin_status tangostd_moderate_is_news_context(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
                                                  void *user_data, double *out_verdict, void **out_evidence) {

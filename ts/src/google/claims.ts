@@ -155,12 +155,13 @@ export function checkClaims(info: Record<string, unknown> | null, clientID: stri
   ctx.set("tokeninfo", info);
   ctx.set("client-id", clientID);
   ctx.set("now", Math.floor(Date.now() / 1000));
-  const results = claims.graph.evaluate(ctx, { trace: true });
-  if (results.length === 0 || results[0].verdict <= 0) throw firstRebuttal(results[0]?.trace);
+  const results = claims.graph.evaluateTrace(ctx);
+  if (results[0] <= 0) throw firstRebuttal(results[2]);
   const [sub, email] = identityParts(claim(info, "sub"), claim(info, "email"));
-  let name = goTrimSpace(claim(info, "name"));
-  if (name === "") name = email.slice(0, email.lastIndexOf("@"));
-  const runes = [...name];
-  if (runes.length > 100) name = runes.slice(0, 100).join("");
-  return { sub, email, "display-name": name };
+  return { sub, email, "display-name": displayName(claim(info, "name"), email) };
+}
+
+function displayName(name: string, email: string): string {
+  const label = goTrimSpace(name) || email.slice(0, email.lastIndexOf("@"));
+  return [...label].slice(0, 100).join("");
 }

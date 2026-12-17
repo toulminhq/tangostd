@@ -18,6 +18,13 @@ source on the path.
 python -m pytest -q
 ```
 
+## Workflows
+
+Use the shared [TANGO examples](https://github.com/toulminhq/tangobiz/tree/main/tango/bizdemo) for business decisions.
+Each case has a single conclusion. Price calculations use CalculateDiscount,
+SumDiscounts and CapDiscount. ClassificationExceeds takes category and threshold.
+Session Get returns found and value together.
+
 ## Usage
 
 Each Go package is a module of the same name (`tangostd.expression`,

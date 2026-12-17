@@ -2,9 +2,8 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{Context, Graph, InSpec, MapContext, Spec};
+use toulmin::{Context, MapContext, Spec};
 
-use super::build_price_context::build_price_context;
 use super::calc_discount::calc_discount;
 use super::discount_arg::discount_arg;
 use super::num_arg::num_arg;
@@ -44,15 +43,6 @@ fn ev_discount(ev: &Option<Rc<dyn Any>>) -> Option<DiscountSpec> {
     ev.as_ref()
         .and_then(|e| e.downcast_ref::<DiscountSpec>())
         .cloned()
-}
-
-/// 경로 입력 `InSpec{Name, Path: [path]}`(`with_spec`용).
-fn p(name: &str, path: &str) -> InSpec {
-    InSpec {
-        name: name.into(),
-        path: vec![path.into()],
-        ..Default::default()
-    }
 }
 
 fn disc(name: &str, rate: f64, fixed: f64) -> DiscountSpec {
@@ -221,157 +211,6 @@ fn test_num_arg() {
     assert_eq!(
         e.to_string(),
         "price: input \"n\": want a number, got string"
-    );
-}
-
-fn coupon_graph(name: &str, d: DiscountSpec) -> Graph {
-    let g = Graph::new(name);
-    g.rule(has_coupon)
-        .unwrap()
-        .with_spec(p("base-price", "basePrice"))
-        .unwrap()
-        .with_spec(p("coupons", "coupons"))
-        .unwrap()
-        .with_spec(d)
-        .unwrap();
-    g
-}
-
-fn add_member_rule(g: &Graph, m: MemberSpec) {
-    g.rule(is_member_level)
-        .unwrap()
-        .with_spec(p("membership", "membership"))
-        .unwrap()
-        .with_spec(m)
-        .unwrap();
-}
-
-fn base_req() -> PurchaseRequest {
-    PurchaseRequest {
-        base_price: 100000.0,
-        ..Default::default()
-    }
-}
-
-// pricer_evaluate_clamped_to_base_price_case_test.go
-#[test]
-fn test_pricer_evaluate_clamped_to_base_price_case() {
-    let g = coupon_graph("test:overbase", disc("A", 0.0, 80000.0));
-    g.rule(has_active_promotion)
-        .unwrap()
-        .with_spec(p("promotions", "promotions"))
-        .unwrap()
-        .with_spec(disc("bf", 0.0, 80000.0))
-        .unwrap();
-    let pr = new_pricer(g, None);
-    let req = base_req();
-    let ctx = PriceContext {
-        coupons: vec![coupon("A", 0.0)],
-        promotions: vec![promo("bf", true)],
-        ..Default::default()
-    };
-    let result = pr.evaluate(&req, &ctx).unwrap();
-    assert_eq!(result.total_discount, req.base_price);
-    assert_eq!(result.final_price, 0.0);
-}
-
-fn cycle_a(
-    _: &dyn Context,
-    _: &[Rc<dyn Spec>],
-) -> Result<(f64, Option<Rc<dyn Any>>), Box<dyn Error>> {
-    Ok((1.0, None))
-}
-
-fn cycle_b(
-    _: &dyn Context,
-    _: &[Rc<dyn Spec>],
-) -> Result<(f64, Option<Rc<dyn Any>>), Box<dyn Error>> {
-    Ok((1.0, None))
-}
-
-// pricer_evaluate_graph_error_case_test.go
-#[test]
-fn test_pricer_evaluate_graph_error_case() {
-    let g = Graph::new("test:cycle");
-    let ca = g.rule(cycle_a).unwrap();
-    let cb = g.counter(cycle_b).unwrap();
-    cb.attacks(&ca).unwrap();
-    ca.attacks(&cb).unwrap();
-    let pr = new_pricer(g, None);
-    assert!(pr.evaluate(&base_req(), &PriceContext::default()).is_err());
-}
-
-// pricer_evaluate_nil_discount_evidence_case_test.go
-#[test]
-fn test_pricer_evaluate_nil_discount_evidence_case() {
-    let g = Graph::new("test:nildiscount");
-    add_member_rule(&g, member("basic", None));
-    let pr = new_pricer(g, None);
-    let ctx = PriceContext {
-        membership: s("basic"),
-        ..Default::default()
-    };
-    let result = pr.evaluate(&base_req(), &ctx).unwrap();
-    assert!(result.applied_discounts.is_empty());
-    assert_eq!(result.total_discount, 0.0);
-}
-
-fn non_discount_rule(
-    _: &dyn Context,
-    _: &[Rc<dyn Spec>],
-) -> Result<(f64, Option<Rc<dyn Any>>), Box<dyn Error>> {
-    Ok((1.0, Some(rc(s("not-a-discount-spec")))))
-}
-
-// pricer_evaluate_non_discount_evidence_case_test.go
-#[test]
-fn test_pricer_evaluate_non_discount_evidence_case() {
-    let g = Graph::new("test:nondiscount");
-    g.rule(non_discount_rule).unwrap();
-    let pr = new_pricer(g, None);
-    let result = pr.evaluate(&base_req(), &PriceContext::default()).unwrap();
-    assert!(result.applied_discounts.is_empty());
-    assert_eq!(result.total_discount, 0.0);
-}
-
-fn cap(max: f64) -> Option<DiscountSpec> {
-    Some(DiscountSpec {
-        max,
-        ..Default::default()
-    })
-}
-
-fn coupon_ctx(code: &str) -> PriceContext {
-    PriceContext {
-        coupons: vec![coupon(code, 0.0)],
-        ..Default::default()
-    }
-}
-
-// pricer_evaluate_total_cap_max_not_positive_case_test.go
-#[test]
-fn test_pricer_evaluate_total_cap_max_not_positive_case() {
-    let pr = new_pricer(coupon_graph("test:capzero", disc("A", 0.2, 0.0)), cap(0.0));
-    let result = pr.evaluate(&base_req(), &coupon_ctx("A")).unwrap();
-    assert!(
-        (result.total_discount - 20000.0).abs() <= 0.01,
-        "{}",
-        result.total_discount
-    );
-}
-
-// pricer_evaluate_total_cap_not_exceeded_case_test.go
-#[test]
-fn test_pricer_evaluate_total_cap_not_exceeded_case() {
-    let pr = new_pricer(
-        coupon_graph("test:capnotexceeded", disc("A", 0.1, 0.0)),
-        cap(50000.0),
-    );
-    let result = pr.evaluate(&base_req(), &coupon_ctx("A")).unwrap();
-    assert!(
-        (result.total_discount - 10000.0).abs() <= 0.01,
-        "{}",
-        result.total_discount
     );
 }
 
@@ -636,51 +475,6 @@ fn test_is_member_level_inputs() {
     // 증거 없음은 정말 None이다(Go typed nil).
     let (_, ev) = is_member_level(&ctx, &[gold(), lit("level", s("gold"))]).unwrap();
     assert!(ev.is_none());
-}
-
-// test_build_price_context_test.go
-#[test]
-fn test_build_price_context() {
-    let req = PurchaseRequest {
-        product_id: s("p-1"),
-        quantity: 3,
-        base_price: 9.99,
-        metadata: AnyMap::from([(s("reqKey"), rc(s("reqVal")))]),
-    };
-    let pc = PriceContext {
-        user: rc(s("alice")),
-        membership: s("gold"),
-        coupons: vec![coupon("SAVE10", 0.0)],
-        promotions: vec![promo("summer", false)],
-        metadata: AnyMap::from([(s("pcKey"), rc(s("pcVal")))]),
-    };
-    let ctx = build_price_context(&req, &pc);
-    let get = |k: &str| ctx.get(k).unwrap_or_else(|| panic!("key {k:?} not set"));
-    assert_eq!(get("productID").downcast_ref::<String>().unwrap(), "p-1");
-    assert_eq!(*get("quantity").downcast_ref::<i64>().unwrap(), 3);
-    assert_eq!(*get("basePrice").downcast_ref::<f64>().unwrap(), 9.99);
-    assert_eq!(get("user").downcast_ref::<String>().unwrap(), "alice");
-    assert_eq!(get("membership").downcast_ref::<String>().unwrap(), "gold");
-    let rm = get("requestMetadata");
-    assert_eq!(
-        rm.downcast_ref::<AnyMap>().unwrap()["reqKey"]
-            .downcast_ref::<String>()
-            .unwrap(),
-        "reqVal"
-    );
-    let cs = get("coupons");
-    let cs = cs.downcast_ref::<Vec<Coupon>>().unwrap();
-    assert!(cs.len() == 1 && cs[0].code == "SAVE10");
-    let ps = get("promotions");
-    let ps = ps.downcast_ref::<Vec<Promotion>>().unwrap();
-    assert!(ps.len() == 1 && ps[0].name == "summer");
-    let md = get("metadata");
-    assert_eq!(
-        md.downcast_ref::<AnyMap>().unwrap()["pcKey"]
-            .downcast_ref::<String>()
-            .unwrap(),
-        "pcVal"
-    );
 }
 
 // test_bulk_order_spec_name_test.go
@@ -1025,122 +819,70 @@ fn test_member_spec_validate() {
     assert!(member("gold", None).validate().is_ok());
 }
 
-// test_new_pricer_test.go: Go는 그래프 포인터를 비교한다. Rust `Graph`는 같음을 드러내지
-// 않으므로, 만든 뒤 원래 그래프에 규칙을 더해 Pricer의 그래프가 같은 그래프인지 본다.
 #[test]
-fn test_new_pricer() {
-    // basic construction
-    let g = Graph::new("test:new-pricer");
-    let c = DiscountSpec {
-        rate: 0.5,
-        ..Default::default()
-    };
-    let pr = new_pricer(g.clone(), Some(c.clone()));
-    assert_eq!(pr.total_cap, Some(c));
-    g.rule(cycle_a).unwrap();
-    let ctx: Rc<dyn Context> = Rc::new(MapContext::new());
-    assert_eq!(pr.graph.evaluate(&ctx, None).unwrap().len(), 1);
-    // nil total cap
-    let pr = new_pricer(Graph::new("test:new-pricer-nil"), None);
-    assert!(pr.total_cap.is_none());
-}
-
-fn member_ctx() -> PriceContext {
-    PriceContext {
-        user: rc(TestUser {
-            membership: s("basic"),
-            ..Default::default()
-        }),
-        membership: s("basic"),
-        coupons: vec![coupon("A", 0.0)],
-        ..Default::default()
+fn test_discount_actions() {
+    use crate::internal::testutil::out;
+    let c = MapContext::new();
+    let a = disc("coupon", 0.1, 0.0);
+    let b = disc("member", 0., 5.);
+    for d in [rc(a.clone()), rc(b.clone()), nil()] {
+        calculate_discount(
+            &c,
+            &[
+                lit("base-price", 100i64),
+                lit_rc("discount", d.clone()),
+                out("item", &["item"]),
+            ],
+        )
+        .unwrap();
+        let item = c.get("item").unwrap();
+        if d.is::<()>() {
+            assert!(item.is::<()>());
+        } else {
+            c.set(&d.downcast_ref::<DiscountSpec>().unwrap().name, item);
+        }
     }
-}
-
-// test_pricer_applied_discounts_list_test.go
-#[test]
-fn test_pricer_applied_discounts_list() {
-    let g = coupon_graph("test:list", disc("A", 0.1, 0.0));
-    add_member_rule(&g, member("basic", Some(disc("basic", 0.05, 0.0))));
-    let result = new_pricer(g, None)
-        .evaluate(&base_req(), &member_ctx())
+    let items = vec![
+        c.get("coupon").unwrap(),
+        c.get("item").unwrap(),
+        c.get("member").unwrap(),
+    ];
+    sum_discounts(
+        &c,
+        &[
+            lit("items", items),
+            out("applied", &["applied"]),
+            out("total", &["total"]),
+        ],
+    )
+    .unwrap();
+    assert_eq!(c.get("total").unwrap().downcast_ref::<f64>(), Some(&15.));
+    assert_eq!(
+        c.get("applied")
+            .unwrap()
+            .downcast_ref::<Vec<DiscountSpec>>(),
+        Some(&vec![a, b])
+    );
+    for (cap, total, want) in [(12., 15., 88.), (0., 120., 0.), (0., 15., 85.)] {
+        cap_discount(
+            &c,
+            &[
+                lit("base-price", 100i64),
+                lit("total", total),
+                lit("cap", cap),
+                out("final", &["final"]),
+            ],
+        )
         .unwrap();
-    assert_eq!(result.applied_discounts.len(), 2);
-}
-
-// test_pricer_fixed_discount_test.go
-#[test]
-fn test_pricer_fixed_discount() {
-    let g = Graph::new("test:fixed");
-    g.rule(has_active_promotion)
-        .unwrap()
-        .with_spec(p("promotions", "promotions"))
-        .unwrap()
-        .with_spec(disc("bf", 0.0, 5000.0))
-        .unwrap();
-    let ctx = PriceContext {
-        promotions: vec![promo("bf", true)],
-        ..Default::default()
-    };
-    let result = new_pricer(g, None).evaluate(&base_req(), &ctx).unwrap();
-    assert!((result.total_discount - 5000.0).abs() <= 0.01);
-}
-
-// test_pricer_no_discount_test.go
-#[test]
-fn test_pricer_no_discount() {
-    let pr = new_pricer(coupon_graph("test:none", disc("X", 0.1, 0.0)), None);
-    let result = pr.evaluate(&base_req(), &PriceContext::default()).unwrap();
-    assert_eq!(result.total_discount, 0.0);
-}
-
-// test_pricer_rate_discount_test.go
-#[test]
-fn test_pricer_rate_discount() {
-    let pr = new_pricer(coupon_graph("test:rate", disc("SAVE30", 0.3, 0.0)), None);
-    let result = pr.evaluate(&base_req(), &coupon_ctx("SAVE30")).unwrap();
-    assert!((result.total_discount - 30000.0).abs() <= 0.01);
-    assert_eq!(result.final_price, 70000.0);
-    assert_eq!(result.base_price, 100000.0);
-    assert!(!result.trace.is_empty(), "trace is collected");
-}
-
-// test_pricer_rate_with_max_test.go
-#[test]
-fn test_pricer_rate_with_max() {
-    let d = DiscountSpec {
-        name: s("BIG"),
-        rate: 0.5,
-        max: 30000.0,
-        ..Default::default()
-    };
-    let pr = new_pricer(coupon_graph("test:max", d), None);
-    let result = pr.evaluate(&base_req(), &coupon_ctx("BIG")).unwrap();
-    assert!((result.total_discount - 30000.0).abs() <= 0.01);
-}
-
-// test_pricer_total_cap_test.go
-#[test]
-fn test_pricer_total_cap() {
-    let g = coupon_graph("test:totalcap", disc("A", 0.2, 0.0));
-    add_member_rule(&g, member("basic", Some(disc("basic", 0.1, 0.0))));
-    let result = new_pricer(g, cap(25000.0))
-        .evaluate(&base_req(), &member_ctx())
-        .unwrap();
-    assert!((result.total_discount - 25000.0).abs() <= 0.01);
-}
-
-#[test]
-fn disputed_discount_is_not_applied() {
-    let g = Graph::new("discount");
-    let r = g
-        .rule(|_: &dyn Context, _: &[Rc<dyn Spec>]| Ok((true, Some(rc(disc("C", 0.0, 100.0))))))
-        .unwrap();
-    g.counter(cycle_a).unwrap().attacks(&r).unwrap();
-    let got = new_pricer(g, None)
-        .evaluate(&base_req(), &PriceContext::default())
-        .unwrap();
-    assert!(got.applied_discounts.is_empty());
-    assert_eq!(got.total_discount, 0.0);
-    assert!(!got.trace.is_empty());
+        assert_eq!(c.get("final").unwrap().downcast_ref::<f64>(), Some(&want));
+    }
+    assert!(sum_discounts(&c, &[lit("items", vec![rc(false)])]).is_err());
+    assert!(calculate_discount(
+        &c,
+        &[
+            lit("base-price", 100i64),
+            lit("discount", disc("bad", f64::NAN, 0.))
+        ]
+    )
+    .is_err());
 }

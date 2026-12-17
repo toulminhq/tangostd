@@ -9,12 +9,6 @@
 
 #include "../internal/internal.h"
 
-/* Flags 실체(Go features map + order). 그래프는 차용. */
-struct tangostd_feature_flags {
-    char          **names;   /* 등록 순서(order) */
-    toulmin_graph **graphs;  /* names[i]의 그래프 */
-    size_t          n, cap;
-};
 
 /* argNum: 입력 name을 float64로 읽는다(FLOAT·INT). 빠짐·다른 형(nil 포함)·NaN·±Inf는 오류. */
 toulmin_error *tangostd__feature_arg_num(toulmin_context *ctx, toulmin_spec *const *specs, size_t n,

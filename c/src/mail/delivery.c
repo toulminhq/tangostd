@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <stdio.h>
 
 static const char *env(const char *key, const char *fallback) {
     const char *s=getenv(key);
@@ -89,11 +90,16 @@ static toulmin_error *deliver(toulmin_context *ctx,toulmin_spec *const *specs,si
     } else if (kind==TEMPLATE) toulmin_specs_get(ctx,specs,n,"data",&data);
     if (kind!=PLAIN) err=render(s[2],data,&body);
     if (err) goto done;
+    if (optional && !*host) fprintf(stderr, "mail delivery disabled: SMTP_HOST is not set\n");
     if (!optional || (*host && *s[0] && (kind!=ACCOUNT || *s[7]))) {
         if (!transport || !transport->send) err=toulmin_errorf("missing SMTP transport");
         else err=transport->send(transport->self,host,port,user,password,from,s[0],s[1],
                                  kind==PLAIN?s[2]:body.data?body.data:"",kind==TEMPLATE);
-        if (optional) { toulmin_error_free(err); err=NULL; }
+        if (optional && err) {
+            fprintf(stderr, "mail delivery failed (%s)\n", kind == ACCOUNT ? "account" : "notice");
+            toulmin_error_free(err);
+            err = NULL;
+        }
     }
     if (kind==ACCOUNT) err=toulmin_specs_set(ctx,specs,n,"accepted",toulmin_value_bool(true));
 done:

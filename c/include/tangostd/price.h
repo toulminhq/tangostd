@@ -1,7 +1,7 @@
 #ifndef TANGOSTD_PRICE_H
 #define TANGOSTD_PRICE_H
 
-/* tangostd price — Go github.com/toulminhq/tangostd/go/price 대응 (할인 rule + Pricer).
+/* tangostd price — Go github.com/toulminhq/tangobiz/go/price 대응. 할인 규칙과 금액 계산.
 
    형 태그(toulmin_value_ptr의 type, Go %T와 같다):
      TANGOSTD_PRICE_DISCOUNT_SPEC_TYPE  "*price.DiscountSpec"  data = tangostd_price_discount_spec *
@@ -103,38 +103,6 @@ typedef struct tangostd_price_price_context {
     toulmin_value *metadata;    /* map[string]any. NULL = nil 맵 */
 } tangostd_price_price_context;
 
-/* --- PriceResult --- */
-typedef struct tangostd_price_price_result {
-    double base_price;
-    double total_discount;
-    double final_price;
-    const tangostd_price_discount_spec **applied_discounts;  /* 배열은 소유, 원소는 차용 */
-    size_t n_applied_discounts;
-    toulmin_trace_entry *trace;                              /* 배열은 소유, 원소 속 포인터는 아래 둘·graph 차용 */
-    size_t n_trace;
-    toulmin_context *ctx_;      /* 내부: 평가에 쓴 Context(trace의 ground) */
-    toulmin_results *results_;  /* 내부: 평가 결과(근거 소유) */
-} tangostd_price_price_result;
-
-/* graph보다 먼저 놓는다. NULL 안전. */
-void tangostd_price_price_result_free(tangostd_price_price_result *r);
-
-/* --- Pricer: 할인 판정 + 최종 가격 계산 --- */
-typedef struct tangostd_price_pricer {
-    toulmin_graph *graph;                         /* 차용 */
-    const tangostd_price_discount_spec *total_cap; /* 차용, NULL = 상한 없음 */
-} tangostd_price_pricer;
-
-/* NewPricer. 할당 실패 시 NULL. */
-tangostd_price_pricer *tangostd_price_new_pricer(toulmin_graph *g, const tangostd_price_discount_spec *total_cap);
-void tangostd_price_pricer_free(tangostd_price_pricer *p);   /* graph·total_cap은 놓지 않는다 */
-/* Evaluate: 그래프를 trace로 평가해 근거가 DiscountSpec인 결과의 할인을 더하고, total_cap.Max(> 0)와
-   기본가로 묶는다. 그래프의 근거는 toulmin_value *(또는 NULL)여야 하고 graph에는
-   toulmin_value_release를 근거 소멸자로 건다. req·pctx는 결과를 놓을 때까지 살아 있어야 한다.
-   성공: NULL + *out(호출자 tangostd_price_price_result_free). 실패: 오류 + *out = NULL. */
-toulmin_error *tangostd_price_pricer_evaluate(const tangostd_price_pricer *p, const tangostd_price_purchase_request *req,
-                                              const tangostd_price_price_context *pctx, tangostd_price_price_result **out);
-
 /* --- rule (toulmin_verdict_func). 언제나 TOULMIN_OK. --- */
 /* HasCoupon — in: base-price float64, coupons []Coupon, discount *DiscountSpec(또는 타입 Spec DiscountSpec) */
 toulmin_status tangostd_price_has_coupon(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
@@ -151,6 +119,10 @@ toulmin_status tangostd_price_is_already_discounted(toulmin_context *ctx, toulmi
 /* IsBulkOrder — in: quantity int64, min-quantity int64(또는 타입 Spec BulkOrderSpec) */
 toulmin_status tangostd_price_is_bulk_order(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
                                             void *user_data, double *out_verdict, void **out_evidence);
+
+toulmin_error *tangostd_price_calculate_discount(toulmin_context *ctx, toulmin_spec *const *specs, size_t n, void *ud);
+toulmin_error *tangostd_price_sum_discounts(toulmin_context *ctx, toulmin_spec *const *specs, size_t n, void *ud);
+toulmin_error *tangostd_price_cap_discount(toulmin_context *ctx, toulmin_spec *const *specs, size_t n, void *ud);
 
 extern const toulmin_registry tangostd_price_funcs;
 

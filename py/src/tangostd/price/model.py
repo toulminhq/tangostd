@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Any, Optional
+import math
+from dataclasses import dataclass
+from typing import Optional
 
 
 @dataclass
@@ -17,6 +18,8 @@ class DiscountSpec:
         return "DiscountSpec"
 
     def validate(self) -> None:
+        if not all(math.isfinite(x) for x in (self.rate, self.fixed, self.min, self.max)):
+            raise ValueError("non-finite discount")
         if self.rate < 0 or self.rate > 1:
             raise ValueError(f"DiscountSpec: Rate must be between 0 and 1, got {self.rate:f}")
         if self.fixed < 0:
@@ -62,32 +65,3 @@ class Promotion:
     """프로모션(Go Promotion)."""
     name: str = ""
     active: bool = False
-
-
-@dataclass
-class PurchaseRequest:
-    """구매 요청(Go PurchaseRequest)."""
-    product_id: str = ""
-    quantity: int = 0
-    base_price: float = 0.0
-    metadata: Optional[dict[str, Any]] = None
-
-
-@dataclass
-class PriceContext:
-    """가격 판정에 쓰는 사실(Go PriceContext)."""
-    user: Any = None
-    membership: str = ""
-    coupons: list[Coupon] = field(default_factory=list)
-    promotions: list[Promotion] = field(default_factory=list)
-    metadata: Optional[dict[str, Any]] = None
-
-
-@dataclass
-class PriceResult:
-    """가격 판정 결과(Go PriceResult)."""
-    base_price: float = 0.0
-    total_discount: float = 0.0
-    final_price: float = 0.0
-    applied_discounts: list[DiscountSpec] = field(default_factory=list)
-    trace: list[Any] = field(default_factory=list)

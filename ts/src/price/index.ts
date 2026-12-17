@@ -1,12 +1,11 @@
-import { arg, findSpec, optArg, FuncKind, type Context, type Registry, type Specs } from "toulmin";
+import { arg, specsSet, specsGet, findSpec, optArg, FuncKind, type Context, type Registry, type Specs } from "toulmin";
 import { tMap, tString } from "../internal/check.js";
 import { discountArg, numArg, tDiscount } from "./args.js";
-import { BulkOrderSpec, MemberSpec, type DiscountSpec } from "./specs.js";
+import { BulkOrderSpec, MemberSpec, DiscountSpec } from "./specs.js";
 import { tCoupons, tPromotions } from "./types.js";
 
 export { DiscountSpec, MemberSpec, BulkOrderSpec } from "./specs.js";
 export type { Coupon, Promotion } from "./types.js";
-export { Pricer, newPricer, type PurchaseRequest, type PriceContext, type PriceResult } from "./pricer.js";
 
 /**
  * HasCoupon is a rule: +1 with the discount as evidence when some coupon's
@@ -115,6 +114,46 @@ export function IsBulkOrder(ctx: Context, specs: Specs): [number, unknown] {
   return [1, null];
 }
 
+export function CalculateDiscount(ctx: Context, specs: Specs): void {
+  const base = numArg(ctx, specs, "base-price");
+  if (base < 0) throw new Error("price: negative base price");
+  const [input, present] = specsGet(specs, ctx, "discount");
+  if (present && input === null) return specsSet(specs, ctx, "item", null);
+  const discount = discountArg(ctx, specs);
+  discount.validate();
+  let amount = base * discount.rate + discount.fixed;
+  if (discount.min > 0) amount = Math.max(discount.min, amount);
+  if (discount.max > 0) amount = Math.min(discount.max, amount);
+  if (!Number.isFinite(amount)) throw new Error("price: non-finite discount");
+  specsSet(specs, ctx, "item", { discount, amount });
+}
+
+export function SumDiscounts(ctx: Context, specs: Specs): void {
+  const items = arg(ctx, specs, "items");
+  if (!Array.isArray(items)) throw new Error("price: items must be a list");
+  const applied: DiscountSpec[] = [];
+  let total = 0;
+  for (const item of items) {
+    if (item === null) continue;
+    if (!(item?.discount instanceof DiscountSpec) || !Number.isFinite(item.amount) ||
+        item.amount < 0 || !Number.isFinite(total + item.amount)) throw new Error("price: invalid discount item");
+    applied.push(item.discount);
+    total += item.amount;
+  }
+  specsSet(specs, ctx, "applied", applied);
+  specsSet(specs, ctx, "total", total);
+}
+
+export function CapDiscount(ctx: Context, specs: Specs): void {
+  const base = numArg(ctx, specs, "base-price");
+  const total = numArg(ctx, specs, "total");
+  const cap = numArg(ctx, specs, "cap");
+  if (base < 0 || total < 0) throw new Error("price: negative price or total");
+  const discount = Math.min(base, total, cap > 0 ? cap : base);
+  specsSet(specs, ctx, "discount", discount);
+  specsSet(specs, ctx, "final", base - discount);
+}
+
 const rule = FuncKind.Rule;
 
 /**
@@ -124,6 +163,29 @@ const rule = FuncKind.Rule;
  * attached.
  */
 export const Funcs: Registry = {
+  CalculateDiscount: { fn: CalculateDiscount, kind: FuncKind.Do, usage: `
+in:
+  base-price: float64
+  discount: "*DiscountSpec"
+out:
+  item: map[string]any
+` },
+  SumDiscounts: { fn: SumDiscounts, kind: FuncKind.Do, usage: `
+in:
+  items: "[]any"
+out:
+  total: float64
+  applied: "[]*DiscountSpec"
+` },
+  CapDiscount: { fn: CapDiscount, kind: FuncKind.Do, usage: `
+in:
+  base-price: float64
+  total: float64
+  cap: float64
+out:
+  discount: float64
+  final: float64
+` },
   HasCoupon: { fn: HasCoupon, kind: rule, usage: `
 in:
   base-price: float64

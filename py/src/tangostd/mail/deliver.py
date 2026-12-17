@@ -19,4 +19,4 @@ def _deliver(cfg: _SMTPConfig, to: str, subject: str, body: str, kind: str) -> N
         _send_mail(cfg.host, cfg.port, os.environ.get("SMTP_USERNAME", ""),
                    os.environ.get("SMTP_PASSWORD", ""), cfg.from_, to, msg)
     except Exception as e:
-        _log.error("mail delivery failed", extra={"kind": kind, "err": str(e)})
+        _log.error("mail delivery failed", extra={"kind": kind, "error_type": type(e).__name__})

@@ -5,14 +5,13 @@ use std::rc::Rc;
 
 use toulmin::{Context, MapContext, Spec};
 
-use super::build_policy_context::build_policy_context;
 use super::is_nil_value::is_nil_value;
 use super::same_ip::same_ip;
 use super::scalar_arg::scalar_arg;
 use super::scalar_form::scalar_form;
 use super::*;
+use crate::internal::nil;
 use crate::internal::testutil::{at, ctx_of, lit, lit_rc};
-use crate::internal::{nil, AnyMap};
 
 // Go guard·format 시험(test_guard_*, test_format_*)은 Guard, GuardDebug, formatTrace,
 // formatVerdict를 옮기지 않아 옮기지 않았다.
@@ -711,57 +710,6 @@ fn test_scalar_form() {
     for (i, (v, want)) in cases.into_iter().enumerate() {
         assert_eq!(scalar_form(v.as_ref()).as_deref(), want, "case {i}");
     }
-}
-
-#[test]
-fn test_build_policy_context() {
-    let rc = RequestContext {
-        user: s("alice"),
-        client_ip: "127.0.0.1".into(),
-        resource_owner_id: "owner-1".into(),
-        headers: HashMap::from([("X-Test".to_string(), "1".to_string())]),
-        rate_limiter: None,
-        metadata: AnyMap::from([("k".to_string(), s("v"))]),
-        role: "admin".into(),
-        user_id: "u-1".into(),
-        resource_owner: "u-1".into(),
-        ip_blocked: true,
-    };
-    let ctx = build_policy_context(&rc);
-    let get = |k: &str| ctx.get(k).unwrap_or_else(|| panic!("key {k:?} not set"));
-    let str_of = |k: &str| get(k).downcast_ref::<String>().cloned();
-    assert!(Rc::ptr_eq(&get("user"), &rc.user));
-    assert_eq!(str_of("clientIP").as_deref(), Some("127.0.0.1"));
-    assert_eq!(str_of("resourceOwnerID").as_deref(), Some("owner-1"));
-    let h = get("headers");
-    let h = h.downcast_ref::<HashMap<String, String>>().unwrap();
-    assert_eq!(h.get("X-Test").map(String::as_str), Some("1"));
-    assert!(is_nil_value(get("rateLimiter").as_ref()));
-    assert_eq!(str_of("role").as_deref(), Some("admin"));
-    assert_eq!(str_of("userID").as_deref(), Some("u-1"));
-    assert_eq!(str_of("resourceOwner").as_deref(), Some("u-1"));
-    assert_eq!(get("ipBlocked").downcast_ref::<bool>(), Some(&true));
-    let md = get("metadata");
-    let m = md.downcast_ref::<AnyMap>().unwrap();
-    assert_eq!(
-        m["k"].downcast_ref::<String>().map(String::as_str),
-        Some("v")
-    );
-
-    // 제한기가 있으면 `Rc<dyn RateLimiter>`로 들어간다(Go 시험 밖, 같은 키의 다른 갈래).
-    let l: Rc<dyn RateLimiter> = Rc::new(MockLimiter {
-        limited: HashMap::from([("1.2.3.4".to_string(), true)]),
-    });
-    let rc = RequestContext {
-        rate_limiter: Some(l),
-        ..rc
-    };
-    let ctx = build_policy_context(&rc);
-    let v = ctx.get("rateLimiter").unwrap();
-    assert!(v
-        .downcast_ref::<Rc<dyn RateLimiter>>()
-        .unwrap()
-        .is_limited("1.2.3.4"));
 }
 
 #[test]

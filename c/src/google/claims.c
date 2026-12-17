@@ -182,6 +182,16 @@ static void cut_runes(char *s, size_t max) {
     }
 }
 
+static char *display_name(const char *raw, const char *email, long at) {
+    char *name = tangostd__google_trim_space(raw);
+    if (name && !*name && email && at >= 0) {
+        free(name);
+        name = strndup(email, (size_t)at);
+    }
+    if (name) cut_runes(name, 100);
+    return name;
+}
+
 static toulmin_status set_str(toulmin_value *m, const char *k, const char *s) {
     return toulmin_value_map_set(m, k, toulmin_value_string(s));
 }
@@ -197,9 +207,9 @@ toulmin_error *tangostd__google_check_claims(const toulmin_value *info, const ch
     ctx->set(ctx, "now", toulmin_value_int(tangostd__now() / 1000000000));
 
     toulmin_error *err = NULL;
-    toulmin_results *res = NULL;
+    toulmin_eval_result *res = NULL;
     toulmin_graph *g = tangostd__google_claims_graph();
-    toulmin_eval_option opt = {TOULMIN_MATRIX, true, false};
+    toulmin_eval_option opt = {.trace=true};
     if (!g) {
         err = toulmin_errorf("out of memory");
         goto done;
@@ -209,28 +219,20 @@ toulmin_error *tangostd__google_check_claims(const toulmin_value *info, const ch
         err = toulmin_errorf("%s", m ? m : "toulmin: evaluate failed");
         goto done;
     }
-    size_t nr = 0;
-    const toulmin_eval_result *items = toulmin_results_items(res, &nr);
-    if (nr == 0 || items[0].verdict <= 0) {
-        err = nr ? tangostd__google_first_rebuttal(items[0].trace, items[0].n_trace)
-                 : tangostd__google_first_rebuttal(NULL, 0);
+    if (res->verdict <= 0) {
+        err = tangostd__google_first_rebuttal(res->trace, res->n_trace);
         goto done;
     }
     char *sub = NULL, *email = NULL;
     long at = 0;
     tangostd__google_identity_parts(tangostd__google_claim(info, "sub"), tangostd__google_claim(info, "email"), &sub,
                                     &email, &at);
-    char *name = tangostd__google_trim_space(tangostd__google_claim(info, "name"));
-    if (name && !*name && email && at >= 0) {
-        free(name);
-        name = strndup(email, (size_t)at);
-    }
+    char *name = display_name(tangostd__google_claim(info, "name"), email, at);
     toulmin_value *m = toulmin_value_map();
     if (!sub || !email || !name || !m) {
         err = toulmin_errorf("out of memory");
         toulmin_value_release(m);
     } else {
-        cut_runes(name, 100);
         if (set_str(m, "sub", sub) != TOULMIN_OK || set_str(m, "email", email) != TOULMIN_OK ||
             set_str(m, "display-name", name) != TOULMIN_OK) {
             err = toulmin_errorf("out of memory");
@@ -243,7 +245,7 @@ toulmin_error *tangostd__google_check_claims(const toulmin_value *info, const ch
     free(email);
     free(name);
 done:
-    toulmin_results_destroy(res);
+    toulmin_eval_result_destroy(res);
     toulmin_graph_destroy(g);
     toulmin_map_context_destroy(ctx);
     return err;

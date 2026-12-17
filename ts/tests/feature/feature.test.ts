@@ -1,42 +1,16 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { Graph, InSpec, newContext, registryCheck, type Context, type Specs } from "toulmin";
+import { InSpec, newContext, registryCheck, type Context, type Specs } from "toulmin";
 import {
   AttributeSpec, Funcs, HasAttribute, IsBetaUser, IsInternalStaff, IsLegacyBrowser, IsRegion, IsUserInPercentage,
-  PercentageSpec, RegionSpec, newFlags, type Flags,
+  PercentageSpec, RegionSpec,
 } from "../../src/feature/index.js";
 import { argNum, hashPercentage, specOf } from "../../src/feature/helpers.js";
-import { buildFeatureContext } from "../../src/feature/flags.js";
 
 const dir = fileURLToPath(new URL("../../src/feature", import.meta.url));
 const inp = (name: string, value: unknown) => new InSpec({ name, value });
 const at = (name: string, ...path: string[]) => new InSpec({ name, path });
 type RuleFn = (ctx: Context, specs: Specs) => [number, unknown];
-
-function cycleGraph(name: string): Graph {
-  const cycleA: RuleFn = () => [1, null];
-  const cycleB: RuleFn = () => [1, null];
-  const g = new Graph(name);
-  const a = g.rule(cycleA);
-  const b = g.counter(cycleB);
-  b.attacks(a);
-  a.attacks(b);
-  return g;
-}
-
-function betaGraph(name: string): Graph {
-  const g = new Graph(name);
-  g.rule(IsBetaUser).with(at("beta", "attributes", "beta"));
-  return g;
-}
-
-function thrown(f: () => unknown): unknown {
-  try { f(); } catch (e) { return e; }
-  return undefined;
-}
-
-/** Flags keeps its maps private; the Register tests read them like Go's package-internal test does. */
-const internals = (f: Flags) => f as unknown as { order: string[]; features: Map<string, Graph> };
 
 describe("feature", () => {
   it("Funcs", () => {
@@ -226,153 +200,4 @@ describe("feature", () => {
     expect(() => new RegionSpec({ region: "KR" }).validate()).not.toThrow();
   });
 
-  it("buildFeatureContext", () => {
-    const uc = { user: "someUser", id: "u-1", region: "KR", attributes: { beta: true } };
-    const ctx = buildFeatureContext("myFeature", uc);
-    expect(ctx.get("featureName")).toBe("myFeature");
-    expect(ctx.get("user")).toBe(uc.user);
-    expect(ctx.get("id")).toBe(uc.id);
-    expect(ctx.get("region")).toBe(uc.region);
-    expect(ctx.get("attributes")).toBe(uc.attributes);
-  });
-
-  it("Flags.evaluateTrace branches", () => {
-    let flags = newFlags();
-    expect(thrown(() => flags.evaluateTrace("missing", {}))).toBeInstanceOf(Error);
-
-    flags = newFlags();
-    flags.register("cycle", cycleGraph("feature:cycle"));
-    expect(thrown(() => flags.evaluateTrace("cycle", {}))).toBeInstanceOf(Error);
-
-    flags = newFlags();
-    flags.register("empty", new Graph("feature:empty"));
-    const r = flags.evaluateTrace("empty", {});
-    expect(r.enabled).toBe(false);
-    expect(r.verdict).toBe(-1);
-
-    flags = newFlags();
-    flags.register("dark-mode-off", betaGraph("feature:dark-mode-off"));
-    expect(flags.evaluateTrace("dark-mode-off", { attributes: { beta: false } }).enabled).toBe(false);
-  });
-
-  it("Flags.evaluateTrace", () => {
-    const flags = newFlags();
-    flags.register("dark-mode", betaGraph("feature:dark-mode"));
-    const r = flags.evaluateTrace("dark-mode", { attributes: { beta: true } });
-    expect(r.enabled).toBe(true);
-    expect(r.trace.length).toBeGreaterThan(0);
-  });
-
-  it("Flags.isEnabled", () => {
-    let flags = newFlags();
-    flags.register("cycle", cycleGraph("feature:cycle"));
-    expect(thrown(() => flags.isEnabled("cycle", {}))).toBeInstanceOf(Error);
-
-    flags = newFlags();
-    flags.register("empty", new Graph("feature:empty"));
-    expect(flags.isEnabled("empty", {})).toBe(false);
-
-    flags = newFlags();
-    flags.register("dark-mode", betaGraph("feature:dark-mode"));
-    expect(flags.isEnabled("dark-mode", { attributes: { beta: false } })).toBe(false);
-    expect(flags.isEnabled("dark-mode", { attributes: { beta: true } })).toBe(true);
-
-    expect(() => newFlags().isEnabled("nonexistent", {})).toThrow("feature not registered: nonexistent");
-  });
-
-  it("Flags.isEnabled legacy defeat", () => {
-    const flags = newFlags();
-    const g = new Graph("feature:dark-mode");
-    const beta = g.rule(IsBetaUser).with(at("beta", "attributes", "beta"));
-    const legacy = g.counter(IsLegacyBrowser).with(at("legacy-browser", "attributes", "legacy_browser"));
-    const internal = g.except(IsInternalStaff).with(at("internal", "attributes", "internal"));
-    legacy.attacks(beta);
-    internal.attacks(legacy);
-    flags.register("dark-mode", g);
-    // beta + legacy + internal → internal defeats legacy → enabled
-    expect(flags.isEnabled("dark-mode", { attributes: { beta: true, legacy_browser: true, internal: true } })).toBe(true);
-  });
-
-  function twoFlags(): Flags {
-    const flags = newFlags();
-    flags.register("a", betaGraph("feature:a"));
-    const g2 = new Graph("feature:b");
-    g2.rule(IsRegion).with(at("user-region", "region")).with(new RegionSpec({ region: "KR" }));
-    flags.register("b", g2);
-    return flags;
-  }
-
-  it("Flags.list", () => {
-    expect(twoFlags().list({ region: "KR", attributes: { beta: true } })).toEqual(["a", "b"]);
-    expect(twoFlags().list({ region: "US", attributes: { beta: false } })).toEqual([]);
-    expect(newFlags().list({})).toEqual([]);
-    const flags = newFlags();
-    flags.register("cycle", cycleGraph("feature:cycle"));
-    expect(thrown(() => flags.list({}))).toBeInstanceOf(Error);
-  });
-
-  it("Flags percentage deterministic", () => {
-    const flags = newFlags();
-    const g = new Graph("feature:rollout");
-    g.rule(IsUserInPercentage).with(at("user-id", "id")).with(new PercentageSpec({ percentage: 0.5 }));
-    flags.register("rollout", g);
-    const uc = { id: "user-42" };
-    expect(flags.isEnabled("rollout", uc)).toBe(flags.isEnabled("rollout", uc));
-  });
-
-  it("Flags.register", () => {
-    let flags = newFlags();
-    const g = new Graph("feature:a");
-    flags.register("a", g);
-    expect(internals(flags).order).toEqual(["a"]);
-    expect(internals(flags).features.get("a")).toBe(g);
-
-    flags = newFlags();
-    flags.register("a", new Graph("feature:a-v1"));
-    const g2 = new Graph("feature:a-v2");
-    flags.register("a", g2);
-    expect(internals(flags).order).toEqual(["a"]);
-    expect(internals(flags).features.get("a")).toBe(g2);
-  });
-
-  it("HasAttribute branches", () => {
-    const attrs = at("attributes", "attributes");
-    let ctx = newContext();
-    ctx.set("attributes", { plan: "pro" });
-    expect(HasAttribute(ctx, [attrs])[1]).toBeInstanceOf(Error);
-    ctx = newContext();
-    ctx.set("attributes", "not-a-map");
-    expect(HasAttribute(ctx, [attrs, new AttributeSpec({ key: "plan", value: "pro" })])[1]).toBeInstanceOf(Error);
-  });
-
-  it("HasAttribute", () => {
-    const cases: [Record<string, unknown>, string, unknown, number][] = [
-      [{ plan: "pro" }, "plan", "pro", 1],
-      [{ plan: "free" }, "plan", "pro", -1],
-      [{}, "plan", "pro", -1],
-    ];
-    for (const [attr, key, value, want] of cases) {
-      const ctx = newContext();
-      ctx.set("attributes", attr);
-      expect(HasAttribute(ctx, [at("attributes", "attributes"), new AttributeSpec({ key, value })])[0]).toBe(want);
-    }
-  });
-
-  it("hashPercentage", () => {
-    expect(hashPercentage("user-abc")).toBe(hashPercentage("user-abc"));
-    // Known FNV-1a 32 values: "" → 0x811c9dc5, "a" → 0xe40c292c.
-    expect(hashPercentage("")).toBe(0x811c9dc5 / 2 ** 32);
-    expect(hashPercentage("a")).toBe(0xe40c292c / 2 ** 32);
-    // Values printed by Go's hashPercentage (fnv.New32a), including multi-byte UTF-8.
-    expect(hashPercentage("user-123")).toBe(0.5491302355658263);
-    expect(hashPercentage("한글")).toBe(0.9000065627042204);
-    expect(hashPercentage("user-42")).toBe(0.009284238098189235);
-    const counts = new Array<number>(10).fill(0);
-    for (let i = 0; i < 10000; i++) {
-      const h = hashPercentage(`user-${i}`);
-      expect(h >= 0 && h < 1).toBe(true);
-      counts[Math.min(Math.floor(h * 10), 9)]++;
-    }
-    for (const c of counts) expect(Math.abs(c - 1000) / 1000).toBeLessThanOrEqual(0.25);
-  });
 });

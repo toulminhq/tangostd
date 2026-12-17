@@ -15,9 +15,6 @@ static const toulmin_func_entry entries[] = {
     {"IsBudgetFrozen", tangostd_approve_is_budget_frozen, NULL, "\n"
                                                                 "in:\n"
                                                                 "  budget: \"*Budget\"\n"},
-    {"IsCEOOverride", tangostd_approve_is_ceo_override, NULL, "\n"
-                                                              "in:\n"
-                                                              "  approver-role: string\n"},
     {"IsDirectManager", tangostd_approve_is_direct_manager, NULL, "\n"
                                                                   "in:\n"
                                                                   "  org-tree: OrgTree\n"

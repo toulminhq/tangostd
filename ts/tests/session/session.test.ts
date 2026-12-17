@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import { newContext, registryCheck, InSpec, OutSpec, type Specs } from "toulmin";
 import { Delete, Funcs, Get, Set, init, newMemorySession, type SessionModel } from "../../src/session/index.js";
 import { requireModel } from "../../src/session/model.js";
-import { ServiceError } from "../../src/errors/index.js";
 
 const dir = fileURLToPath(new URL("../../src/session", import.meta.url));
 
@@ -53,27 +52,13 @@ describe("session", () => {
     await m.set("old", "v", -1000);
     await m.set("obj", { a: 1 }, 60_000);
     const out = new OutSpec({ name: "value", path: ["stored"] });
-    const cases: [string, unknown, boolean, boolean][] = [
-      ["live", "v", true, false],
-      ["blank", "", true, false],
-      ["old", undefined, false, true],
-      ["none", undefined, false, true],
-    ];
-    for (const [key, want, written, notFound] of cases) {
-      const ctx = newContext();
-      let err: unknown = null;
-      try {
-        await Get(ctx, [new InSpec({ name: "key", value: key }), out]);
-      } catch (e) {
-        err = e;
-      }
-      const isNotFound = err instanceof ServiceError && err.status === 404 && err.code === "not_found";
-      expect(isNotFound, key).toBe(notFound);
-      expect(err !== null && !isNotFound, key).toBe(false);
-      expect(ctx.get("stored"), key).toBe(want);
-      expect(ctx.get("stored") !== undefined, key).toBe(written);
-    }
+    const found = new OutSpec({ name: "found", path: ["found"] });
     const ctx = newContext();
+    for (const [key, want, present] of [["live", "v", true], ["old", "", false], ["blank", "", true], ["none", "", false]] as const) {
+      await Get(ctx, [new InSpec({ name: "key", value: key }), out, found]);
+      expect(ctx.get("stored"), key).toBe(want);
+      expect(ctx.get("found"), key).toBe(present);
+    }
     const key = new InSpec({ name: "key", value: "live" });
     await expect(Get(ctx, [out])).rejects.toThrow();
     await expect(Get(ctx, [new InSpec({ name: "key", value: "obj" }), out])).rejects.toThrow();

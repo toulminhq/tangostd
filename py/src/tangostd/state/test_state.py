@@ -4,29 +4,11 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from toulmin import Graph, InSpec, MapContext, Specs
+from toulmin import InSpec, MapContext, Specs
 
-from tangostd.state import (ExpirySpec, Funcs, OwnerSpec, TransitionContext, TransitionRequest,
-                            is_current_state, is_expired, is_owner, new_machine)
-from tangostd.state.build_state_context import _build_state_context
+from tangostd.state import ExpirySpec, Funcs, OwnerSpec, is_current_state, is_expired, is_owner
 from tangostd.state.scalar_arg import _scalar_arg
 from tangostd.state.scalar_form import _scalar_form
-
-
-def is_admin(ctx, specs):
-    return 1.0, None
-
-
-def is_auth(ctx, specs):
-    return 1.0, None
-
-
-def cycle_a(ctx, specs):
-    return 1.0, None
-
-
-def cycle_b(ctx, specs):
-    return 1.0, None
 
 
 @dataclass
@@ -47,29 +29,8 @@ def now():
     return datetime.now(timezone.utc)
 
 
-REQ = TransitionRequest(from_="pending", to="accepted", event="accept")
-
-
-def state_graph(name="proposal:accept"):
-    g = Graph(name)
-    current = g.rule(is_current_state).with_spec(P("from", "from")).with_spec(P("current-state", "currentState"))
-    return g, current
-
-
 def test_funcs():
     Funcs.check(os.path.dirname(__file__))
-
-
-def test_build_state_context():
-    req = TransitionRequest(from_="draft", to="published", event="publish")
-    tc = TransitionContext(current_state="draft", user="alice", resource="doc-1", metadata={"k": "v"},
-                           user_id="u-1", resource_owner_id="u-1")
-    ctx = _build_state_context(req, tc)
-    want = {"from": "draft", "to": "published", "event": "publish", "currentState": "draft", "user": "alice",
-            "resource": "doc-1", "userID": "u-1", "resourceOwnerID": "u-1"}
-    for k, v in want.items():
-        assert ctx.get(k) == v, k
-    assert ctx.get("metadata")["k"] == "v"
 
 
 def test_specs():
@@ -227,117 +188,3 @@ def test_scalar_form():
         (None, "", False), (True, "", False), (["5"], "", False), (object(), "", False),
     ]:
         assert _scalar_form(v) == (want, ok), v
-
-
-def test_machine_add():
-    m = new_machine()
-    g = Graph("test:add")
-    m.add("pending", "accept", "accepted", g)
-    tr = m._transitions["pending:accept"]
-    assert (tr.from_, tr.event, tr.to, tr.graph) == ("pending", "accept", "accepted", g)
-    assert m._order == ["pending:accept"]
-    m.add("pending", "reject", "rejected", Graph("test:add2"))
-    assert m._order == ["pending:accept", "pending:reject"]
-
-
-def test_new_machine():
-    m = new_machine()
-    assert m._transitions == {}
-
-
-def test_can_allowed():
-    m = new_machine()
-    g, _ = state_graph()
-    m.add("pending", "accept", "accepted", g)
-    assert m.can(REQ, TransitionContext(current_state="pending")) > 0
-
-
-def test_can_state_mismatch():
-    m = new_machine()
-    g, _ = state_graph()
-    m.add("pending", "accept", "accepted", g)
-    assert m.can(REQ, TransitionContext(current_state="accepted")) <= 0
-
-
-def cycle_graph():
-    g = Graph("proposal:accept")
-    a = g.rule(cycle_a)
-    b = g.counter(cycle_b)
-    b.attacks(a)
-    a.attacks(b)
-    return g
-
-
-def test_can_cycle_error():
-    m = new_machine()
-    m.add("pending", "accept", "accepted", cycle_graph())
-    with pytest.raises(RuntimeError):
-        m.can(REQ, TransitionContext(current_state="pending"))
-
-
-def test_can_empty_graph():
-    m = new_machine()
-    m.add("pending", "accept", "accepted", Graph("proposal:accept"))
-    assert m.can(REQ, TransitionContext(current_state="pending")) == -1
-
-
-def test_can_expired_with_override():
-    m = new_machine()
-    expires_at = now() - timedelta(hours=1)
-    g, current = state_graph()
-    expired = g.counter(is_expired).with_spec(ExpirySpec(expires_at))
-    override = g.except_(is_admin)
-    expired.attacks(current)
-    override.attacks(expired)
-    m.add("pending", "accept", "accepted", g)
-    tc = TransitionContext(current_state="pending", resource=_Resource(ExpiresAt=expires_at))
-    assert m.can(REQ, tc) > 0
-
-
-def test_can_unregistered():
-    with pytest.raises(LookupError):
-        new_machine().can(REQ, TransitionContext(current_state="pending"))
-
-
-def test_can_trace():
-    m = new_machine()
-    g, _ = state_graph()
-    g.rule(is_auth)
-    m.add("pending", "accept", "accepted", g)
-    r = m.can_trace(REQ, TransitionContext(current_state="pending"))
-    assert r.verdict > 0 and (r.from_, r.to, r.event) == ("pending", "accepted", "accept") and r.trace
-
-
-def test_can_trace_cycle_error():
-    m = new_machine()
-    m.add("pending", "accept", "accepted", cycle_graph())
-    with pytest.raises(RuntimeError):
-        m.can_trace(REQ, TransitionContext(current_state="pending"))
-
-
-def test_can_trace_empty_graph():
-    m = new_machine()
-    m.add("pending", "accept", "accepted", Graph("proposal:accept"))
-    r = m.can_trace(REQ, TransitionContext(current_state="pending"))
-    assert r.verdict == -1 and (r.from_, r.to, r.event) == ("pending", "accepted", "accept") and r.trace == []
-
-
-def test_can_trace_unregistered():
-    with pytest.raises(LookupError):
-        new_machine().can_trace(REQ, TransitionContext(current_state="pending"))
-
-
-def test_mermaid_empty():
-    assert new_machine().mermaid() == "stateDiagram-v2\n"
-
-
-def test_mermaid():
-    m = new_machine()
-    g1 = Graph("proposal:accept")
-    g1.rule(is_current_state)
-    m.add("pending", "accept", "accepted", g1)
-    g2 = Graph("proposal:reject")
-    g2.rule(is_current_state)
-    m.add("pending", "reject", "rejected", g2)
-    d = m.mermaid()
-    assert "stateDiagram-v2" in d and "pending --> accepted : accept" in d and "pending --> rejected : reject" in d

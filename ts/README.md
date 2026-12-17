@@ -60,7 +60,8 @@ Every package exports `Funcs: Registry` (`{ fn, kind, usage }`), checked by toul
 - `mail.SendTemplateEmail`, `SendAccountMail` and `SendSecurityNotice` support Go-style dot and field substitutions, including nested fields. HTML interpolation is restricted to text content and escapes special characters. Unsupported actions or contexts throw. Go template functions and control structures are unavailable.
 - `expression.MatchesPattern` uses JavaScript Unicode regular expressions. Use patterns compatible with both ECMAScript and Go RE2. JavaScript does not guarantee RE2's linear runtime.
 - `expression.Each` calls the supplied callback in a fresh context with just `item`. The separate TANGEUL `for each` construct can read parent context fields.
-- Approval, feature, moderation and transition checks take the minimum active verdict and combine the traces. Price calculation retains all traces but applies only positive discount results.
+- Business orchestration lives in the [shared TANGO examples](../../tangobiz/tango/bizdemo/). Each case has one conclusion. Calculate individual discounts with `CalculateDiscount`, sum eligible items with `SumDiscounts` and apply the limit with `CapDiscount`. Use `ClassificationExceeds` with category and threshold inputs and `HasApprovalRole` with a role input.
+- `session.Get` writes `found` and `value`. For a missing or expired key these are false and an empty string.
 
 ## Not ported
 

@@ -1,27 +1,12 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { Graph, InSpec, OutSpec, arg, newContext, type Context, type Specs } from "toulmin";
+import { InSpec, OutSpec, arg, newContext, type Context, type Specs } from "toulmin";
 import { HasDuplicates, HasKey, MatchesPattern, CountExceeds, Each } from "../src/expression/index.js";
 import { SendAccountMail, SendSecurityNotice, SendTemplateEmail } from "../src/mail/index.js";
 import { Check, init } from "../src/authz/index.js";
-import { newFlags } from "../src/feature/index.js";
-import { Pricer, DiscountSpec } from "../src/price/index.js";
 
 const input = (data: Record<string, unknown>) => Object.entries(data).map(([name, value]) => new InSpec({ name, value }));
 const ctx = newContext();
 afterEach(() => { vi.unstubAllEnvs(); });
-
-it("uses all active results and traces and excludes neutral discounts", () => {
-  const graph = new Graph("multiple");
-  graph.rule(() => [1, new DiscountSpec({ fixed: 3 })]);
-  graph.rule(() => [0, new DiscountSpec({ fixed: 7 })]);
-  const flags = newFlags();
-  flags.register("multiple", graph);
-  expect(flags.isEnabled("multiple", {})).toBe(false);
-  const result = flags.evaluateTrace("multiple", {});
-  expect(result.verdict).toBe(0);
-  expect(result.trace).toHaveLength(2);
-  expect(new Pricer(graph).evaluate({ basePrice: 20 }, {}).finalPrice).toBe(17);
-});
 
 it("reports the first duplicate, validates the tail, and avoids exposing map values", () => {
   expect(HasDuplicates(ctx, input({ list: ["", "", "x", "x"] }))).toEqual([1, { where: "list", expected: "duplicate string", actual: "" }]);

@@ -6,7 +6,7 @@ import re
 import time
 from typing import Any
 
-from toulmin import Context, EvalOption, Graph, MapContext, Specs, TraceEntry
+from toulmin import Context, Graph, MapContext, Specs, TraceEntry
 
 
 def claim(m: Any, key: str) -> str:
@@ -125,9 +125,9 @@ def check_claims(info: Any, client_id: str) -> dict[str, Any]:
     ctx.set("tokeninfo", info)
     ctx.set("client-id", client_id)
     ctx.set("now", int(time.time()))
-    results = claims_graph.evaluate(ctx, EvalOption(trace=True))
-    if results[0].verdict <= 0:
-        raise first_rebuttal(results[0].trace)
+    verdict, _, trace = claims_graph.evaluate_trace(ctx)
+    if verdict <= 0:
+        raise first_rebuttal(trace)
     sub, email, at, _ = identity_parts(claim(info, "sub"), claim(info, "email"))
     name = claim(info, "name").strip()
     if name == "":

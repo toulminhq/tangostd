@@ -3,7 +3,7 @@
 
 #include <math.h>
 
-/* numArg: TANGO 수 리터럴은 int64, Flow Context는 float64(amount)·int(approver level)로 온다.
+/* numArg: TANGO 수 리터럴은 int64, Context는 float64(amount)·int(approver level)로 온다.
    그 밖의 형과 nil은 오류이고, NaN·±Inf도 오류다(NaN과의 비교는 모두 거짓이라 "amount > max"가
    NaN 금액을 작은 금액으로 통과시킨다). */
 toulmin_error *tangostd__approve_num_arg(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,

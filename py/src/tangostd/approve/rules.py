@@ -49,17 +49,6 @@ def is_budget_frozen(ctx: Context, specs: Specs) -> tuple[float, Any]:
     return 1, None
 
 
-def is_ceo_override(ctx: Context, specs: Specs) -> tuple[float, Any]:
-    """rule(Go IsCEOOverride): approver-role이 "ceo"면 +1. 입력 오류는 -1과 오류."""
-    try:
-        role = arg(ctx, specs, "approver-role", str)
-    except _INPUT_ERRORS as e:
-        return -1, e
-    if role != "ceo":
-        return -1, None
-    return 1, None
-
-
 def is_direct_manager(ctx: Context, specs: Specs) -> tuple[float, Any]:
     """rule(Go IsDirectManager): org-tree가 approver-id를 requester-id의 직속 상사로
     보고하면 +1. 입력 오류(없음·형 틀림·None)는 -1과 오류."""

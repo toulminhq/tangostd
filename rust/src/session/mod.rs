@@ -13,8 +13,6 @@ mod delete_response;
 mod get;
 mod get_request;
 mod get_response;
-mod memory_entry;
-mod memory_session;
 mod new_memory_session;
 mod require_model;
 mod session_model;
@@ -61,6 +59,7 @@ in:
 in:
   key: string
 out:
+  found: bool
   value: string
 ",
             },

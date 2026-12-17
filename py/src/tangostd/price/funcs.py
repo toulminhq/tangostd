@@ -1,5 +1,6 @@
 from toulmin import FuncEntry, Registry
 
+from .discounts import calculate_discount, sum_discounts, cap_discount
 from .rules import (
     has_active_promotion, has_coupon, is_already_discounted, is_bulk_order, is_member_level,
 )
@@ -8,6 +9,29 @@ from .rules import (
 # discount는 DiscountSpec, level·discount는 MemberSpec, min-quantity는
 # BulkOrderSpec으로도 받는다.
 Funcs = Registry({
+    "CalculateDiscount": FuncEntry(fn=calculate_discount, usage="""
+in:
+  base-price: float64
+  discount: "*DiscountSpec"
+out:
+  item: map[string]any
+"""),
+    "SumDiscounts": FuncEntry(fn=sum_discounts, usage="""
+in:
+  items: "[]any"
+out:
+  total: float64
+  applied: "[]*DiscountSpec"
+"""),
+    "CapDiscount": FuncEntry(fn=cap_discount, usage="""
+in:
+  base-price: float64
+  total: float64
+  cap: float64
+out:
+  discount: float64
+  final: float64
+"""),
     "HasCoupon": FuncEntry(fn=has_coupon, usage="""
 in:
   base-price: float64

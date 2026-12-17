@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
 import { newContext, registryCheck, InSpec, type Context, type Specs } from "toulmin";
 import {
-  Funcs, HasApprovalRole, IsAboveLevel, IsBudgetFrozen, IsCEOOverride, IsDirectManager, IsSmallAmount, IsUnderBudget, IsUrgent,
+  Funcs, HasApprovalRole, IsAboveLevel, IsBudgetFrozen, IsDirectManager, IsSmallAmount, IsUnderBudget, IsUrgent,
   ApproverSpec, ThresholdSpec, type OrgTree,
 } from "../../src/approve/index.js";
 import { numArg } from "../../src/approve/num-arg.js";
@@ -117,17 +117,7 @@ describe("approve rules", () => {
     }
   });
 
-  it("IsCEOOverride", () => {
-    run(IsCEOOverride, ctxOf({ approverRole: "ceo" }), [
-      ["ceo from ctx path", [path("approver-role", "approverRole")], 1, false],
-      ["not ceo", [inp("approver-role", "manager")], -1, false],
-      ["missing", [], -1, true],
-      ["wrong type", [inp("approver-role", 42)], -1, true],
-    ]);
-    for (const [role, want] of [["ceo", 1], ["manager", -1]] as const) {
-      expect(IsCEOOverride(ctxOf({ approverRole: role }), [path("approver-role", "approverRole")])[0]).toBe(want);
-    }
-  });
+
 
   it("IsDirectManager", () => {
     const org = mockOrgTree({ "emp-1": "mgr-1" });

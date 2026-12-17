@@ -48,7 +48,7 @@ static void free_specs(toulmin_spec **s, size_t n) {
     for (size_t i = 0; i < n; i++) toulmin_spec_free(s[i]);
 }
 
-/* author·channel만 담은 Context(Moderator와 같은 맵 표현) */
+/* author·channel만 담은 Context(맵 표현) */
 static toulmin_context *ctx_with(const tangostd_moderate_author *a, const tangostd_moderate_channel *c) {
     tangostd_moderate_content_context cc = {a, c, NULL};
     return tangostd__moderate_build_context(NULL, &cc);
@@ -425,23 +425,25 @@ static void classify_rule_cases(rule_fn f, const char *cat, double threshold, do
     tangostd_moderate_classifier_spec cs;
     tangostd_moderate_classifier_spec_init(&cs, &mc);
     toulmin_spec *body_path = in_path2("body", "body", NULL);
+    toulmin_spec *category = in_val("category", toulmin_value_string(cat));
+    toulmin_spec *limit = in_val("threshold", toulmin_value_float(threshold));
     bool ev;
     double num;
 
     /* TestContainsX: body는 ctx 경로, classifier는 ClassifierSpec */
     toulmin_context *ctx = ctx_set("body", toulmin_value_string("test"));
-    toulmin_spec *s[2] = {body_path, &cs.base};
-    ASSERT_TRUE(call(f, ctx, s, 2, NULL, NULL) == 1);
+    toulmin_spec *s[4] = {category, limit, body_path, &cs.base};
+    ASSERT_TRUE(call(f, ctx, s, 4, NULL, NULL) == 1);
     /* NoClassifier */
     ASSERT_TRUE(call(f, ctx, &body_path, 1, &ev, NULL) == -1 && ev);
     /* BelowThreshold */
     mock.score = 0.2;
-    ASSERT_TRUE(call(f, ctx, s, 2, NULL, NULL) == -1);
+    ASSERT_TRUE(call(f, ctx, s, 4, NULL, NULL) == -1);
     toulmin_map_context_destroy(ctx);
     /* NonStringBody */
     mock.score = high;
     ctx = ctx_set("body", toulmin_value_int(123));
-    ASSERT_TRUE(call(f, ctx, s, 2, &ev, NULL) == -1 && ev);
+    ASSERT_TRUE(call(f, ctx, s, 4, &ev, NULL) == -1 && ev);
     toulmin_map_context_destroy(ctx);
 
     /* Rule: 기준을 넘으면 1, 기준과 같으면 -1, 근거는 점수 */
@@ -449,176 +451,24 @@ static void classify_rule_cases(rule_fn f, const char *cat, double threshold, do
     toulmin_spec *body = in_val("body", toulmin_value_string("text"));
     toulmin_spec *cin = in_val("classifier", classifier_value(&mc));
     mock.score = threshold + 0.01;
-    toulmin_spec *r1[2] = {body, &cs.base};
-    ASSERT_TRUE(call(f, ctx, r1, 2, NULL, &num) == 1 && num == threshold + 0.01);
+    toulmin_spec *r1[4] = {category, limit, body, &cs.base};
+    ASSERT_TRUE(call(f, ctx, r1, 4, NULL, &num) == 1 && num == threshold + 0.01);
     mock.score = threshold;
-    toulmin_spec *r2[2] = {cin, body};
-    ASSERT_TRUE(call(f, ctx, r2, 2, NULL, &num) == -1 && num == threshold);
+    toulmin_spec *r2[4] = {category, limit, cin, body};
+    ASSERT_TRUE(call(f, ctx, r2, 4, NULL, &num) == -1 && num == threshold);
     ASSERT_TRUE(call(f, ctx, &body, 1, &ev, NULL) == -1 && ev);
     toulmin_map_context_destroy(ctx);
     toulmin_spec_free(body);
     toulmin_spec_free(cin);
     toulmin_spec_free(body_path);
+    toulmin_spec_free(category);
+    toulmin_spec_free(limit);
 }
-static void test_contains_hate_speech(void) { classify_rule_cases(tangostd_moderate_contains_hate_speech, "hate_speech", 0.8, 0.95); }
-static void test_contains_spam(void) { classify_rule_cases(tangostd_moderate_contains_spam, "spam", 0.7, 0.9); }
-static void test_contains_nsfw(void) { classify_rule_cases(tangostd_moderate_contains_nsfw, "nsfw", 0.8, 0.95); }
+static void test_contains_hate_speech(void) { classify_rule_cases(tangostd_moderate_classification_exceeds, "hate_speech", 0.8, 0.95); }
+static void test_contains_spam(void) { classify_rule_cases(tangostd_moderate_classification_exceeds, "spam", 0.7, 0.9); }
+static void test_contains_nsfw(void) { classify_rule_cases(tangostd_moderate_classification_exceeds, "nsfw", 0.8, 0.95); }
 
 /* --- Review --- */
-
-static toulmin_graph *new_graph(const char *name) {
-    toulmin_graph *g = toulmin_graph_create(name);
-    toulmin_graph_set_evidence_destructor(g, toulmin_value_release);
-    return g;
-}
-
-/* 그래프를 Review하고 action을 돌려준다(오류면 NULL). */
-static const char *review(toulmin_graph *g, const tangostd_moderate_content *c, const tangostd_moderate_content_context *cc,
-                          tangostd_moderate_review_result **keep) {
-    tangostd_moderate_moderator *m = tangostd_moderate_new_moderator(g);
-    tangostd_moderate_review_result *r = NULL;
-    toulmin_error *e = tangostd_moderate_moderator_review(m, c, cc, &r);
-    if (e) fprintf(stderr, "review: %s\n", toulmin_error_message(e));
-    toulmin_error_free(e);
-    tangostd_moderate_moderator_free(m);
-    const char *action = r ? r->action : NULL;
-    if (keep) *keep = r;
-    else tangostd_moderate_review_result_free(r);
-    return action;
-}
-
-/* TestReview_Allow, TestReview_TraceIncluded */
-static void test_review_allow(void) {
-    toulmin_graph *g = new_graph("test:allow");
-    toulmin_spec *v = in_path2("verified", "author", "Verified");
-    toulmin_rule_with(toulmin_graph_rule_verdict(g, tangostd_moderate_is_verified_user, NULL), v);
-    tangostd_moderate_content c = {.body = "hello"};
-    tangostd_moderate_author a = {.verified = true};
-    tangostd_moderate_channel ch = {.type = "general"};
-    tangostd_moderate_content_context cc = {&a, &ch, NULL};
-    tangostd_moderate_review_result *r = NULL;
-    ASSERT_STR_EQ(review(g, &c, &cc, &r), TANGOSTD_MODERATE_ACTION_ALLOW);
-    ASSERT_TRUE(r && r->allowed && r->n_trace > 0 && r->trace);
-    tangostd_moderate_review_result_free(r);
-    toulmin_graph_destroy(g);
-    toulmin_spec_free(v);
-}
-
-/* TestReview_Block, TestReview_NewsDefeat */
-static void test_review_block_and_news(void) {
-    mock_classifier mock = {"hate_speech", 0.95};
-    tangostd_moderate_classifier mc = {mock_predict, &mock};
-    tangostd_moderate_classifier_spec cb;
-    tangostd_moderate_classifier_spec_init(&cb, &mc);
-    toulmin_spec *v = in_path2("verified", "author", "Verified");
-    toulmin_spec *body = in_path2("body", "body", NULL);
-    toulmin_spec *type = in_path2("channel-type", "channel", "Type");
-    tangostd_moderate_author a = {.verified = true};
-
-    for (int news = 0; news < 2; news++) {
-        toulmin_graph *g = new_graph(news ? "test:news-defeat" : "test:block");
-        toulmin_rule *verified = toulmin_rule_with(toulmin_graph_rule_verdict(g, tangostd_moderate_is_verified_user, NULL), v);
-        toulmin_rule *hate = toulmin_graph_counter_verdict(g, tangostd_moderate_contains_hate_speech, NULL);
-        toulmin_rule_with(toulmin_rule_with(hate, body), &cb.base);
-        toulmin_rule_attacks(hate, verified);
-        if (news) {
-            toulmin_rule *n = toulmin_rule_with(toulmin_graph_except_verdict(g, tangostd_moderate_is_news_context, NULL), type);
-            toulmin_rule_attacks(n, hate);
-        }
-        tangostd_moderate_content c = {.body = news ? "news quote with hate speech" : "hate content"};
-        tangostd_moderate_channel ch = {.type = news ? "news" : "general"};
-        tangostd_moderate_content_context cc = {&a, &ch, NULL};
-        const char *act = review(g, &c, &cc, NULL);
-        if (news) ASSERT_TRUE(act && strcmp(act, TANGOSTD_MODERATE_ACTION_BLOCK) != 0);
-        else ASSERT_STR_EQ(act, TANGOSTD_MODERATE_ACTION_BLOCK);
-        toulmin_graph_destroy(g);
-    }
-    toulmin_spec_free(v);
-    toulmin_spec_free(body);
-    toulmin_spec_free(type);
-}
-
-/* TestReview_SpamTrustedDefeat */
-static void test_review_spam_trusted_defeat(void) {
-    mock_classifier mock = {"spam", 0.9};
-    tangostd_moderate_classifier mc = {mock_predict, &mock};
-    tangostd_moderate_classifier_spec cb;
-    tangostd_moderate_classifier_spec_init(&cb, &mc);
-    tangostd_moderate_trust_score_spec ts;
-    tangostd_moderate_trust_score_spec_init(&ts, 0.9);
-    toulmin_spec *v = in_path2("verified", "author", "Verified");
-    toulmin_spec *body = in_path2("body", "body", NULL);
-    toulmin_spec *score = in_path2("trust-score", "author", "TrustScore");
-    toulmin_graph *g = new_graph("test:trusted-defeat");
-    toulmin_rule *verified = toulmin_rule_with(toulmin_graph_rule_verdict(g, tangostd_moderate_is_verified_user, NULL), v);
-    toulmin_rule *spam = toulmin_rule_with(toulmin_rule_with(toulmin_graph_counter_verdict(g, tangostd_moderate_contains_spam, NULL), body), &cb.base);
-    toulmin_rule *trusted = toulmin_rule_with(toulmin_rule_with(toulmin_graph_except_verdict(g, tangostd_moderate_is_trusted_user, NULL), score), &ts.base);
-    toulmin_rule_attacks(spam, verified);
-    toulmin_rule_attacks(trusted, spam);
-    tangostd_moderate_content c = {.body = "looks like spam"};
-    tangostd_moderate_author a = {.verified = true, .trust_score = 0.95};
-    tangostd_moderate_channel ch = {0};
-    tangostd_moderate_content_context cc = {&a, &ch, NULL};
-    const char *act = review(g, &c, &cc, NULL);
-    ASSERT_TRUE(act && strcmp(act, TANGOSTD_MODERATE_ACTION_BLOCK) != 0);
-    toulmin_graph_destroy(g);
-    toulmin_spec_free(v);
-    toulmin_spec_free(body);
-    toulmin_spec_free(score);
-}
-
-static toulmin_status always(toulmin_context *ctx, toulmin_spec *const *specs, size_t n, void *ud, bool *act, void **ev) {
-    (void)ctx; (void)specs; (void)n; (void)ud;
-    *act = true;
-    *ev = NULL;
-    return TOULMIN_OK;
-}
-static toulmin_status always_b(toulmin_context *ctx, toulmin_spec *const *specs, size_t n, void *ud, bool *act, void **ev) {
-    return always(ctx, specs, n, ud, act, ev);
-}
-
-/* TestReview_Branches */
-static void test_review_branches(void) {
-    tangostd_moderate_content c = {.body = "hello"};
-    tangostd_moderate_author a0 = {0};
-    tangostd_moderate_channel ch0 = {0};
-    tangostd_moderate_content_context cc0 = {&a0, &ch0, NULL};
-
-    /* Error: 순환 공격 */
-    toulmin_graph *g = new_graph("test:cycle");
-    toulmin_rule *ra = toulmin_graph_rule(g, always, NULL);
-    toulmin_rule *rb = toulmin_graph_counter(g, always_b, NULL);
-    toulmin_rule_attacks(rb, ra);
-    toulmin_rule_attacks(ra, rb);
-    tangostd_moderate_moderator *m = tangostd_moderate_new_moderator(g);
-    tangostd_moderate_review_result *r = (void *)1;
-    toulmin_error *e = tangostd_moderate_moderator_review(m, &c, &cc0, &r);
-    ASSERT_NOT_NULL(e);
-    ASSERT_NULL(r);
-    toulmin_error_free(e);
-    tangostd_moderate_moderator_free(m);
-    toulmin_graph_destroy(g);
-
-    /* EmptyGraph */
-    g = new_graph("test:empty");
-    ASSERT_STR_EQ(review(g, &c, &cc0, &r), TANGOSTD_MODERATE_ACTION_BLOCK);
-    ASSERT_TRUE(r && !r->allowed && r->verdict == -1);
-    tangostd_moderate_review_result_free(r);
-    toulmin_graph_destroy(g);
-
-    /* Flag: qualifier 0.6 */
-    g = new_graph("test:flag");
-    toulmin_spec *v = in_path2("verified", "author", "Verified");
-    toulmin_rule_qualifier(toulmin_rule_with(toulmin_graph_rule_verdict(g, tangostd_moderate_is_verified_user, NULL), v), 0.6);
-    tangostd_moderate_author a = {.verified = true};
-    tangostd_moderate_channel ch = {.type = "general"};
-    tangostd_moderate_content_context cc = {&a, &ch, NULL};
-    ASSERT_STR_EQ(review(g, &c, &cc, &r), TANGOSTD_MODERATE_ACTION_FLAG);
-    ASSERT_TRUE(r && !r->allowed);
-    tangostd_moderate_review_result_free(r);
-    toulmin_graph_destroy(g);
-    toulmin_spec_free(v);
-}
 
 void run_tests(void) {
     test_funcs();
@@ -636,8 +486,4 @@ void run_tests(void) {
     test_contains_hate_speech();
     test_contains_spam();
     test_contains_nsfw();
-    test_review_allow();
-    test_review_block_and_news();
-    test_review_spam_trusted_defeat();
-    test_review_branches();
 }

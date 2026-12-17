@@ -3,9 +3,8 @@ use std::error::Error;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
 
-use toulmin::{Context, Graph, InSpec, MapContext, Spec};
+use toulmin::{Context, MapContext, Spec};
 
-use super::build_state_context::build_state_context;
 use super::scalar_arg::scalar_arg;
 use super::scalar_form::scalar_form;
 use super::*;
@@ -14,30 +13,6 @@ use crate::internal::{nil, AnyMap};
 
 type RuleOut = Result<(f64, Option<Rc<dyn Any>>), Box<dyn Error>>;
 type RuleFn = fn(&dyn Context, &[Rc<dyn Spec>]) -> RuleOut;
-
-fn is_admin(_: &dyn Context, _: &[Rc<dyn Spec>]) -> RuleOut {
-    Ok((1.0, None))
-}
-
-fn is_auth(_: &dyn Context, _: &[Rc<dyn Spec>]) -> RuleOut {
-    Ok((1.0, None))
-}
-
-fn cycle_a(_: &dyn Context, _: &[Rc<dyn Spec>]) -> RuleOut {
-    Ok((1.0, None))
-}
-
-fn cycle_b(_: &dyn Context, _: &[Rc<dyn Spec>]) -> RuleOut {
-    Ok((1.0, None))
-}
-
-fn in_path(name: &str, key: &str) -> InSpec {
-    InSpec {
-        name: name.into(),
-        path: vec![key.into()],
-        ..Default::default()
-    }
-}
 
 fn is_err(ev: &Option<Rc<dyn Any>>) -> bool {
     ev.as_ref().is_some_and(|e| e.is::<Box<dyn Error>>())
@@ -60,72 +35,11 @@ fn check_rule(
     );
 }
 
-fn req() -> TransitionRequest {
-    TransitionRequest {
-        from: "pending".into(),
-        to: "accepted".into(),
-        event: "accept".into(),
-    }
-}
-
-fn tctx(current: &str) -> TransitionContext {
-    TransitionContext {
-        current_state: current.into(),
-        user: nil(),
-        resource: nil(),
-        metadata: AnyMap::new(),
-        user_id: String::new(),
-        resource_owner_id: String::new(),
-    }
-}
-
-fn current_state_graph(name: &str) -> Graph {
-    let g = Graph::new(name);
-    g.rule(is_current_state)
-        .and_then(|r| r.with_spec(in_path("from", "from")))
-        .and_then(|r| r.with_spec(in_path("current-state", "currentState")))
-        .unwrap();
-    g
-}
-
-fn cyclic_graph() -> Graph {
-    let g = Graph::new("proposal:accept");
-    let a = g.rule(cycle_a).unwrap();
-    let b = g.counter(cycle_b).unwrap();
-    b.attacks(&a).unwrap();
-    a.attacks(&b).unwrap();
-    g
-}
-
-fn json(s: &str) -> serde_json::Value {
-    serde_json::from_str(s).unwrap()
-}
-
 #[test]
 fn test_funcs() {
     FUNCS
         .check(concat!(env!("CARGO_MANIFEST_DIR"), "/src/state"))
         .unwrap();
-}
-
-#[test]
-fn test_mermaid() {
-    let mut m = new_machine();
-    let g1 = Graph::new("proposal:accept");
-    g1.rule(is_current_state).unwrap();
-    m.add("pending", "accept", "accepted", &g1);
-    let g2 = Graph::new("proposal:reject");
-    g2.rule(is_current_state).unwrap();
-    m.add("pending", "reject", "rejected", &g2);
-    let d = m.mermaid();
-    assert!(d.contains("stateDiagram-v2"));
-    assert!(d.contains("pending --> accepted : accept"));
-    assert!(d.contains("pending --> rejected : reject"));
-}
-
-#[test]
-fn test_mermaid_empty() {
-    assert_eq!(new_machine().mermaid(), "stateDiagram-v2\n");
 }
 
 #[test]
@@ -287,47 +201,6 @@ fn test_scalar_form() {
     for (i, (v, want)) in cases.into_iter().enumerate() {
         assert_eq!(scalar_form(v.as_ref()).as_deref(), want, "case {i}");
     }
-}
-
-#[test]
-fn test_build_state_context() {
-    let r = TransitionRequest {
-        from: "draft".into(),
-        to: "published".into(),
-        event: "publish".into(),
-    };
-    let tc = TransitionContext {
-        current_state: "draft".into(),
-        user: Rc::new("alice".to_string()),
-        resource: Rc::new("doc-1".to_string()),
-        metadata: AnyMap::from([("k".to_string(), Rc::new("v".to_string()) as Rc<dyn Any>)]),
-        user_id: "u-1".into(),
-        resource_owner_id: "u-1".into(),
-    };
-    let ctx = build_state_context(&r, &tc);
-    let cases = [
-        ("from", "draft"),
-        ("to", "published"),
-        ("event", "publish"),
-        ("currentState", "draft"),
-        ("user", "alice"),
-        ("resource", "doc-1"),
-        ("userID", "u-1"),
-        ("resourceOwnerID", "u-1"),
-    ];
-    for (key, want) in cases {
-        let v = ctx
-            .get(key)
-            .unwrap_or_else(|| panic!("key {key:?} not set"));
-        assert_eq!(
-            v.downcast_ref::<String>().map(String::as_str),
-            Some(want),
-            "{key}"
-        );
-    }
-    let md = ctx.get("metadata").expect("metadata not set");
-    let m = md.downcast_ref::<AnyMap>().expect("metadata map");
-    assert_eq!(m["k"].downcast_ref::<String>().unwrap(), "v");
 }
 
 #[test]
@@ -510,152 +383,6 @@ fn test_is_owner() {
     }
 }
 
-#[test]
-fn test_machine_add() {
-    let mut m = new_machine();
-    let g = Graph::new("test:add");
-    m.add("pending", "accept", "accepted", &g);
-    let tr = m
-        .transitions
-        .get("pending:accept")
-        .expect("registered under pending:accept");
-    assert!(tr.from == "pending" && tr.event == "accept" && tr.to == "accepted");
-    // 같은 그래프인지(Go `tr.graph != g`): 등록 뒤 g에 더한 규칙이 판정에 보인다.
-    assert_eq!(m.can(&req(), &tctx("pending")).unwrap(), -1.0);
-    g.rule(is_auth).unwrap();
-    assert_eq!(m.can(&req(), &tctx("pending")).unwrap(), 1.0);
-    assert_eq!(m.order, vec!["pending:accept"]);
-
-    let g2 = Graph::new("test:add2");
-    m.add("pending", "reject", "rejected", &g2);
-    assert_eq!(m.order, vec!["pending:accept", "pending:reject"]);
-}
-
-#[test]
-fn test_machine_can_allowed() {
-    let mut m = new_machine();
-    m.add(
-        "pending",
-        "accept",
-        "accepted",
-        &current_state_graph("proposal:accept"),
-    );
-    assert!(m.can(&req(), &tctx("pending")).unwrap() > 0.0);
-}
-
-#[test]
-fn test_machine_can_cycle_error() {
-    let mut m = new_machine();
-    m.add("pending", "accept", "accepted", &cyclic_graph());
-    assert!(
-        m.can(&req(), &tctx("pending")).is_err(),
-        "expected error for circular defeat graph"
-    );
-}
-
-#[test]
-fn test_machine_can_empty_graph() {
-    let mut m = new_machine();
-    m.add(
-        "pending",
-        "accept",
-        "accepted",
-        &Graph::new("proposal:accept"),
-    );
-    assert_eq!(m.can(&req(), &tctx("pending")).unwrap(), -1.0);
-}
-
-#[test]
-fn test_machine_can_expired_with_override() {
-    let mut m = new_machine();
-    let expires_at = SystemTime::now() - Duration::from_secs(3600);
-    let g = Graph::new("proposal:accept");
-    let current = g
-        .rule(is_current_state)
-        .and_then(|r| r.with_spec(in_path("from", "from")))
-        .and_then(|r| r.with_spec(in_path("current-state", "currentState")))
-        .unwrap();
-    let expired = g
-        .counter(is_expired)
-        .and_then(|r| r.with_spec(ExpirySpec { expires_at }))
-        .unwrap();
-    let over = g.except(is_admin).unwrap();
-    expired.attacks(&current).unwrap();
-    over.attacks(&expired).unwrap();
-    m.add("pending", "accept", "accepted", &g);
-    let mut tc = tctx("pending");
-    tc.resource = Rc::new(AnyMap::from([(
-        "ExpiresAt".to_string(),
-        Rc::new(expires_at) as Rc<dyn Any>,
-    )]));
-    let v = m.can(&req(), &tc).unwrap();
-    assert!(v > 0.0, "admin override defeats expired, got {v}");
-}
-
-#[test]
-fn test_machine_can_state_mismatch() {
-    let mut m = new_machine();
-    m.add(
-        "pending",
-        "accept",
-        "accepted",
-        &current_state_graph("proposal:accept"),
-    );
-    assert!(m.can(&req(), &tctx("accepted")).unwrap() <= 0.0);
-}
-
-#[test]
-fn test_machine_can_trace_cycle_error() {
-    let mut m = new_machine();
-    m.add("pending", "accept", "accepted", &cyclic_graph());
-    assert!(m.can_trace(&req(), &tctx("pending")).is_err());
-}
-
-#[test]
-fn test_machine_can_trace_empty_graph() {
-    let mut m = new_machine();
-    m.add(
-        "pending",
-        "accept",
-        "accepted",
-        &Graph::new("proposal:accept"),
-    );
-    let r = m.can_trace(&req(), &tctx("pending")).unwrap();
-    assert_eq!(r.verdict, -1.0);
-    assert!(
-        r.from == "pending" && r.to == "accepted" && r.event == "accept",
-        "{r:?}"
-    );
-    assert!(r.trace.is_empty());
-}
-
-#[test]
-fn test_machine_can_trace() {
-    let mut m = new_machine();
-    let g = current_state_graph("proposal:accept");
-    g.rule(is_auth).unwrap();
-    m.add("pending", "accept", "accepted", &g);
-    let r = m.can_trace(&req(), &tctx("pending")).unwrap();
-    assert!(r.verdict > 0.0);
-    assert!(
-        r.from == "pending" && r.to == "accepted" && r.event == "accept",
-        "{r:?}"
-    );
-    assert!(!r.trace.is_empty());
-}
-
-#[test]
-fn test_machine_can_trace_unregistered() {
-    assert!(new_machine().can_trace(&req(), &tctx("pending")).is_err());
-}
-
-#[test]
-fn test_machine_can_unregistered_transition() {
-    assert!(new_machine().can(&req(), &tctx("pending")).is_err());
-}
-
-#[test]
-fn test_new_machine() {
-    let m = new_machine();
-    assert!(m.transitions.is_empty() && m.order.is_empty());
+fn json(s: &str) -> serde_json::Value {
+    serde_json::from_str(s).unwrap()
 }

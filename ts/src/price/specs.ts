@@ -30,6 +30,7 @@ export class DiscountSpec implements Spec {
 
   /** validate checks that DiscountSpec fields are valid. Throws on failure. */
   validate(): void {
+    if (![this.rate, this.fixed, this.min, this.max].every(Number.isFinite)) throw new Error("price: non-finite discount field");
     if (this.rate < 0 || this.rate > 1) {
       throw new Error(`DiscountSpec: Rate must be between 0 and 1, got ${this.rate.toFixed(6)}`);
     }

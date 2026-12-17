@@ -2,15 +2,9 @@ import math
 import os
 
 import pytest
-from toulmin import Graph, InSpec, MapContext, Specs
+from toulmin import InSpec, MapContext, Specs
 
-from tangostd.moderate import (
-    Action, Author, Channel, ClassifierSpec, Content, ContentContext, Funcs, MinPostsSpec,
-    TrustScoreSpec, contains_hate_speech, contains_nsfw, contains_spam, has_min_posts,
-    is_adult_channel, is_educational, is_news_context, is_trusted_user, is_verified_user,
-    new_moderator,
-)
-from tangostd.moderate.moderator import _build_moderate_context
+from tangostd.moderate import Author, Channel, ClassifierSpec, Funcs, MinPostsSpec, TrustScoreSpec, has_min_posts, is_adult_channel, is_educational, is_news_context, is_trusted_user, is_verified_user
 from tangostd.moderate.util import _arg_num, _classify, _spec_of
 
 
@@ -39,10 +33,6 @@ def _ctx(**kv):
 
 def _err(ev):
     return isinstance(ev, Exception)
-
-
-def _verified(g):
-    return g.rule(is_verified_user).with_spec(_p("verified", "author", "verified"))
 
 
 def test_funcs():
@@ -78,27 +68,6 @@ def test_non_finite():
     v, ev = is_trusted_user(ctx, Specs([_in("trust-score", math.inf), _in("min-score", 0.5)]))
     assert v == -1 and _err(ev)
     assert is_trusted_user(ctx, Specs([_in("trust-score", 0.9), _in("min-score", 0.5)]))[0] == 1
-
-
-@pytest.mark.parametrize("rule,category,threshold", [
-    (contains_hate_speech, "hate_speech", 0.8), (contains_nsfw, "nsfw", 0.8), (contains_spam, "spam", 0.7),
-])
-def test_classifier_rules(rule, category, threshold):
-    ctx = MapContext()
-    body = _in("body", "text")
-    cls = lambda s: _MockClassifier({category: s})  # noqa: E731
-    above = round(threshold + 0.01, 2)
-    assert rule(ctx, Specs([body, ClassifierSpec(classifier=cls(above))])) == (1, above)
-    assert rule(ctx, Specs([_in("classifier", cls(threshold)), body])) == (-1, threshold)
-    v, ev = rule(ctx, Specs([body]))
-    assert v == -1 and _err(ev)
-    bp = _p("body", "body")
-    v, ev = rule(_ctx(body="test"), Specs([bp]))
-    assert v == -1 and _err(ev)
-    v, ev = rule(_ctx(body=123), Specs([bp, ClassifierSpec(classifier=cls(0.95))]))
-    assert v == -1 and _err(ev)
-    assert rule(_ctx(body="test"), Specs([bp, ClassifierSpec(classifier=cls(0.2))]))[0] == -1
-    assert rule(_ctx(body="test"), Specs([bp, ClassifierSpec(classifier=cls(0.95))]))[0] == 1
 
 
 def test_has_min_posts_rule():
@@ -195,86 +164,11 @@ def test_specs():
     TrustScoreSpec(min_score=0.5).validate()
 
 
-def test_build_moderate_context():
-    content = Content(body="hello world", media_urls=["http://example.com/a.png"],
-                      content_type="text", metadata={"lang": "en"})
-    cc = ContentContext(author=Author(id="u1", verified=True, post_count=5, trust_score=0.8),
-                        channel=Channel(id="c1", type="public"), metadata={"source": "web"})
-    ctx = _build_moderate_context(content, cc)
-    assert ctx.get("body") == "hello world"
-    assert ctx.get("mediaURLs") == ["http://example.com/a.png"]
-    assert ctx.get("contentType") == "text"
-    assert ctx.get("contentMetadata") == {"lang": "en"}
-    assert ctx.get("author") is cc.author
-    assert ctx.get("channel") is cc.channel
-    assert ctx.get("metadata") == {"source": "web"}
-
-
-def _cc(**author):
-    return ContentContext(author=Author(**author), channel=Channel(type="general"))
-
-
-def test_review_allow():
-    g = Graph("test:allow")
-    _verified(g)
-    r = new_moderator(g).review(Content(body="hello"), _cc(verified=True))
-    assert r.action is Action.ALLOW and r.allowed and r.trace
-
-
-def test_review_block():
-    g = Graph("test:block")
-    verified = _verified(g)
-    cb = ClassifierSpec(classifier=_MockClassifier({"hate_speech": 0.95}))
-    hate = g.counter(contains_hate_speech).with_spec(_p("body", "body")).with_spec(cb)
-    hate.attacks(verified)
-    r = new_moderator(g).review(Content(body="hate content"), _cc(verified=True))
-    assert r.action is Action.BLOCK
-
-
-def test_review_branches():
-    def cycle_a(ctx, specs) -> tuple[float, object]:
-        return 1, None
-
-    def cycle_b(ctx, specs) -> tuple[float, object]:
-        return 1, None
-
-    g = Graph("test:cycle")
-    a = g.rule(cycle_a)
-    b = g.counter(cycle_b)
-    b.attacks(a)
-    a.attacks(b)
-    with pytest.raises(Exception):
-        new_moderator(g).review(Content(body="hello"), _cc())
-    r = new_moderator(Graph("test:empty")).review(Content(body="hello"), _cc())
-    assert r.action is Action.BLOCK and not r.allowed and r.verdict == -1
-    g = Graph("test:flag")
-    _verified(g).qualifier(0.6)
-    r = new_moderator(g).review(Content(body="hello"), _cc(verified=True))
-    assert r.action is Action.FLAG and not r.allowed
-
-
-def test_review_news_defeat():
-    g = Graph("test:news-defeat")
-    verified = _verified(g)
-    cb = ClassifierSpec(classifier=_MockClassifier({"hate_speech": 0.95}))
-    hate = g.counter(contains_hate_speech).with_spec(_p("body", "body")).with_spec(cb)
-    news = g.except_(is_news_context).with_spec(_p("channel-type", "channel", "type"))
-    hate.attacks(verified)
-    news.attacks(hate)
-    cc = ContentContext(author=Author(verified=True), channel=Channel(type="news"))
-    r = new_moderator(g).review(Content(body="news quote with hate speech"), cc)
-    assert r.action is not Action.BLOCK
-
-
-def test_review_spam_trusted_defeat():
-    g = Graph("test:trusted-defeat")
-    verified = _verified(g)
-    cb = ClassifierSpec(classifier=_MockClassifier({"spam": 0.9}))
-    spam = g.counter(contains_spam).with_spec(_p("body", "body")).with_spec(cb)
-    trusted = g.except_(is_trusted_user).with_spec(_p("trust-score", "author", "trust_score")).with_spec(
-        TrustScoreSpec(min_score=0.9))
-    spam.attacks(verified)
-    trusted.attacks(spam)
-    cc = ContentContext(author=Author(verified=True, trust_score=0.95), channel=Channel())
-    r = new_moderator(g).review(Content(body="looks like spam"), cc)
-    assert r.action is not Action.BLOCK
+@pytest.mark.parametrize("score,want", [(.7,-1),(.71,1),(math.nan,-1)])
+def test_classification_exceeds(score,want):
+    from . import classification_exceeds
+    inputs=Specs([_in("category","custom"),_in("threshold",.7),_in("body","text"),
+                  _in("classifier",_MockClassifier({"custom":score}))])
+    v,e=classification_exceeds(MapContext(),inputs)
+    assert v==want
+    assert isinstance(e,ValueError) if math.isnan(score) else e==score

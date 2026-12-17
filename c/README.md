@@ -87,7 +87,7 @@ The port follows C conventions and does not add an abstraction layer to hide the
 - `storage` and `mail` take a `tangostd_storage_transport` or `tangostd_mail_transport` as user_data. The host handles S3 requests, signing and SMTP. The mail template subset handles dot and field substitutions. Account and security notifications preserve the Go best-effort delivery policy.
 - `image` loads `libgd.so.3` for PNG, GIF and JPEG input. It bounds the image size before decoding and center-crops with GD resampling. Output pixels can differ from Go Lanczos.
 - `text.GenerateSlug` uses iconv transliteration. `SanitizeHTML` preserves a conservative formatting subset and strips attributes.
-- Approval, feature, moderation and state adapters use the minimum active verdict and concatenate traces. Pricing applies only positive verdicts.
+- Workflow examples live in [tangobiz/tango](../../tangobiz/tango/bizdemo). The C registry exposes individual rules and discount operations. Applied discounts borrow their DiscountSpec pointers.
 
 ## Other Go helpers outside the callable registries
 

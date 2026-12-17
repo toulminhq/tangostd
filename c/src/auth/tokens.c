@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "auth_internal.h"
+#include <tangostd/crypto.h>
 #include "../internal/internal.h"
 
 #include <stdlib.h>
@@ -32,15 +33,7 @@ toulmin_error *tangostd_auth_generate_reset_token(toulmin_context *ctx, toulmin_
 
 /* HashRefreshToken — do: refresh token의 sha256 hex를 hash로 낸다 */
 toulmin_error *tangostd_auth_hash_refresh_token(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs, void *user_data) {
-    (void)user_data;
-    char *token = NULL;
-    toulmin_error *e = tangostd__arg_string(ctx, specs, n_specs, "token", &token);
-    if (e) return e;
-    char *h = tangostd__auth_refresh_token_hash(token);
-    free(token);
-    e = set_str(ctx, specs, n_specs, "hash", h);
-    free(h);
-    return e;
+    return tangostd_crypto_hash_token(ctx, specs, n_specs, user_data);
 }
 
 /* IssueToken / RefreshToken 공용: claims로 서명해 token_name·expires-at(·hash)을 낸다 */

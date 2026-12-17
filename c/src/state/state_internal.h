@@ -7,22 +7,6 @@
 
 #include <stdbool.h>
 
-/* transition: 등록된 전이의 메타데이터 */
-typedef struct tangostd__state_transition {
-    char          *key;    /* "from:event" */
-    char          *from;
-    char          *event;
-    char          *to;
-    toulmin_graph *graph;  /* 차용 */
-} tangostd__state_transition;
-
-struct tangostd_state_machine {
-    tangostd__state_transition *transitions;  /* 키마다 하나(덮어쓰기) */
-    size_t                      n_transitions, cap_transitions;
-    size_t                     *order;        /* Mermaid용 삽입 순서(transitions 색인) */
-    size_t                      n_order, cap_order;
-};
-
 /* buildStateContext: 새 map_context(값 소멸자 toulmin_value_release). 할당 실패 시 NULL.
    호출자가 toulmin_map_context_destroy로 놓는다. */
 toulmin_context *tangostd__state_build_state_context(const tangostd_state_transition_request *req,

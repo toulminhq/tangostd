@@ -257,8 +257,8 @@ def test_rules_in_graph():
     blocked = g.except_(is_ip_in_list).with_spec(IPListSpec("blocklist", ["1.2.3.4"])).with_spec(_p("client-ip", "clientIP"))
     blocked.attacks(auth)
     ok = g.evaluate(_ctx(user=_User(ID="u1"), clientIP="5.6.7.8"))
-    assert ok and ok[0].verdict > 0
+    assert ok and ok[0] > 0
     denied = g.evaluate(_ctx(user=_User(ID="u1"), clientIP="1.2.3.4"))
-    assert not denied or denied[0].verdict <= 0
+    assert not denied or denied[0] <= 0
     anon = g.evaluate(_ctx(user=None, clientIP="5.6.7.8"))
-    assert not anon or anon[0].verdict <= 0
+    assert not anon or anon[0] <= 0

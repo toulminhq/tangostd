@@ -1,9 +1,6 @@
 from toulmin import FuncEntry, Registry
 
-from .rules import (
-    has_approval_role, is_above_level, is_budget_frozen, is_ceo_override,
-    is_direct_manager, is_small_amount, is_under_budget, is_urgent,
-)
+from .rules import has_approval_role, is_above_level, is_budget_frozen, is_direct_manager, is_small_amount, is_under_budget, is_urgent
 
 # Funcs: TANGO 문서가 이 패키지에서 부를 수 있는 함수 목록.
 # role·level은 ApproverSpec, max는 ThresholdSpec으로도 받는다.
@@ -21,10 +18,6 @@ in:
     "IsBudgetFrozen": FuncEntry(fn=is_budget_frozen, usage="""
 in:
   budget: "*Budget"
-"""),
-    "IsCEOOverride": FuncEntry(fn=is_ceo_override, usage="""
-in:
-  approver-role: string
 """),
     "IsDirectManager": FuncEntry(fn=is_direct_manager, usage="""
 in:

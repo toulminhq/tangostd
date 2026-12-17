@@ -1,8 +1,7 @@
 #ifndef TANGOSTD_APPROVE_H
 #define TANGOSTD_APPROVE_H
 
-/* tangostd approve — Go github.com/toulminhq/tangostd/go/approve 대응.
-   결재 rule 8개(Funcs)와 다단계 승인 흐름(Flow).
+/* tangostd approve — Go github.com/toulminhq/tangobiz/go/approve 대응. 결재 규칙.
 
    Context 값 형 태그(toulmin_value_ptr의 type):
      "*approve.Budget"  — data는 tangostd_approve_budget *. data == NULL은 Go의 (*Budget)(nil).
@@ -89,60 +88,6 @@ typedef struct tangostd_approve_approval_context {
     toulmin_value                   *metadata;   /* map[string]any */
 } tangostd_approve_approval_context;
 
-/* StepContextFunc: 단계 이름으로 ApprovalContext를 돌려준다(차용, 그 단계 평가가 끝날 때까지 유효).
-   NULL을 돌려주면 영값 ApprovalContext로 본다. */
-typedef const tangostd_approve_approval_context *(*tangostd_approve_step_context_func)(const char *step_name,
-                                                                                      void *user_data);
-
-/* Step: 승인 단계 하나. graph는 차용. */
-typedef struct tangostd_approve_step {
-    char          *name;
-    toulmin_graph *graph;
-} tangostd_approve_step;
-
-/* Flow: 다단계 승인 흐름. 필드는 읽기만 한다. */
-typedef struct tangostd_approve_flow {
-    char                  *name;
-    tangostd_approve_step *steps;
-    size_t                 n_steps;
-} tangostd_approve_flow;
-
-/* NewFlow: 빈 Flow. 할당 실패 시 NULL. tangostd_approve_flow_free로 놓는다(그래프는 놓지 않는다). */
-tangostd_approve_flow *tangostd_approve_new_flow(const char *name);
-/* AddStep: 단계를 붙이고 f를 돌려준다(체이닝). g는 차용. f가 NULL이거나 할당 실패면 NULL. */
-tangostd_approve_flow *tangostd_approve_flow_add_step(tangostd_approve_flow *f, const char *name, toulmin_graph *g);
-void                   tangostd_approve_flow_free(tangostd_approve_flow *f);
-
-/* StepResult: 단계 판정 결과. trace는 이 결과가 소유한 평가 결과(results)의 전체 trace를 순서대로 합친다
-   (결과가 없으면 NULL). results·ctx는 FlowResult가 소유한다(trace의 evidence·ground가 가리키는 것). */
-typedef struct tangostd_approve_step_result {
-    char                      *name;
-    double                     verdict;
-    const toulmin_trace_entry *trace;
-    size_t                     n_trace;
-    toulmin_results           *results;
-    toulmin_context           *ctx;
-} tangostd_approve_step_result;
-
-/* FlowResult: 흐름 판정 결과. tangostd_approve_flow_result_free로 놓는다(단계 그래프보다 먼저). */
-typedef struct tangostd_approve_flow_result {
-    bool                          approved;
-    tangostd_approve_step_result *steps;
-    size_t                        n_steps;
-} tangostd_approve_flow_result;
-
-void tangostd_approve_flow_result_free(tangostd_approve_flow_result *r);
-
-/* Evaluate: 단계를 차례로 평가(trace 켬)한다. 모든 단계의 verdict > 0이어야 승인이고, 첫 거절에서 멈춘다.
-   결과가 없는 단계의 verdict는 -1이다. 그래프 평가 오류면 오류를 돌려주고 *out = NULL.
-   성공 시 NULL + *out(호출자 tangostd_approve_flow_result_free). ctx_builder는 NULL이 아니어야 한다.
-   단계 Context는 다음 키를 갖는다: amount, category, requesterID, description, requestMetadata,
-   approver, approverID, approverRole, approverLevel, budget, orgTree, metadata. */
-toulmin_error *tangostd_approve_flow_evaluate(const tangostd_approve_flow *f,
-                                              const tangostd_approve_approval_request *req,
-                                              tangostd_approve_step_context_func ctx_builder, void *user_data,
-                                              tangostd_approve_flow_result **out);
-
 /* --- rule (Funcs). 모두 +1 또는 -1을 내고, 입력 오류면 -1과 오류 근거. --- */
 /* in: approver-role string, role string(ApproverSpec가 붙어 있으면 그 Role) */
 toulmin_status tangostd_approve_has_approval_role(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
@@ -153,9 +98,6 @@ toulmin_status tangostd_approve_is_above_level(toulmin_context *ctx, toulmin_spe
 /* in: budget "*Budget" */
 toulmin_status tangostd_approve_is_budget_frozen(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
                                                  void *user_data, double *out_verdict, void **out_evidence);
-/* in: approver-role string — "ceo"이면 +1 */
-toulmin_status tangostd_approve_is_ceo_override(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
-                                                void *user_data, double *out_verdict, void **out_evidence);
 /* in: org-tree OrgTree, approver-id string, requester-id string */
 toulmin_status tangostd_approve_is_direct_manager(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
                                                   void *user_data, double *out_verdict, void **out_evidence);

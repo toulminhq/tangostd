@@ -63,17 +63,19 @@ export function parseSameSite(s: string): SameSite {
  * domain, max-age, secure and http-only (default true), same-site (default
  * lax). SameSite=None needs secure.
  */
-export function readCookie(ctx: Context, specs: Specs): ResponseCookie {
+export function readCookie(ctx: Context, specs: Specs, clear = false): ResponseCookie {
   const name = arg(ctx, specs, "name", tString);
-  if (name === "") throw new Error("response: Cookie: name is empty");
-  const s = optStrings(ctx, specs, "value", "path", "domain", "same-site");
+  if (name === "") throw new Error(clear ? "response: ClearCookie: name is empty" : "response: Cookie: name is empty");
+  const s = optStrings(ctx, specs, ...(clear ? ["path", "domain"] : ["value", "path", "domain", "same-site"]));
+  const scope = { name, path: s["path"] || "/", domain: s["domain"] };
+  if (clear) return { ...scope, value: "", maxAge: -1, secure: true, httpOnly: true, sameSite: "Lax" };
   const maxAge = optArg(ctx, specs, "max-age", tInt64) ?? 0;
   const secure = optBool(ctx, specs, "secure", true);
   const httpOnly = optBool(ctx, specs, "http-only", true);
   const sameSite = parseSameSite(s["same-site"]);
   if (sameSite === "None" && !secure) throw new Error("response: Cookie: same-site none needs secure");
   return {
-    name, value: s["value"], path: s["path"] || "/", domain: s["domain"], maxAge, secure, httpOnly, sameSite,
+    ...scope, value: s["value"], maxAge, secure, httpOnly, sameSite,
   };
 }
 

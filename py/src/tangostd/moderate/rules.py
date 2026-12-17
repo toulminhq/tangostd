@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from toulmin import Context, Specs, arg, opt_arg
@@ -10,14 +11,16 @@ from .util import _arg_num, _classify, _spec_of
 _INPUT_ERRORS = (ValueError, TypeError)
 
 
-def _score_above(ctx: Context, specs: Specs, category: str, threshold: float) -> tuple[float, Any]:
+def classification_exceeds(ctx: Context, specs: Specs) -> tuple[float, Any]:
     try:
+        category = arg(ctx, specs, "category", str)
+        threshold = _arg_num(ctx, specs, "threshold")
         score = _classify(ctx, specs, category)
-    except _INPUT_ERRORS as e:
-        return -1, e
-    if score <= threshold:
-        return -1, score
-    return 1, score
+        if not math.isfinite(score):
+            raise ValueError("invalid classifier score")
+        return (1 if score > threshold else -1), score
+    except _INPUT_ERRORS as err:
+        return -1, err
 
 
 def _flag(ctx: Context, specs: Specs, name: str) -> tuple[float, Any]:
@@ -38,22 +41,6 @@ def _channel_is(ctx: Context, specs: Specs, want: str) -> tuple[float, Any]:
     if channel_type != want:
         return -1, None
     return 1, None
-
-
-def contains_hate_speech(ctx: Context, specs: Specs) -> tuple[float, Any]:
-    """rule(Go ContainsHateSpeech): 분류기가 body를 "hate_speech" 0.8 초과로 보면 +1,
-    아니면 -1. 근거는 점수. 분류기는 ClassifierSpec, 없으면 classifier 입력. 입력 오류는 -1과 오류."""
-    return _score_above(ctx, specs, "hate_speech", 0.8)
-
-
-def contains_nsfw(ctx: Context, specs: Specs) -> tuple[float, Any]:
-    """rule(Go ContainsNSFW): 분류기가 body를 "nsfw" 0.8 초과로 보면 +1, 아니면 -1. 근거는 점수."""
-    return _score_above(ctx, specs, "nsfw", 0.8)
-
-
-def contains_spam(ctx: Context, specs: Specs) -> tuple[float, Any]:
-    """rule(Go ContainsSpam): 분류기가 body를 "spam" 0.7 초과로 보면 +1, 아니면 -1. 근거는 점수."""
-    return _score_above(ctx, specs, "spam", 0.7)
 
 
 def has_min_posts(ctx: Context, specs: Specs) -> tuple[float, Any]:

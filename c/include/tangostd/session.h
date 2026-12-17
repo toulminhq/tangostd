@@ -41,8 +41,8 @@ tangostd_session_model *tangostd_session_new_memory_session(void);
 
 /* do: Set — in: key string, value string, ttl int64(초). Init 전이면 오류. */
 toulmin_error *tangostd_session_set(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs, void *user_data);
-/* do: Get — in: key string; out: value string. 없거나 만료되면 아무것도 쓰지 않고
-   404 tangostd_service_error(code "not_found", "session not found")를 돌려준다(tangostd/errors.h).
+/* do: Get — in: key string; out: found bool, value string.
+   없거나 만료되면 false와 빈 문자열, 저장된 빈 문자열이면 true와 빈 문자열을 쓴다.
    저장된 값이 문자열이 아니면 오류. Init 전이면 오류. */
 toulmin_error *tangostd_session_get(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs, void *user_data);
 /* do: Delete — in: key string. 없는 키는 오류가 아니다. Init 전이면 오류. */

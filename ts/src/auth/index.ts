@@ -1,4 +1,5 @@
-import { createHash, randomBytes } from "node:crypto";
+import { HashToken } from "../crypto/index.js";
+import { randomBytes } from "node:crypto";
 import { arg, FuncKind, optArg, specsGet, specsSet, type Context, type Registry, type Specs } from "toulmin";
 import { tString } from "../internal/check.js";
 import { plainNumbers } from "./claims.js";
@@ -53,7 +54,7 @@ export function VerifyPassword(ctx: Context, specs: Specs): [number, unknown] {
 export function NewOpaqueToken(ctx: Context, specs: Specs): void {
   const token = randomBytes(32).toString("hex");
   specsSet(specs, ctx, "token", token);
-  specsSet(specs, ctx, "hash", createHash("sha256").update(token, "utf8").digest("hex"));
+  specsSet(specs, ctx, "hash", refreshTokenHash(token));
 }
 
 /** GenerateResetToken is NewOpaqueToken under the ssac name (token and hash). */
@@ -97,8 +98,7 @@ export async function RefreshToken(ctx: Context, specs: Specs): Promise<void> {
  * the same value RefreshToken and RefreshRotate emit. It touches no storage.
  */
 export function HashRefreshToken(ctx: Context, specs: Specs): void {
-  const token = arg(ctx, specs, "token", tString);
-  specsSet(specs, ctx, "hash", refreshTokenHash(token));
+  HashToken(ctx, specs);
 }
 
 /**

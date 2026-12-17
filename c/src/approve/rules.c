@@ -88,19 +88,6 @@ toulmin_status tangostd_approve_is_budget_frozen(toulmin_context *ctx, toulmin_s
     return verdict(frozen ? 1 : -1, NULL, out_verdict, out_evidence);
 }
 
-/* IsCEOOverride: approver-role이 "ceo"이면 +1. */
-toulmin_status tangostd_approve_is_ceo_override(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
-                                                void *user_data, double *out_verdict, void **out_evidence) {
-    (void)user_data;
-    toulmin_value *role = NULL;
-    toulmin_error *err = toulmin_arg(ctx, specs, n_specs, "approver-role", TOULMIN_VALUE_STRING, &role);
-    if (err) return verdict(-1, err, out_verdict, out_evidence);
-    size_t n = 0;
-    const char *s = toulmin_value_as_string(role, &n);
-    bool ceo = n == 3 && memcmp(s, "ceo", 3) == 0;
-    toulmin_value_release(role);
-    return verdict(ceo ? 1 : -1, NULL, out_verdict, out_evidence);
-}
 
 /* IsDirectManager: org-tree가 approver-id를 requester-id의 직속 상위자로 보고하면 +1. */
 toulmin_status tangostd_approve_is_direct_manager(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,

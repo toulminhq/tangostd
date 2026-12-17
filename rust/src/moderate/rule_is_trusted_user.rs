@@ -10,7 +10,7 @@ use super::TrustScoreSpec;
 
 /// 입력 trust-score가 최소 점수 이상이면 +1, 아니면 -1(Go `IsTrustedUser`). 최소값은 specs
 /// 어디든 있는 `TrustScoreSpec`, 없으면 min-score 입력이다. 두 수는 `f64`·`i64`·`isize`를
-/// 받는다. 입력이 없거나 형이 틀리면 -1이고 그 오류가 증거다. Moderator에서는 trust-score를
+/// 받는다. 입력이 없거나 형이 틀리면 -1이고 그 오류가 증거다. TANGO에서는 trust-score를
 /// 작성자에 묶는다: `InSpec{name: "trust-score", path: ["author", "TrustScore"]}`.
 pub fn is_trusted_user(
     ctx: &dyn Context,

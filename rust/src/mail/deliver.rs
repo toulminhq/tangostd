@@ -8,6 +8,10 @@ use super::smtp_config::SmtpConfig;
 /// 인증). 실패는 kind와 함께 `log::error!`로 남기고 돌려주지 않아, 응답으로 주소가 있는지나
 /// 보내기가 됐는지 알 수 없다. 본문은 남기지 않는다.
 pub(super) fn deliver(cfg: &SmtpConfig, to: &str, subject: &str, body: &str, kind: &str) {
+    if cfg.host.is_empty() {
+        log::info!("mail delivery disabled: SMTP_HOST is not set kind={kind}");
+        return;
+    }
     let msg = format!(
         "From: {}\r\nTo: {}\r\nSubject: {}\r\n\r\n{}",
         cfg.from,
@@ -17,7 +21,7 @@ pub(super) fn deliver(cfg: &SmtpConfig, to: &str, subject: &str, body: &str, kin
     );
     let user = env::var("SMTP_USERNAME").unwrap_or_default();
     let pass = env::var("SMTP_PASSWORD").unwrap_or_default();
-    if let Err(err) = send_mail(
+    if let Err(_err) = send_mail(
         &cfg.host,
         cfg.port,
         &user,
@@ -26,6 +30,6 @@ pub(super) fn deliver(cfg: &SmtpConfig, to: &str, subject: &str, body: &str, kin
         to,
         msg.as_bytes(),
     ) {
-        log::error!("mail delivery failed kind={kind} err={err}");
+        log::error!("mail delivery failed kind={kind}");
     }
 }

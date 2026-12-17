@@ -1,16 +1,10 @@
-//! 접근 정책 판정(Go `policy` 패키지): 인증, 역할, 소유, IP 목록, 헤더, 요청 제한을 toulmin
-//! rule로 둔다. Go의 net/http 미들웨어(`Guard`, `GuardDebug`, `ContextFunc`)는 옮기지 않았다.
-//!
-//! rule의 입력 오류 근거(evidence)는 `Box<dyn Error>`를 담은 `Rc<dyn Any>`다.
-
-// 규약대로 rule 서명을 풀어 쓰므로(`Result<(f64, Option<Rc<dyn Any>>), Box<dyn Error>>`) 끈다.
+//! 업무 흐름은 tangobiz/tango/bizdemo/Policy.tango.md에 선언한다.
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 use toulmin::{Func, FuncEntry, Registry};
 
-mod build_policy_context;
 mod header_spec;
 mod header_spec_name;
 mod ip_list_spec;
@@ -19,7 +13,6 @@ mod is_nil_value;
 mod owner_spec;
 mod owner_spec_name;
 mod rate_limiter;
-mod request_context;
 mod role_spec;
 mod role_spec_name;
 mod rule_has_header;
@@ -36,7 +29,6 @@ pub use header_spec::HeaderSpec;
 pub use ip_list_spec::IPListSpec;
 pub use owner_spec::OwnerSpec;
 pub use rate_limiter::RateLimiter;
-pub use request_context::RequestContext;
 pub use role_spec::RoleSpec;
 pub use rule_has_header::has_header;
 pub use rule_is_authenticated::is_authenticated;

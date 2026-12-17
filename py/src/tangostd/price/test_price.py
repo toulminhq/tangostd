@@ -1,25 +1,13 @@
 import math
 import os
-from dataclasses import dataclass
 
 import pytest
-from toulmin import Graph, InSpec, MapContext, Specs
+from toulmin import InSpec, MapContext, Specs
 
-from tangostd.price import (
-    BulkOrderSpec, Coupon, DiscountSpec, Funcs, MemberSpec, PriceContext, Promotion,
-    PurchaseRequest, has_active_promotion, has_coupon, is_already_discounted, is_bulk_order,
-    is_member_level, new_pricer,
-)
+from tangostd.price import BulkOrderSpec, Coupon, DiscountSpec, Funcs, MemberSpec, Promotion, has_active_promotion, has_coupon, is_already_discounted, is_bulk_order, is_member_level
 from tangostd.price.calc_discount import _calc_discount
 from tangostd.price.discount_arg import _discount_arg
 from tangostd.price.num_arg import _num_arg
-from tangostd.price.pricer import _build_price_context
-
-
-@dataclass
-class _TestUser:
-    ID: str = ""
-    Membership: str = ""
 
 
 def _in(name, v):
@@ -98,76 +86,6 @@ def test_num_arg():
                 _num_arg(MapContext(), Specs(specs), "n")
         else:
             assert _num_arg(MapContext(), Specs(specs), "n") == want, name
-
-
-def _coupon_rule(g, discount):
-    g.rule(has_coupon).with_spec(_p("base-price", "basePrice")).with_spec(
-        _p("coupons", "coupons")).with_spec(discount)
-
-
-def test_pricer_clamped_to_base_price():
-    g = Graph("test:overbase")
-    _coupon_rule(g, DiscountSpec(name="A", fixed=80000))
-    g.rule(has_active_promotion).with_spec(_p("promotions", "promotions")).with_spec(
-        DiscountSpec(name="bf", fixed=80000))
-    req = PurchaseRequest(base_price=100000)
-    r = new_pricer(g, None).evaluate(req, PriceContext(
-        coupons=[Coupon(code="A", min_price=0)],
-        promotions=[Promotion(name="bf", active=True)]))
-    assert r.total_discount == req.base_price
-    assert r.final_price == 0
-
-
-def test_pricer_graph_error():
-    def cycle_a(ctx, specs) -> tuple[float, object]:
-        return 1, None
-
-    def cycle_b(ctx, specs) -> tuple[float, object]:
-        return 1, None
-
-    g = Graph("test:cycle")
-    ca = g.rule(cycle_a)
-    cb = g.counter(cycle_b)
-    cb.attacks(ca)
-    ca.attacks(cb)
-    with pytest.raises(Exception):
-        new_pricer(g, None).evaluate(PurchaseRequest(base_price=100000), PriceContext())
-
-
-def test_pricer_nil_discount_evidence():
-    g = Graph("test:nildiscount")
-    g.rule(is_member_level).with_spec(_p("membership", "membership")).with_spec(
-        MemberSpec(level="basic", discount=None))
-    r = new_pricer(g, None).evaluate(PurchaseRequest(base_price=100000), PriceContext(membership="basic"))
-    assert r.applied_discounts == []
-    assert r.total_discount == 0
-
-
-def test_pricer_non_discount_evidence():
-    def non_discount_rule(ctx, specs) -> tuple[float, object]:
-        return 1, "not-a-discount-spec"
-
-    g = Graph("test:nondiscount")
-    g.rule(non_discount_rule)
-    r = new_pricer(g, None).evaluate(PurchaseRequest(base_price=100000), PriceContext())
-    assert r.applied_discounts == []
-    assert r.total_discount == 0
-
-
-def test_pricer_total_cap_max_not_positive():
-    g = Graph("test:capzero")
-    _coupon_rule(g, DiscountSpec(name="A", rate=0.2))
-    r = new_pricer(g, DiscountSpec(max=0)).evaluate(
-        PurchaseRequest(base_price=100000), PriceContext(coupons=[Coupon(code="A")]))
-    assert abs(r.total_discount - 20000) <= 0.01
-
-
-def test_pricer_total_cap_not_exceeded():
-    g = Graph("test:capnotexceeded")
-    _coupon_rule(g, DiscountSpec(name="A", rate=0.1))
-    r = new_pricer(g, DiscountSpec(max=50000)).evaluate(
-        PurchaseRequest(base_price=100000), PriceContext(coupons=[Coupon(code="A")]))
-    assert abs(r.total_discount - 10000) <= 0.01
 
 
 def _check_rule(rule, ctx, cases, check_ev=True):
@@ -252,20 +170,6 @@ def test_is_member_level_inputs():
         ("level input missing", [gold], -1, None, True),
         ("discount wrong type", [gold, _in("level", "gold"), _in("discount", "gold")], -1, None, True),
     ])
-
-
-def test_build_price_context():
-    req = PurchaseRequest(product_id="p-1", quantity=3, base_price=9.99, metadata={"reqKey": "reqVal"})
-    pc = PriceContext(user="alice", membership="gold", coupons=[Coupon(code="SAVE10")],
-                      promotions=[Promotion(name="summer")], metadata={"pcKey": "pcVal"})
-    ctx = _build_price_context(req, pc)
-    for key, want in [("productID", "p-1"), ("quantity", 3), ("basePrice", 9.99),
-                      ("user", "alice"), ("membership", "gold")]:
-        assert ctx.get(key) == want, key
-    assert ctx.get("requestMetadata")["reqKey"] == "reqVal"
-    assert ctx.get("coupons")[0].code == "SAVE10"
-    assert ctx.get("promotions")[0].name == "summer"
-    assert ctx.get("metadata")["pcKey"] == "pcVal"
 
 
 def test_specs():
@@ -357,64 +261,19 @@ def test_is_member_level_branches():
         assert is_member_level(_ctx(membership=m), Specs([membership, spec]))[0] == want
 
 
-def test_new_pricer():
-    g = Graph("test:new-pricer")
-    cap = DiscountSpec(rate=0.5)
-    p = new_pricer(g, cap)
-    assert p.graph is g and p.total_cap is cap
-    assert new_pricer(Graph("test:new-pricer-nil"), None).total_cap is None
-
-
-def _two_rule_graph(name, coupon_rate):
-    g = Graph(name)
-    _coupon_rule(g, DiscountSpec(name="A", rate=coupon_rate))
-    g.rule(is_member_level).with_spec(_p("membership", "membership")).with_spec(
-        MemberSpec(level="basic", discount=DiscountSpec(name="basic", rate=0.05 if coupon_rate == 0.1 else 0.1)))
-    return g
-
-
-def test_pricer_applied_discounts_list():
-    g = _two_rule_graph("test:list", 0.1)
-    r = new_pricer(g, None).evaluate(PurchaseRequest(base_price=100000), PriceContext(
-        user=_TestUser(Membership="basic"), membership="basic", coupons=[Coupon(code="A")]))
-    assert len(r.applied_discounts) == 2
-
-
-def test_pricer_total_cap():
-    g = _two_rule_graph("test:totalcap", 0.2)
-    r = new_pricer(g, DiscountSpec(max=25000)).evaluate(PurchaseRequest(base_price=100000), PriceContext(
-        user=_TestUser(Membership="basic"), membership="basic", coupons=[Coupon(code="A")]))
-    assert abs(r.total_discount - 25000) <= 0.01
-
-
-def test_pricer_fixed_discount():
-    g = Graph("test:fixed")
-    g.rule(has_active_promotion).with_spec(_p("promotions", "promotions")).with_spec(
-        DiscountSpec(name="bf", fixed=5000))
-    r = new_pricer(g, None).evaluate(PurchaseRequest(base_price=100000),
-                                     PriceContext(promotions=[Promotion(name="bf", active=True)]))
-    assert abs(r.total_discount - 5000) <= 0.01
-    assert r.trace
-
-
-def test_pricer_no_discount():
-    g = Graph("test:none")
-    _coupon_rule(g, DiscountSpec(name="X", rate=0.1))
-    r = new_pricer(g, None).evaluate(PurchaseRequest(base_price=100000), PriceContext())
-    assert r.total_discount == 0
-
-
-def test_pricer_rate_discount():
-    g = Graph("test:rate")
-    _coupon_rule(g, DiscountSpec(name="SAVE30", rate=0.3))
-    r = new_pricer(g, None).evaluate(PurchaseRequest(base_price=100000),
-                                     PriceContext(coupons=[Coupon(code="SAVE30")]))
-    assert abs(r.total_discount - 30000) <= 0.01
-
-
-def test_pricer_rate_with_max():
-    g = Graph("test:max")
-    _coupon_rule(g, DiscountSpec(name="BIG", rate=0.5, max=30000))
-    r = new_pricer(g, None).evaluate(PurchaseRequest(base_price=100000),
-                                     PriceContext(coupons=[Coupon(code="BIG")]))
-    assert abs(r.total_discount - 30000) <= 0.01
+@pytest.mark.parametrize("cap,expected", [(0, 100), (70, 70), (-1, 100)])
+def test_discount_steps(cap, expected):
+    from toulmin import OutSpec
+    from . import calculate_discount, sum_discounts, cap_discount
+    ctx = MapContext()
+    items = []
+    for spec in (DiscountSpec(rate=.8), None, DiscountSpec(fixed=50)):
+        calculate_discount(ctx, Specs([_in("base-price",100),_in("discount",spec), OutSpec("item",["item"])]))
+        items.append(ctx.get("item"))
+    assert items[1] is None
+    sum_discounts(ctx, Specs([_in("items",items),OutSpec("total",["total"]),OutSpec("applied",["applied"])]))
+    assert ctx.get("total")==130 and len(ctx.get("applied"))==2
+    cap_discount(ctx, Specs([_in("base-price",100),_in("total",130),_in("cap",cap),OutSpec("discount",["discount"]),OutSpec("final",["final"])]))
+    assert ctx.get("discount")==expected and ctx.get("final")==100-expected
+    with pytest.raises(ValueError):
+        calculate_discount(ctx,Specs([_in("base-price",100),_in("discount",DiscountSpec(rate=math.nan))]))

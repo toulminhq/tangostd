@@ -55,11 +55,12 @@ Use Rust regex syntax for patterns. `Each` takes a `toulmin::DoFn` callback
 and provides just the current `item` in a fresh context. The first callback
 error stops iteration and includes the item index.
 
-Approval steps, feature flags, moderation and state transitions take the
-minimum verdict across active warrants and retain all their traces. An
-empty result denies. Put independent required conditions in separate approval
-steps because the engine omits inactive warrants. Pricing applies discounts
-only for positive verdicts.
+Each TANGO case evaluates a single claim. See the [shared workflows](../../tangobiz/tango/bizdemo)
+for approvals, access, feature flags, state transitions, moderation and pricing.
+Use `HasApprovalRole` with role `ceo` for overrides. `ClassificationExceeds`
+takes the category and strict threshold. In pricing, `CalculateDiscount`
+writes a map or a null item. `SumDiscounts` aggregates the items in order
+and `CapDiscount` enforces the total limit and base price.
 
 ### Authorization
 

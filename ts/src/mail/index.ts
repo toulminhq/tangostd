@@ -101,7 +101,11 @@ async function notice(ctx: Context, specs: Specs, account: boolean): Promise<voi
   const token = account ? optional("token") : "";
   const link = account ? base + arg(ctx, specs, "link-path", tString) + "?" + new URLSearchParams({ token }) : "";
   const body = render(source, account ? { link, token } : { base, detail: optional("detail") });
-  if (!to || (account && !token) || !process.env.SMTP_HOST?.trim()) return;
+  if (!to || (account && !token)) return;
+  if (!process.env.SMTP_HOST?.trim()) {
+    console.info("mail delivery disabled: SMTP_HOST is not set", { kind });
+    return;
+  }
   try { await deliver(to, from, subject, body); }
   catch { console.error("mail delivery failed", { kind }); }
 }

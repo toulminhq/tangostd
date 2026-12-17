@@ -105,12 +105,7 @@ export function Cookie(ctx: Context, specs: Specs): void {
  *	{name: "sid"} 로 `response`.`ClearCookie` 한다
  */
 export function ClearCookie(ctx: Context, specs: Specs): void {
-  const name = arg(ctx, specs, "name", tString);
-  if (name === "") throw new Error("response: ClearCookie: name is empty");
-  const s = optStrings(ctx, specs, "path", "domain");
-  addCookie(ctx, {
-    name, value: "", path: s["path"] || "/", domain: s["domain"], maxAge: -1, secure: true, httpOnly: true, sameSite: "Lax",
-  });
+  addCookie(ctx, readCookie(ctx, specs, true));
 }
 
 /**

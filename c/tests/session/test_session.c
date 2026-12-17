@@ -1,6 +1,5 @@
 #define _POSIX_C_SOURCE 200809L
 #include <tangostd/session.h>
-#include <tangostd/errors.h>
 
 #include <stdlib.h>
 #include <time.h>
@@ -122,27 +121,28 @@ static void test_get(void) {
     mset(m, "obj", obj, MINUTE);
     const char *path[] = {"stored"};
     toulmin_spec *out = toulmin_out_spec("value", path, 1);
-    struct { const char *key; const char *want; bool written, not_found; } cases[] = {
-        {"live", "v", true, false},
-        {"blank", "", true, false},
-        {"old", NULL, false, true},
-        {"none", NULL, false, true},
+    const char *flag_path[] = {"present"};
+    toulmin_spec *flag = toulmin_out_spec("found", flag_path, 1);
+    struct { const char *key; const char *want; bool found; } cases[] = {
+        {"live", "v", true},
+        {"old", "", false},
+        {"blank", "", true},
+        {"none", "", false},
     };
+    toulmin_context *reuse = new_ctx();
     for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
-        toulmin_context *ctx = new_ctx();
-        toulmin_spec *s[2] = {in_str("key", cases[i].key), out};
-        toulmin_error *err = tangostd_session_get(ctx, s, 2, NULL);
-        tangostd_service_error *se = tangostd_errors_as_service_error(err);
-        bool is_not_found = se && se->status == 404 && strcmp(se->code, "not_found") == 0;
-        ASSERT_TRUE(is_not_found == cases[i].not_found);
-        ASSERT_FALSE(err != NULL && !is_not_found);
+        toulmin_spec *s[] = {in_str("key", cases[i].key), out, flag};
+        toulmin_error *err = tangostd_session_get(reuse, s, 3, NULL);
+        ASSERT_NULL(err);
         toulmin_error_free(err);
-        toulmin_value *got = ctx->get(ctx, "stored");
-        ASSERT_TRUE((got != NULL) == cases[i].written);
-        if (cases[i].written) ASSERT_STR_EQ(got ? toulmin_value_as_string(got, NULL) : NULL, cases[i].want);
+        toulmin_value *found = reuse->get(reuse, "present");
+        ASSERT_TRUE(toulmin_value_kind_of(found) == TOULMIN_VALUE_BOOL);
+        ASSERT_TRUE(toulmin_value_as_bool(found) == cases[i].found);
+        ASSERT_STR_EQ(toulmin_value_as_string(reuse->get(reuse, "stored"), NULL), cases[i].want);
         toulmin_spec_free(s[0]);
-        toulmin_map_context_destroy(ctx);
     }
+    toulmin_map_context_destroy(reuse);
+    toulmin_spec_free(flag);
     toulmin_context *ctx = new_ctx();
     toulmin_spec *key = in_str("key", "live");
     toulmin_error *err = tangostd_session_get(ctx, &out, 1, NULL);

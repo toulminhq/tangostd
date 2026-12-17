@@ -3,7 +3,6 @@ import { HasAttribute, IsBetaUser, IsInternalStaff, IsLegacyBrowser, IsRegion, I
 
 export { HasAttribute, IsBetaUser, IsInternalStaff, IsLegacyBrowser, IsRegion, IsUserInPercentage } from "./rules.js";
 export { AttributeSpec, PercentageSpec, RegionSpec } from "./specs.js";
-export { Flags, newFlags, type FeatureResult, type UserContext } from "./flags.js";
 
 /**
  * Funcs lists the functions TANGO documents may call from this package.

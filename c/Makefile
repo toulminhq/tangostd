@@ -31,7 +31,8 @@ build/obj/%.o: src/%.c $(HDR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 libtangostd.a: $(OBJ)
-	$(AR) rcs $@ $^
+	$(AR) rcs $@.tmp $^
+	mv $@.tmp $@
 
 .SECONDEXPANSION:
 build/test_%: $$(wildcard tests/%/*.c) tests/runner.c tests/test.h libtangostd.a $(TOULMIN_LIB)

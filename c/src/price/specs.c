@@ -3,6 +3,7 @@
 
 #include <inttypes.h>
 #include <stdlib.h>
+#include <math.h>
 #include <string.h>
 
 #include "../internal/internal.h"
@@ -91,6 +92,8 @@ const char *tangostd_price_discount_spec_spec_name(const tangostd_price_discount
 }
 
 toulmin_error *tangostd_price_discount_spec_validate(const tangostd_price_discount_spec *s) {
+    if (!s || !isfinite(s->rate) || !isfinite(s->fixed) || !isfinite(s->min) || !isfinite(s->max))
+        return toulmin_errorf("invalid discount");
     if (s->rate < 0 || s->rate > 1)
         return toulmin_errorf("DiscountSpec: Rate must be between 0 and 1, got %f", s->rate);
     if (s->fixed < 0)

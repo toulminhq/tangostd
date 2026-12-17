@@ -197,293 +197,7 @@ static void test_non_finite(void) {
     toulmin_map_context_destroy(ctx);
 }
 
-/* --- Pricer --- */
 
-typedef struct graph_fixture {
-    toulmin_graph *g;
-    toulmin_spec *owned[8];
-    size_t n_owned;
-    tangostd_price_discount_spec *discs[4];
-    size_t n_discs;
-    tangostd_price_member_spec *member;
-} graph_fixture;
-
-static toulmin_spec *own(graph_fixture *f, toulmin_spec *s) {
-    f->owned[f->n_owned++] = s;
-    return s;
-}
-static tangostd_price_discount_spec *disc(graph_fixture *f, const char *name, double rate, double fixed, double min,
-                                          double max) {
-    tangostd_price_discount_spec *d = tangostd_price_discount_spec_new(name, rate, fixed, min, max);
-    f->discs[f->n_discs++] = d;
-    return d;
-}
-static void fixture_init(graph_fixture *f, const char *name) {
-    memset(f, 0, sizeof *f);
-    f->g = toulmin_graph_create(name);
-    toulmin_graph_set_evidence_destructor(f->g, (void (*)(void *))toulmin_value_release);
-}
-static void fixture_free(graph_fixture *f) {
-    toulmin_graph_destroy(f->g);
-    for (size_t i = 0; i < f->n_owned; i++) toulmin_spec_free(f->owned[i]);
-    for (size_t i = 0; i < f->n_discs; i++) tangostd_price_discount_spec_free(f->discs[i]);
-    tangostd_price_member_spec_free(f->member);
-}
-/* g.Rule(HasCoupon).With(base-price←basePrice).With(coupons←coupons).With(d) */
-static void add_has_coupon(graph_fixture *f, tangostd_price_discount_spec *d) {
-    toulmin_rule *r = toulmin_graph_rule_verdict(f->g, tangostd_price_has_coupon, NULL);
-    toulmin_rule_with(r, own(f, in_path("base-price", "basePrice")));
-    toulmin_rule_with(r, own(f, in_path("coupons", "coupons")));
-    toulmin_rule_with(r, &d->base);
-}
-static void add_has_active_promotion(graph_fixture *f, tangostd_price_discount_spec *d) {
-    toulmin_rule *r = toulmin_graph_rule_verdict(f->g, tangostd_price_has_active_promotion, NULL);
-    toulmin_rule_with(r, own(f, in_path("promotions", "promotions")));
-    toulmin_rule_with(r, &d->base);
-}
-static void add_is_member_level(graph_fixture *f, const char *level, tangostd_price_discount_spec *d) {
-    f->member = tangostd_price_member_spec_new(level, d);
-    toulmin_rule *r = toulmin_graph_rule_verdict(f->g, tangostd_price_is_member_level, NULL);
-    toulmin_rule_with(r, own(f, in_path("membership", "membership")));
-    toulmin_rule_with(r, &f->member->base);
-}
-
-/* 결과를 놓고 할인 합계를 돌려준다(오류면 NAN). n_applied에 적용 수. */
-static double evaluate(graph_fixture *f, const tangostd_price_discount_spec *cap, const tangostd_price_purchase_request *req,
-                       const tangostd_price_price_context *pc, size_t *n_applied, double *final_price) {
-    tangostd_price_pricer *p = tangostd_price_new_pricer(f->g, cap);
-    tangostd_price_price_result *r = NULL;
-    toulmin_error *err = tangostd_price_pricer_evaluate(p, req, pc, &r);
-    double total = NAN;
-    if (err) {
-        fprintf(stderr, "  unexpected error: %s\n", toulmin_error_message(err));
-        toulmin_error_free(err);
-    } else {
-        total = r->total_discount;
-        if (n_applied) *n_applied = r->n_applied_discounts;
-        if (final_price) *final_price = r->final_price;
-    }
-    tangostd_price_price_result_free(r);
-    tangostd_price_pricer_free(p);
-    return total;
-}
-
-/* TestPricerEvaluateClampedToBasePriceCase */
-static void test_pricer_evaluate_clamped_to_base_price_case(void) {
-    graph_fixture f;
-    fixture_init(&f, "test:overbase");
-    add_has_coupon(&f, disc(&f, "A", 0, 80000, 0, 0));
-    add_has_active_promotion(&f, disc(&f, "bf", 0, 80000, 0, 0));
-    tangostd_price_coupon c[] = {{"A", 0}};
-    tangostd_price_promotion pr[] = {{"bf", true}};
-    tangostd_price_purchase_request req = {.base_price = 100000};
-    tangostd_price_price_context pc = {.coupons = {c, 1}, .promotions = {pr, 1}};
-    double final_price = -1;
-    double total = evaluate(&f, NULL, &req, &pc, NULL, &final_price);
-    ASSERT_TRUE(total == req.base_price);
-    ASSERT_TRUE(final_price == 0);
-    fixture_free(&f);
-}
-
-static toulmin_status cycle_a(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs, void *user_data,
-                              double *out_verdict, void **out_evidence) {
-    (void)ctx, (void)specs, (void)n_specs, (void)user_data;
-    *out_verdict = 1;
-    *out_evidence = NULL;
-    return TOULMIN_OK;
-}
-static toulmin_status cycle_b(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs, void *user_data,
-                              double *out_verdict, void **out_evidence) {
-    return cycle_a(ctx, specs, n_specs, user_data, out_verdict, out_evidence);
-}
-
-/* TestPricerEvaluateGraphErrorCase */
-static void test_pricer_evaluate_graph_error_case(void) {
-    graph_fixture f;
-    fixture_init(&f, "test:cycle");
-    toulmin_rule *ca = toulmin_graph_rule_verdict(f.g, cycle_a, NULL);
-    toulmin_rule *cb = toulmin_graph_counter_verdict(f.g, cycle_b, NULL);
-    toulmin_rule_attacks(cb, ca);
-    toulmin_rule_attacks(ca, cb);
-    tangostd_price_pricer *p = tangostd_price_new_pricer(f.g, NULL);
-    tangostd_price_purchase_request req = {.base_price = 100000};
-    tangostd_price_price_context pc = {0};
-    tangostd_price_price_result *r = (void *)1;
-    toulmin_error *err = tangostd_price_pricer_evaluate(p, &req, &pc, &r);
-    ASSERT_NOT_NULL(err);
-    ASSERT_NULL(r);
-    toulmin_error_free(err);
-    tangostd_price_pricer_free(p);
-    fixture_free(&f);
-}
-
-/* TestPricerEvaluateNilDiscountEvidenceCase */
-static void test_pricer_evaluate_nil_discount_evidence_case(void) {
-    graph_fixture f;
-    fixture_init(&f, "test:nildiscount");
-    add_is_member_level(&f, "basic", NULL);
-    tangostd_price_purchase_request req = {.base_price = 100000};
-    tangostd_price_price_context pc = {.membership = "basic"};
-    size_t n = 99;
-    double total = evaluate(&f, NULL, &req, &pc, &n, NULL);
-    ASSERT_TRUE(n == 0);
-    ASSERT_TRUE(total == 0);
-    fixture_free(&f);
-}
-
-static toulmin_status non_discount_rule(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
-                                        void *user_data, double *out_verdict, void **out_evidence) {
-    (void)ctx, (void)specs, (void)n_specs, (void)user_data;
-    *out_verdict = 1;
-    *out_evidence = toulmin_value_string("not-a-discount-spec");
-    return TOULMIN_OK;
-}
-
-/* TestPricerEvaluateNonDiscountEvidenceCase */
-static void test_pricer_evaluate_non_discount_evidence_case(void) {
-    graph_fixture f;
-    fixture_init(&f, "test:nondiscount");
-    toulmin_graph_rule_verdict(f.g, non_discount_rule, NULL);
-    tangostd_price_purchase_request req = {.base_price = 100000};
-    tangostd_price_price_context pc = {0};
-    size_t n = 99;
-    double total = evaluate(&f, NULL, &req, &pc, &n, NULL);
-    ASSERT_TRUE(n == 0);
-    ASSERT_TRUE(total == 0);
-    fixture_free(&f);
-}
-
-/* TestPricerEvaluateTotalCapMaxNotPositiveCase */
-static void test_pricer_evaluate_total_cap_max_not_positive_case(void) {
-    graph_fixture f;
-    fixture_init(&f, "test:capzero");
-    add_has_coupon(&f, disc(&f, "A", 0.2, 0, 0, 0));
-    tangostd_price_discount_spec *cap = disc(&f, "", 0, 0, 0, 0);
-    tangostd_price_coupon c[] = {{"A", 0}};
-    tangostd_price_purchase_request req = {.base_price = 100000};
-    tangostd_price_price_context pc = {.coupons = {c, 1}};
-    ASSERT_NEAR(evaluate(&f, cap, &req, &pc, NULL, NULL), 20000, 0.01);
-    fixture_free(&f);
-}
-
-/* TestPricerEvaluateTotalCapNotExceededCase */
-static void test_pricer_evaluate_total_cap_not_exceeded_case(void) {
-    graph_fixture f;
-    fixture_init(&f, "test:capnotexceeded");
-    add_has_coupon(&f, disc(&f, "A", 0.1, 0, 0, 0));
-    tangostd_price_discount_spec *cap = disc(&f, "", 0, 0, 0, 50000);
-    tangostd_price_coupon c[] = {{"A", 0}};
-    tangostd_price_purchase_request req = {.base_price = 100000};
-    tangostd_price_price_context pc = {.coupons = {c, 1}};
-    ASSERT_NEAR(evaluate(&f, cap, &req, &pc, NULL, NULL), 10000, 0.01);
-    fixture_free(&f);
-}
-
-/* TestPricer_AppliedDiscountsList */
-static void test_pricer_applied_discounts_list(void) {
-    graph_fixture f;
-    fixture_init(&f, "test:list");
-    add_has_coupon(&f, disc(&f, "A", 0.1, 0, 0, 0));
-    add_is_member_level(&f, "basic", disc(&f, "basic", 0.05, 0, 0, 0));
-    tangostd_price_coupon c[] = {{"A", 0}};
-    tangostd_price_purchase_request req = {.base_price = 100000};
-    /* testUser{Membership: "basic"} */
-    toulmin_value *user = toulmin_value_map();
-    toulmin_value_map_set(user, "Membership", toulmin_value_string("basic"));
-    tangostd_price_price_context pc = {.user = user, .membership = "basic", .coupons = {c, 1}};
-    size_t n = 0;
-    evaluate(&f, NULL, &req, &pc, &n, NULL);
-    ASSERT_TRUE(n == 2);
-    toulmin_value_release(user);
-    fixture_free(&f);
-}
-
-/* TestPricer_FixedDiscount */
-static void test_pricer_fixed_discount(void) {
-    graph_fixture f;
-    fixture_init(&f, "test:fixed");
-    add_has_active_promotion(&f, disc(&f, "bf", 0, 5000, 0, 0));
-    tangostd_price_promotion pr[] = {{"bf", true}};
-    tangostd_price_purchase_request req = {.base_price = 100000};
-    tangostd_price_price_context pc = {.promotions = {pr, 1}};
-    ASSERT_NEAR(evaluate(&f, NULL, &req, &pc, NULL, NULL), 5000, 0.01);
-    fixture_free(&f);
-}
-
-/* TestPricer_NoDiscount */
-static void test_pricer_no_discount(void) {
-    graph_fixture f;
-    fixture_init(&f, "test:none");
-    add_has_coupon(&f, disc(&f, "X", 0.1, 0, 0, 0));
-    tangostd_price_purchase_request req = {.base_price = 100000};
-    tangostd_price_price_context pc = {0};
-    ASSERT_TRUE(evaluate(&f, NULL, &req, &pc, NULL, NULL) == 0);
-    fixture_free(&f);
-}
-
-/* TestPricer_RateDiscount */
-static void test_pricer_rate_discount(void) {
-    graph_fixture f;
-    fixture_init(&f, "test:rate");
-    add_has_coupon(&f, disc(&f, "SAVE30", 0.3, 0, 0, 0));
-    tangostd_price_coupon c[] = {{"SAVE30", 0}};
-    tangostd_price_purchase_request req = {.base_price = 100000};
-    tangostd_price_price_context pc = {.coupons = {c, 1}};
-    ASSERT_NEAR(evaluate(&f, NULL, &req, &pc, NULL, NULL), 30000, 0.01);
-    fixture_free(&f);
-}
-
-/* TestPricer_RateWithMax */
-static void test_pricer_rate_with_max(void) {
-    graph_fixture f;
-    fixture_init(&f, "test:max");
-    add_has_coupon(&f, disc(&f, "BIG", 0.5, 0, 0, 30000));
-    tangostd_price_coupon c[] = {{"BIG", 0}};
-    tangostd_price_purchase_request req = {.base_price = 100000};
-    tangostd_price_price_context pc = {.coupons = {c, 1}};
-    ASSERT_NEAR(evaluate(&f, NULL, &req, &pc, NULL, NULL), 30000, 0.01);
-    fixture_free(&f);
-}
-
-/* TestPricer_TotalCap */
-static void test_pricer_total_cap(void) {
-    graph_fixture f;
-    fixture_init(&f, "test:totalcap");
-    add_has_coupon(&f, disc(&f, "A", 0.2, 0, 0, 0));
-    add_is_member_level(&f, "basic", disc(&f, "basic", 0.1, 0, 0, 0));
-    tangostd_price_discount_spec *cap = disc(&f, "", 0, 0, 0, 25000);
-    tangostd_price_coupon c[] = {{"A", 0}};
-    tangostd_price_purchase_request req = {.base_price = 100000};
-    toulmin_value *user = toulmin_value_map();
-    toulmin_value_map_set(user, "Membership", toulmin_value_string("basic"));
-    tangostd_price_price_context pc = {.user = user, .membership = "basic", .coupons = {c, 1}};
-    ASSERT_NEAR(evaluate(&f, cap, &req, &pc, NULL, NULL), 25000, 0.01);
-    toulmin_value_release(user);
-    fixture_free(&f);
-}
-
-/* TestNewPricer */
-static void test_new_pricer(void) {
-    /* basic construction */
-    toulmin_graph *g = toulmin_graph_create("test:new-pricer");
-    tangostd_price_discount_spec *cap = tangostd_price_discount_spec_new("", 0.5, 0, 0, 0);
-    tangostd_price_pricer *p = tangostd_price_new_pricer(g, cap);
-    ASSERT_NOT_NULL(p);
-    if (p) {
-        ASSERT_PTR_EQ(p->graph, g);
-        ASSERT_PTR_EQ(p->total_cap, cap);
-    }
-    tangostd_price_pricer_free(p);
-    tangostd_price_discount_spec_free(cap);
-    toulmin_graph_destroy(g);
-    /* nil total cap */
-    g = toulmin_graph_create("test:new-pricer-nil");
-    p = tangostd_price_new_pricer(g, NULL);
-    ASSERT_NOT_NULL(p);
-    if (p) ASSERT_NULL(p->total_cap);
-    tangostd_price_pricer_free(p);
-    toulmin_graph_destroy(g);
-}
 
 /* --- rule 입력 표 --- */
 
@@ -1085,17 +799,46 @@ static void test_is_member_level(void) {
     toulmin_spec_free(in);
 }
 
+static toulmin_spec *output(const char *key) {
+    return toulmin_out_spec(key, &key, 1);
+}
+
+static void test_discount_operations(void) {
+    toulmin_context *ctx = new_ctx();
+    tangostd_price_discount_spec *d = tangostd_price_discount_spec_new("sale", 0.2, 0, 0, 15);
+    toulmin_spec *calc[] = {in_int("base-price", 100), in_disc(d), output("item")};
+    ASSERT_NULL(tangostd_price_calculate_discount(ctx, calc, N(calc), NULL));
+    toulmin_value *items = toulmin_value_list();
+    toulmin_value *item = ctx->get(ctx, "item");
+    ASSERT_NOT_NULL(item);
+    toulmin_value_list_append(items, toulmin_value_retain(item));
+    toulmin_value_list_append(items, toulmin_value_nil());
+    toulmin_value_list_append(items, toulmin_value_retain(item));
+    toulmin_spec *sum[] = {in_val("items", items), output("total"), output("applied")};
+    ASSERT_NULL(tangostd_price_sum_discounts(ctx, sum, N(sum), NULL));
+    ASSERT_TRUE(toulmin_value_as_float(ctx->get(ctx, "total")) == 30);
+    ASSERT_TRUE(toulmin_value_len(ctx->get(ctx, "applied")) == 2);
+    toulmin_spec *cap[] = {in_int("base-price", 100), in_path("total", "total"), in_int("cap", 25),
+                           output("discount"), output("final")};
+    ASSERT_NULL(tangostd_price_cap_discount(ctx, cap, N(cap), NULL));
+    ASSERT_TRUE(toulmin_value_as_float(ctx->get(ctx, "final")) == 75);
+    toulmin_spec_free(calc[1]);
+    calc[1] = in_val("discount", toulmin_value_nil());
+    ASSERT_NULL(tangostd_price_calculate_discount(ctx, calc, N(calc), NULL));
+    ASSERT_TRUE(toulmin_value_kind_of(ctx->get(ctx, "item")) == TOULMIN_VALUE_NIL);
+    for (size_t i = 0; i < N(calc); i++) toulmin_spec_free(calc[i]);
+    for (size_t i = 0; i < N(sum); i++) toulmin_spec_free(sum[i]);
+    for (size_t i = 0; i < N(cap); i++) toulmin_spec_free(cap[i]);
+    toulmin_map_context_destroy(ctx);
+    tangostd_price_discount_spec_free(d);
+}
+
 void run_tests(void) {
+    test_discount_operations();
     test_funcs();
     test_discount_arg();
     test_num_arg();
     test_non_finite();
-    test_pricer_evaluate_clamped_to_base_price_case();
-    test_pricer_evaluate_graph_error_case();
-    test_pricer_evaluate_nil_discount_evidence_case();
-    test_pricer_evaluate_non_discount_evidence_case();
-    test_pricer_evaluate_total_cap_max_not_positive_case();
-    test_pricer_evaluate_total_cap_not_exceeded_case();
     test_has_active_promotion_inputs();
     test_has_coupon_inputs();
     test_is_already_discounted_inputs();
@@ -1108,13 +851,6 @@ void run_tests(void) {
     test_member_spec_validate();
     test_spec_ids();
     test_calc_discount();
-    test_new_pricer();
-    test_pricer_applied_discounts_list();
-    test_pricer_fixed_discount();
-    test_pricer_no_discount();
-    test_pricer_rate_discount();
-    test_pricer_rate_with_max();
-    test_pricer_total_cap();
     test_has_active_promotion_branches();
     test_has_active_promotion();
     test_has_coupon_branches();

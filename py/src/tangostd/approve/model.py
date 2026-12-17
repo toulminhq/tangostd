@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Any, Protocol, runtime_checkable
+from dataclasses import dataclass
+from typing import Protocol, runtime_checkable
 
 
 @runtime_checkable
@@ -18,28 +18,6 @@ class Budget:
     """예산 상태(Go Budget)."""
     remaining: float = 0.0
     frozen: bool = False
-
-
-@dataclass
-class ApprovalRequest:
-    """결재 요청(Go ApprovalRequest)."""
-    amount: float = 0.0
-    category: str = ""
-    requester_id: str = ""
-    description: str = ""
-    metadata: dict[str, Any] | None = None
-
-
-@dataclass
-class ApprovalContext:
-    """단계별 결재자 사실(Go ApprovalContext)."""
-    approver: Any = None
-    approver_id: str = ""
-    approver_role: str = ""
-    approver_level: int = 0
-    budget: Budget | None = None
-    org_tree: OrgTree | None = None
-    metadata: dict[str, Any] | None = None
 
 
 @dataclass
@@ -66,18 +44,3 @@ class ThresholdSpec:
     def validate(self) -> None:
         if self.max <= 0:
             raise ValueError("ThresholdSpec: max must be positive")
-
-
-@dataclass
-class StepResult:
-    """한 결재 단계의 결과(Go StepResult)."""
-    name: str = ""
-    verdict: float = 0.0
-    trace: list = field(default_factory=list)
-
-
-@dataclass
-class FlowResult:
-    """다단계 결재 결과(Go FlowResult)."""
-    approved: bool = False
-    steps: list[StepResult] = field(default_factory=list)

@@ -1,18 +1,17 @@
 import { FuncKind, type Registry } from "toulmin";
 import {
-  ContainsHateSpeech, ContainsNSFW, ContainsSpam, HasMinPosts, IsAdultChannel, IsEducational, IsNewsContext,
+  ClassificationExceeds, HasMinPosts, IsAdultChannel, IsEducational, IsNewsContext,
   IsTrustedUser, IsVerifiedUser,
 } from "./rules.js";
 
 export {
-  ContainsHateSpeech, ContainsNSFW, ContainsSpam, HasMinPosts, IsAdultChannel, IsEducational, IsNewsContext,
+  ClassificationExceeds, HasMinPosts, IsAdultChannel, IsEducational, IsNewsContext,
   IsTrustedUser, IsVerifiedUser,
 } from "./rules.js";
 export {
-  ActionAllow, ActionBlock, ActionFlag, Author, Channel, ClassifierSpec, MinPostsSpec, TrustScoreSpec,
-  type Action, type Classifier, type Content, type ContentContext, type ReviewResult,
+  Author, Channel, ClassifierSpec, MinPostsSpec, TrustScoreSpec,
+  type Classifier,
 } from "./types.js";
-export { Moderator, newModerator } from "./moderator.js";
 
 /**
  * Funcs lists the functions TANGO documents may call from this package.
@@ -29,20 +28,12 @@ in:
   trust-score: float64
   min-score: float64
 ` },
-  ContainsHateSpeech: { fn: ContainsHateSpeech, kind: FuncKind.Rule, usage: `
+  ClassificationExceeds: { fn: ClassificationExceeds, kind: FuncKind.Rule, usage: `
 in:
   body: string
   classifier: Classifier
-` },
-  ContainsSpam: { fn: ContainsSpam, kind: FuncKind.Rule, usage: `
-in:
-  body: string
-  classifier: Classifier
-` },
-  ContainsNSFW: { fn: ContainsNSFW, kind: FuncKind.Rule, usage: `
-in:
-  body: string
-  classifier: Classifier
+  category: string
+  threshold: float64
 ` },
   IsNewsContext: { fn: IsNewsContext, kind: FuncKind.Rule, usage: `
 in:

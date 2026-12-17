@@ -6,10 +6,6 @@ import { tBudget, tOrgTree } from "./types.js";
 
 export { ApproverSpec, ThresholdSpec } from "./specs.js";
 export type { Budget, OrgTree } from "./types.js";
-export {
-  Flow, newFlow,
-  type ApprovalRequest, type ApprovalContext, type Step, type StepResult, type FlowResult, type StepContextFunc,
-} from "./flow.js";
 
 /**
  * HasApprovalRole is a rule: +1 when approver-role is not empty and equals
@@ -65,20 +61,6 @@ export function IsBudgetFrozen(ctx: Context, specs: Specs): [number, unknown] {
   return [1, null];
 }
 
-/**
- * IsCEOOverride is a rule: +1 when approver-role is "ceo", -1 otherwise. A
- * missing or mistyped input is -1 with the input error as evidence.
- */
-export function IsCEOOverride(ctx: Context, specs: Specs): [number, unknown] {
-  let role: string;
-  try {
-    role = arg(ctx, specs, "approver-role", tString);
-  } catch (e) {
-    return [-1, e];
-  }
-  if (role !== "ceo") return [-1, null];
-  return [1, null];
-}
 
 /**
  * IsDirectManager is a rule: +1 when org-tree reports approver-id as the
@@ -172,10 +154,6 @@ in:
   IsBudgetFrozen: { fn: IsBudgetFrozen, kind: rule, usage: `
 in:
   budget: "*Budget"
-` },
-  IsCEOOverride: { fn: IsCEOOverride, kind: rule, usage: `
-in:
-  approver-role: string
 ` },
   IsDirectManager: { fn: IsDirectManager, kind: rule, usage: `
 in:

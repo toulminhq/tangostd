@@ -23,13 +23,9 @@ pub fn send_security_notice(
     let src: String = arg(ctx, specs, "body")?;
     let detail: String = opt_arg(ctx, specs, "detail")?;
     let (kind, default_from, default_base) = mail_options(ctx, specs, "kind")?;
-    let (cfg, ok) = load_smtp_config(&default_from, &default_base);
+    let (cfg, _) = load_smtp_config(&default_from, &default_base);
     let body = render_body(&src, &json!({"base": cfg.base, "detail": detail}))?;
     if to.is_empty() {
-        return Ok(());
-    }
-    if !ok {
-        log::info!("mail delivery disabled: SMTP_HOST is not set kind={kind}");
         return Ok(());
     }
     deliver(&cfg, &to, &subject, &body, &kind);

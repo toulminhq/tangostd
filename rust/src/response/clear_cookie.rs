@@ -1,10 +1,10 @@
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, Context, Spec};
+use toulmin::{Context, Spec};
 
 use super::add_cookie::add_cookie;
-use super::opt_strings::opt_strings;
+use super::read_cookie::cookie_scope;
 use super::{Cookie, SameSite};
 
 /// 쿠키 name을 지우는 Set-Cookie(max_age -1, Max-Age=0으로 쓴다)를 더하는 do(Go `ClearCookie`).
@@ -15,16 +15,12 @@ use super::{Cookie, SameSite};
 /// {name: "sid"} 로 `response`.`ClearCookie` 한다
 /// ```
 pub fn clear_cookie(ctx: &dyn Context, specs: &[Rc<dyn Spec>]) -> Result<(), Box<dyn Error>> {
-    let name: String = arg(ctx, specs, "name")?;
-    if name.is_empty() {
-        return Err("response: ClearCookie: name is empty".into());
-    }
-    let [path, domain] = opt_strings(ctx, specs, ["path", "domain"])?;
+    let (name, path, domain) = cookie_scope(ctx, specs, "ClearCookie")?;
     add_cookie(
         ctx,
         Cookie {
             name,
-            path: if path.is_empty() { "/".into() } else { path },
+            path,
             domain,
             max_age: -1,
             secure: true,

@@ -4,7 +4,6 @@ import { scalarArg } from "./scalar-arg.js";
 import { ExpirySpec } from "./specs.js";
 
 export { ExpirySpec, OwnerSpec } from "./specs.js";
-export { Machine, newMachine, type TransitionRequest, type TransitionContext, type TraceResult } from "./machine.js";
 
 /**
  * IsCurrentState is a rule: +1 when current-state equals from (the

@@ -1,16 +1,10 @@
 import math
 import os
-from dataclasses import dataclass
 
 import pytest
-from toulmin import Graph, InSpec, MapContext, Specs
+from toulmin import InSpec, MapContext, Specs
 
-from tangostd.approve import (
-    ApprovalContext, ApprovalRequest, ApproverSpec, Budget, Funcs, ThresholdSpec,
-    has_approval_role, is_above_level, is_budget_frozen, is_ceo_override,
-    is_direct_manager, is_small_amount, is_under_budget, is_urgent, new_flow,
-)
-from tangostd.approve.flow import _build_approve_context
+from tangostd.approve import ApproverSpec, Budget, Funcs, ThresholdSpec, has_approval_role, is_above_level, is_budget_frozen, is_direct_manager, is_small_amount, is_under_budget, is_urgent
 from tangostd.approve.num_arg import _num_arg
 
 
@@ -23,13 +17,6 @@ class _MockOrgTree:
 
     def level(self, user_id: str) -> int:
         return 0
-
-
-@dataclass
-class _Approver:
-    ID: str = ""
-    Role: str = ""
-    Level: int = 0
 
 
 def _in(name, v):
@@ -66,49 +53,6 @@ def test_specs():
         with pytest.raises(ValueError):
             ThresholdSpec(m).validate()
     ThresholdSpec(10000).validate()
-
-
-def test_build_approve_context():
-    req = ApprovalRequest(1234.5, "travel", "u1", "flight tickets", {"trip": "seoul"})
-    tree = _MockOrgTree({"u1": "m1"})
-    ac = ApprovalContext("some-approver", "m1", "manager", 2, Budget(500, False), tree, {"region": "kr"})
-    ctx = _build_approve_context(req, ac)
-    want = {
-        "amount": req.amount, "category": req.category, "requesterID": req.requester_id,
-        "description": req.description, "requestMetadata": req.metadata, "approver": ac.approver,
-        "approverID": ac.approver_id, "approverRole": ac.approver_role, "approverLevel": ac.approver_level,
-        "budget": ac.budget, "orgTree": ac.org_tree, "metadata": ac.metadata,
-    }
-    for k, v in want.items():
-        assert ctx.get(k) == v, k
-
-
-def test_flow_add_step_and_new_flow():
-    f = new_flow("expense")
-    assert f.name == "expense" and f.steps == []
-    g1, g2 = Graph("step1"), Graph("step2")
-    assert f.add_step("manager", g1) is f
-    f.add_step("finance", g2).add_step("ceo", g1)
-    assert [(s.name, s.graph) for s in f.steps] == [("manager", g1), ("finance", g2), ("ceo", g1)]
-
-
-def test_flow_evaluate_errors_and_empty():
-    def cycle_a(ctx, specs):
-        return 1, None
-
-    def cycle_b(ctx, specs):
-        return 1, None
-
-    g = Graph("expense:cyclic")
-    a = g.rule(cycle_a)
-    b = g.counter(cycle_b)
-    b.attacks(a)
-    a.attacks(b)
-    with pytest.raises(Exception):
-        new_flow("expense").add_step("manager", g).evaluate(ApprovalRequest(amount=100), lambda s: ApprovalContext())
-    r = new_flow("expense").add_step("manager", Graph("expense:empty")).evaluate(
-        ApprovalRequest(amount=100), lambda s: ApprovalContext())
-    assert not r.approved and len(r.steps) == 1 and r.steps[0].verdict == -1
 
 
 def test_non_finite():
@@ -181,15 +125,6 @@ def test_is_budget_frozen_inputs():
     ])
 
 
-def test_is_ceo_override_inputs():
-    _check(is_ceo_override, _ctx(approverRole="ceo"), [
-        ("ceo from ctx path", [_p("approver-role", "approverRole")], 1, False),
-        ("not ceo", [_in("approver-role", "manager")], -1, False),
-        ("missing", [], -1, True),
-        ("wrong type", [_in("approver-role", 42)], -1, True),
-    ])
-
-
 def test_is_direct_manager_inputs():
     tree = _in("org-tree", _MockOrgTree({"emp-1": "mgr-1"}))
     approver, requester = _in("approver-id", "mgr-1"), _in("requester-id", "emp-1")
@@ -243,72 +178,6 @@ def test_is_urgent_inputs():
         ("null", [_in("request-metadata", None)], -1, True),
         ("wrong type", [_in("request-metadata", "not-a-map")], -1, True),
     ])
-
-
-def _manager_graph():
-    g = Graph("expense:manager")
-    g.rule(is_direct_manager).with_spec(_p("org-tree", "orgTree")).with_spec(
-        _p("approver-id", "approverID")).with_spec(_p("requester-id", "requesterID"))
-    return g
-
-
-def test_flow_all_passed():
-    org = _MockOrgTree({"emp-1": "mgr-1"})
-    g = _manager_graph()
-    g.rule(is_under_budget).with_spec(_p("amount", "amount")).with_spec(_p("budget", "budget"))
-    r = new_flow("expense").add_step("manager", g).evaluate(
-        ApprovalRequest(amount=5000, requester_id="emp-1"),
-        lambda s: ApprovalContext(approver=_Approver(ID="mgr-1"), approver_id="mgr-1",
-                                  budget=Budget(remaining=10000), org_tree=org))
-    assert r.approved
-
-
-def test_flow_ceo_override():
-    g = Graph("expense:finance")
-    budget = g.rule(is_under_budget).with_spec(_p("amount", "amount")).with_spec(_p("budget", "budget"))
-    frozen = g.counter(is_budget_frozen).with_spec(_p("budget", "budget"))
-    ceo = g.except_(is_ceo_override).with_spec(_p("approver-role", "approverRole"))
-    frozen.attacks(budget)
-    ceo.attacks(frozen)
-    r = new_flow("expense").add_step("finance", g).evaluate(
-        ApprovalRequest(amount=5000),
-        lambda s: ApprovalContext(approver=_Approver(Role="ceo"), approver_role="ceo",
-                                  budget=Budget(remaining=10000, frozen=True)))
-    assert r.approved
-
-
-def test_flow_frozen_with_urgent_defeat():
-    g = Graph("expense:manager")
-    budget = g.rule(is_under_budget).with_spec(_p("amount", "amount")).with_spec(_p("budget", "budget"))
-    frozen = g.counter(is_budget_frozen).with_spec(_p("budget", "budget"))
-    urgent = g.except_(is_urgent).with_spec(_p("request-metadata", "requestMetadata"))
-    frozen.attacks(budget)
-    urgent.attacks(frozen)
-    r = new_flow("expense").add_step("manager", g).evaluate(
-        ApprovalRequest(amount=5000, metadata={"urgent": True}),
-        lambda s: ApprovalContext(budget=Budget(remaining=10000, frozen=True)))
-    assert r.approved
-
-
-def test_flow_multi_step_second_rejects():
-    org = _MockOrgTree({"emp-1": "mgr-1"})
-    g2 = Graph("expense:finance")
-    g2.rule(has_approval_role).with_spec(_p("approver-role", "approverRole")).with_spec(ApproverSpec(role="finance"))
-    ctxs = {
-        "manager": ApprovalContext(approver=_Approver(ID="mgr-1"), approver_id="mgr-1", org_tree=org),
-        "finance": ApprovalContext(approver=_Approver(Role="manager"), approver_role="manager"),
-    }
-    r = new_flow("expense").add_step("manager", _manager_graph()).add_step("finance", g2).evaluate(
-        ApprovalRequest(requester_id="emp-1"), lambda s: ctxs[s])
-    assert not r.approved and len(r.steps) == 2
-
-
-def test_flow_step_rejected():
-    org = _MockOrgTree({"emp-1": "mgr-1"})
-    r = new_flow("expense").add_step("manager", _manager_graph()).evaluate(
-        ApprovalRequest(requester_id="emp-1"),
-        lambda s: ApprovalContext(approver=_Approver(ID="mgr-2"), approver_id="mgr-2", org_tree=org))
-    assert not r.approved
 
 
 def test_single_rules_from_ctx():

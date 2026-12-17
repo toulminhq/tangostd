@@ -1,13 +1,11 @@
 #ifndef TANGOSTD_MODERATE_H
 #define TANGOSTD_MODERATE_H
 
-/* tangostd moderate — Go github.com/toulminhq/tangostd/go/moderate 대응.
-   콘텐츠 검열 규칙(rule 9개)과 Moderator(그래프 평가 → allow/flag/block).
-   net/http 미들웨어 Guard·ExtractFunc는 옮기지 않았다.
+/* tangostd moderate — Go github.com/toulminhq/tangobiz/go/moderate 대응. 콘텐츠 분류 규칙.
 
    Context에 담는 값(형 태그):
      "moderate.Classifier" — PTR, data = tangostd_moderate_classifier *(입력 classifier)
-   Moderator가 만드는 Context의 author·channel은 Go 구조체 대신 필드 이름을 키로 한 맵이다
+   Context의 author·channel은 Go 구조체 대신 필드 이름을 키로 한 맵이다
    (C toulmin 경로는 맵만 따라간다): author {"ID","Verified","PostCount","TrustScore"},
    channel {"ID","Type","AgeGated"}. 그래서 Go와 같은 경로(["author","Verified"] 등)가 그대로 풀린다. */
 
@@ -100,15 +98,9 @@ toulmin_status tangostd_moderate_is_verified_user(toulmin_context *ctx, toulmin_
 /* in: trust-score, min-score(수: float64·int64). TrustScoreSpec이 있으면 그 MinScore */
 toulmin_status tangostd_moderate_is_trusted_user(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
                                                  void *user_data, double *out_verdict, void **out_evidence);
-/* in: body string, classifier(ClassifierSpec 우선). 근거는 점수(float) 또는 오류. 기준: > 0.8 */
-toulmin_status tangostd_moderate_contains_hate_speech(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+/* in: body string, classifier(ClassifierSpec 우선). category string, threshold float64. 근거는 점수 또는 오류. */
+toulmin_status tangostd_moderate_classification_exceeds(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
                                                       void *user_data, double *out_verdict, void **out_evidence);
-/* 기준: > 0.7 */
-toulmin_status tangostd_moderate_contains_spam(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
-                                               void *user_data, double *out_verdict, void **out_evidence);
-/* 기준: > 0.8 */
-toulmin_status tangostd_moderate_contains_nsfw(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
-                                               void *user_data, double *out_verdict, void **out_evidence);
 /* in: channel-type string == "news" */
 toulmin_status tangostd_moderate_is_news_context(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
                                                  void *user_data, double *out_verdict, void **out_evidence);
@@ -124,32 +116,6 @@ toulmin_status tangostd_moderate_has_min_posts(toulmin_context *ctx, toulmin_spe
 
 extern const toulmin_registry tangostd_moderate_funcs;
 
-/* --- Moderator --- */
-typedef struct tangostd_moderate_moderator tangostd_moderate_moderator;
-
-/* ReviewResult. trace는 전체 결과의 trace(차용, 결과를 놓을 때까지 유효). */
-typedef struct tangostd_moderate_review_result {
-    bool                       allowed;
-    double                     verdict;
-    const char                *action;  /* TANGOSTD_MODERATE_ACTION_* */
-    const toulmin_trace_entry *trace;
-    size_t                     n_trace;
-    /* 내부: trace를 가진 평가 결과와 Context */
-    toulmin_results           *results_;
-    toulmin_context           *ctx_;
-} tangostd_moderate_review_result;
-
-/* NewModerator: g는 차용(Moderator보다 오래 살아야 한다). 할당 실패 시 NULL. */
-tangostd_moderate_moderator *tangostd_moderate_new_moderator(toulmin_graph *g);
-void                         tangostd_moderate_moderator_free(tangostd_moderate_moderator *m);
-/* Review: 그래프를 trace와 함께 평가한다. verdict > 0.3 → allow, > 0 → flag, 그 밖 → block.
-   결과가 없으면 block, verdict -1. 성공: NULL + *out(호출자가 tangostd_moderate_review_result_free).
-   실패: 오류(그래프 last_error 메시지) + *out = NULL. content·cctx 필드는 Context로 복사된다. */
-toulmin_error *tangostd_moderate_moderator_review(tangostd_moderate_moderator *m,
-                                                  const tangostd_moderate_content *content,
-                                                  const tangostd_moderate_content_context *cctx,
-                                                  tangostd_moderate_review_result **out);
-void tangostd_moderate_review_result_free(tangostd_moderate_review_result *r);
 
 #ifdef __cplusplus
 }

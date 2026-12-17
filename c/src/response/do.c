@@ -167,20 +167,34 @@ toulmin_error *tangostd_response_file(toulmin_context *ctx, toulmin_spec *const 
     return tangostd__response_set_kind(ctx, &next);
 }
 
+static toulmin_error *cookie_scope(toulmin_context *ctx, toulmin_spec *const *specs, size_t n,
+                                   const char *op, char **name, char **s, size_t count) {
+    static const char *const names[] = {"path", "domain", "value", "same-site"};
+    toulmin_error *e = tangostd__arg_string(ctx, specs, n, "name", name);
+    if (e) return e;
+    if (!**name) {
+        free(*name);
+        return toulmin_errorf("response: %s: name is empty", op);
+    }
+    e = tangostd__response_opt_strings(ctx, specs, n, names, count, s);
+    if (e) { free(*name); return e; }
+    if (!*s[0]) {
+        free(s[0]);
+        if (!(s[0] = strdup("/"))) {
+            free(*name);
+            for (size_t i = 1; i < count; i++) free(s[i]);
+            return toulmin_errorf("out of memory");
+        }
+    }
+    return NULL;
+}
+
 toulmin_error *tangostd__response_read_cookie(toulmin_context *ctx, toulmin_spec *const *specs, size_t n,
                                               tangostd_response_http_cookie *out) {
     memset(out, 0, sizeof *out);
-    char *name = NULL;
-    toulmin_error *e = tangostd__arg_string(ctx, specs, n, "name", &name);
+    char *name = NULL, *s[4];
+    toulmin_error *e = cookie_scope(ctx, specs, n, "Cookie", &name, s, 4);
     if (e) return e;
-    if (name[0] == '\0') {
-        free(name);
-        return toulmin_errorf("response: Cookie: name is empty");
-    }
-    static const char *const names[] = {"value", "path", "domain", "same-site"};
-    char *s[4];
-    e = tangostd__response_opt_strings(ctx, specs, n, names, 4, s);
-    if (e) { free(name); return e; }
     int64_t max_age = 0;
     bool secure = false, http_only = false;
     int same_site = 0;
@@ -192,14 +206,10 @@ toulmin_error *tangostd__response_read_cookie(toulmin_context *ctx, toulmin_spec
         e = toulmin_errorf("response: Cookie: same-site none needs secure");
         goto fail;
     }
-    if (s[1][0] == '\0') {
-        free(s[1]);
-        if (!(s[1] = strdup("/"))) { e = toulmin_errorf("out of memory"); goto fail; }
-    }
     out->name = name;
-    out->value = s[0];
-    out->path = s[1];
-    out->domain = s[2];
+    out->value = s[2];
+    out->path = s[0];
+    out->domain = s[1];
     free(s[3]);
     out->max_age = max_age;
     out->secure = secure;
@@ -224,25 +234,9 @@ toulmin_error *tangostd_response_cookie(toulmin_context *ctx, toulmin_spec *cons
 toulmin_error *tangostd_response_clear_cookie(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
                                               void *user_data) {
     (void)user_data;
-    char *name = NULL;
-    toulmin_error *e = tangostd__arg_string(ctx, specs, n_specs, "name", &name);
+    char *name = NULL, *s[2];
+    toulmin_error *e = cookie_scope(ctx, specs, n_specs, "ClearCookie", &name, s, 2);
     if (e) return e;
-    if (name[0] == '\0') {
-        free(name);
-        return toulmin_errorf("response: ClearCookie: name is empty");
-    }
-    static const char *const names[] = {"path", "domain"};
-    char *s[2];
-    e = tangostd__response_opt_strings(ctx, specs, n_specs, names, 2, s);
-    if (e) { free(name); return e; }
-    if (s[0][0] == '\0') {
-        free(s[0]);
-        if (!(s[0] = strdup("/"))) {
-            free(name);
-            free(s[1]);
-            return toulmin_errorf("out of memory");
-        }
-    }
     tangostd_response_http_cookie c = {0};
     c.name = name;
     c.value = strdup("");

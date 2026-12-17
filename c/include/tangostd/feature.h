@@ -1,9 +1,7 @@
 #ifndef TANGOSTD_FEATURE_H
 #define TANGOSTD_FEATURE_H
 
-/* tangostd feature — Go github.com/toulminhq/tangostd/go/feature 대응.
-   기능 플래그를 toulmin 판정 그래프로 선언한다. net/http 미들웨어(Require, Inject, ActiveFeatures,
-   ContextFunc)는 옮기지 않았다.
+/* tangostd feature — Go github.com/toulminhq/tangobiz/go/feature 대응. 기능 공개 조건.
 
    규칙은 모두 toulmin_verdict_func 꼴이다: 해당하면 +1, 아니면 -1. 근거(*out_evidence)는 NULL(nil)이거나
    입력 오류를 담은 toulmin_value(toulmin_value_error)이고 호출자(엔진)가 toulmin_value_release로 놓는다.
@@ -92,10 +90,10 @@ toulmin_status tangostd_feature_is_user_in_percentage(toulmin_context *ctx, toul
 
 extern const toulmin_registry tangostd_feature_funcs;
 
-/* --- Flags --- */
+
 
 /* UserContext: 요청마다의 사실. 모든 필드는 차용한다. NULL 문자열은 "", NULL 값은 nil이다.
-   Flags는 ctx에 featureName, user, id, region, attributes 키로 넣는다. */
+   테스트에서는 ctx에 featureName, user, id, region, attributes 키로 넣는다. */
 typedef struct tangostd_feature_user_context {
     toulmin_value *user;        /* any */
     const char    *id;
@@ -103,41 +101,6 @@ typedef struct tangostd_feature_user_context {
     toulmin_value *attributes;  /* map[string]any */
 } tangostd_feature_user_context;
 
-/* FeatureResult: EvaluateTrace 결과. trace는 이 결과가 소유하는 평가 결과에서 빌린다.
-   tangostd_feature_feature_result_free로 한 번에 놓는다(그래프보다 먼저 놓는다). */
-typedef struct tangostd_feature_feature_result {
-    char                      *name;
-    bool                       enabled;
-    double                     verdict;
-    const toulmin_trace_entry *trace;    /* NULL 가능 */
-    size_t                     n_trace;
-    toulmin_results           *results_; /* 내부 */
-    toulmin_context           *ctx_;     /* 내부 */
-} tangostd_feature_feature_result;
-
-void tangostd_feature_feature_result_free(tangostd_feature_feature_result *r);
-
-/* Flags: 기능 이름 → 그래프. 그래프는 차용한다(호출자가 Flags보다 오래 살리고 직접 destroy한다). */
-typedef struct tangostd_feature_flags tangostd_feature_flags;
-
-/* NewFlags. 할당 실패 시 NULL. */
-tangostd_feature_flags *tangostd_feature_new_flags(void);
-void                    tangostd_feature_flags_free(tangostd_feature_flags *f);
-/* Register: 이름이 처음이면 순서 끝에 더하고, 있으면 그래프만 바꾼다. TOULMIN_OK 또는 TOULMIN_ERR_NOMEM
-   (f·name·g가 NULL이면 TOULMIN_ERR_INVALID_ARG). */
-toulmin_status tangostd_feature_flags_register(tangostd_feature_flags *f, const char *name, toulmin_graph *g);
-/* IsEnabled: 등록되지 않은 이름은 "feature not registered: <name>", 그래프 평가 실패는 그 메시지의 오류.
-   결과가 없으면 false. 오류면 *out = false. uctx NULL은 빈 UserContext로 본다. */
-toulmin_error *tangostd_feature_flags_is_enabled(tangostd_feature_flags *f, const char *name,
-                                                 const tangostd_feature_user_context *uctx, bool *out);
-/* EvaluateTrace: trace를 켜고 평가한다. 오류면 *out = NULL. 결과가 없으면 {name, false, -1, 빈 trace}. */
-toulmin_error *tangostd_feature_flags_evaluate_trace(tangostd_feature_flags *f, const char *name,
-                                                     const tangostd_feature_user_context *uctx,
-                                                     tangostd_feature_feature_result **out);
-/* List: 등록 순서대로 켜진 기능 이름 목록([]string LIST, 호출자 release).
-   켜진 것이 없으면 *out = NULL(Go nil). 오류면 *out = NULL. */
-toulmin_error *tangostd_feature_flags_list(tangostd_feature_flags *f, const tangostd_feature_user_context *uctx,
-                                           toulmin_value **out);
 
 #ifdef __cplusplus
 }

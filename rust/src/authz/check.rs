@@ -41,13 +41,13 @@ pub fn check(
         trace: true,
         ..Default::default()
     };
-    let results = match AUTHZ_GRAPH.with(|g| g.borrow().evaluate_ref(&facts, Some(&opt))) {
+    let (v, _, trace) = match AUTHZ_GRAPH.with(|g| g.borrow().evaluate_trace(&facts, Some(&opt))) {
         Ok(r) => r,
         Err(e) => return Ok((-1.0, err_ev(Box::new(e)))),
     };
-    match results.first() {
-        Some(r) if r.verdict <= 0.0 => Ok((1.0, None)),
-        Some(r) => Ok((-1.0, Some(denial_reason(&r.trace)))),
-        None => Ok((-1.0, Some(denial_reason(&[])))),
+    if v <= 0.0 {
+        Ok((1.0, None))
+    } else {
+        Ok((-1.0, Some(denial_reason(&trace))))
     }
 }

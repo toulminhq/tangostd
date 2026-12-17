@@ -12,6 +12,7 @@ static const toulmin_func_entry entries[] = {
                                       "in:\n"
                                       "  key: string\n"
                                       "out:\n"
+                                      "  found: bool\n"
                                       "  value: string\n"},
     {"Delete", NULL, tangostd_session_delete, "\n"
                                             "in:\n"

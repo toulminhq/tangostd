@@ -32,24 +32,27 @@ pub(super) fn check_claims(info: &AnyMap, client_id: &str) -> Result<AnyMap, Box
         trace: true,
         ..Default::default()
     };
-    let results = CLAIMS_GRAPH.with(|g| g.borrow().evaluate(&ctx, Some(&option)))?;
-    match results.first() {
-        Some(r) if r.verdict > 0.0 => {}
-        Some(r) => return Err(first_rebuttal(&r.trace)),
-        None => return Err(first_rebuttal(&[])),
+    let (v, _, trace) =
+        CLAIMS_GRAPH.with(|g| g.borrow().evaluate_trace(ctx.as_ref(), Some(&option)))?;
+    if v <= 0.0 {
+        return Err(first_rebuttal(&trace));
     }
     let (sub, email, at, _) = identity_parts(&claim(info, "sub"), &claim(info, "email"));
-    let mut name = claim(info, "name").trim().to_string();
-    if name.is_empty() {
-        name = email[..at.unwrap_or(0)].to_string();
-    }
-    if name.chars().count() > 100 {
-        name = name.chars().take(100).collect();
-    }
+    let name = display_name(&claim(info, "name"), &email[..at.unwrap_or(0)]);
     let s = |v: String| -> Rc<dyn Any> { Rc::new(v) };
     Ok(AnyMap::from([
         ("sub".to_string(), s(sub)),
         ("email".to_string(), s(email)),
         ("display-name".to_string(), s(name)),
     ]))
+}
+
+fn display_name(name: &str, fallback: &str) -> String {
+    let trimmed = name.trim();
+    let selected = if trimmed.is_empty() {
+        fallback
+    } else {
+        trimmed
+    };
+    selected.chars().take(100).collect()
 }

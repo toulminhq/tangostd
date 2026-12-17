@@ -8,18 +8,10 @@ static const toulmin_func_entry entries[] = {
      "in:\n"
      "  trust-score: float64\n"
      "  min-score: float64\n"},
-    {"ContainsHateSpeech", tangostd_moderate_contains_hate_speech, NULL, "\n"
+    {"ClassificationExceeds", tangostd_moderate_classification_exceeds, NULL, "\n"
      "in:\n"
      "  body: string\n"
-     "  classifier: Classifier\n"},
-    {"ContainsSpam", tangostd_moderate_contains_spam, NULL, "\n"
-     "in:\n"
-     "  body: string\n"
-     "  classifier: Classifier\n"},
-    {"ContainsNSFW", tangostd_moderate_contains_nsfw, NULL, "\n"
-     "in:\n"
-     "  body: string\n"
-     "  classifier: Classifier\n"},
+     "  category: string\n  threshold: float64\n  classifier: Classifier\n"},
     {"IsNewsContext", tangostd_moderate_is_news_context, NULL, "\n"
      "in:\n"
      "  channel-type: string\n"},

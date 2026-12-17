@@ -24,14 +24,10 @@ pub fn send_account_mail(ctx: &dyn Context, specs: &[Rc<dyn Spec>]) -> Result<()
     let link_path: String = arg(ctx, specs, "link-path")?;
     let src: String = arg(ctx, specs, "body")?;
     let (purpose, default_from, default_base) = mail_options(ctx, specs, "purpose")?;
-    let (cfg, ok) = load_smtp_config(&default_from, &default_base);
+    let (cfg, _) = load_smtp_config(&default_from, &default_base);
     let link = format!("{}{link_path}?token={}", cfg.base, query_escape(&token));
     let body = render_body(&src, &json!({"link": link, "token": token}))?;
     if to.is_empty() || token.is_empty() {
-        return specs_set(ctx, specs, "accepted", Rc::new(true));
-    }
-    if !ok {
-        log::info!("mail delivery disabled: SMTP_HOST is not set purpose={purpose}");
         return specs_set(ctx, specs, "accepted", Rc::new(true));
     }
     deliver(&cfg, &to, &subject, &body, &purpose);

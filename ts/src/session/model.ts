@@ -1,4 +1,4 @@
-import { marshalJSON } from "../internal/cache-json.js";
+import { newMemoryCache } from "../cache/model.js";
 
 /**
  * SessionModel provides key-value + TTL storage for user-bound state (login, cart, etc.).
@@ -13,34 +13,9 @@ export interface SessionModel {
   delete(key: string): Promise<void>;
 }
 
-interface MemoryEntry {
-  value: string;
-  expiresAt: number;
-}
-
-class MemorySession implements SessionModel {
-  private store = new Map<string, MemoryEntry>();
-
-  async set(key: string, value: unknown, ttlMs: number): Promise<void> {
-    const data = marshalJSON(value);
-    this.store.set(key, { value: data, expiresAt: Date.now() + ttlMs });
-  }
-
-  /** An absent or expired key is found = false; a live one is decoded from JSON. */
-  async get(key: string): Promise<{ found: boolean; value?: unknown }> {
-    const entry = this.store.get(key);
-    if (!entry || Date.now() > entry.expiresAt) return { found: false };
-    return { found: true, value: JSON.parse(entry.value) };
-  }
-
-  async delete(key: string): Promise<void> {
-    this.store.delete(key);
-  }
-}
-
 /** newMemorySession creates an in-memory SessionModel. Data is lost on restart. */
 export function newMemorySession(): SessionModel {
-  return new MemorySession();
+  return newMemoryCache();
 }
 
 let defaultModel: SessionModel | null = null;
@@ -68,6 +43,7 @@ export interface GetRequest {
   key: string;
 }
 export interface GetResponse {
+  found: boolean;
   value: string;
 }
 export interface SetRequest {

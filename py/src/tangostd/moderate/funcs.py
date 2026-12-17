@@ -1,9 +1,6 @@
 from toulmin import FuncEntry, Registry
 
-from .rules import (
-    contains_hate_speech, contains_nsfw, contains_spam, has_min_posts, is_adult_channel,
-    is_educational, is_news_context, is_trusted_user, is_verified_user,
-)
+from .rules import classification_exceeds, has_min_posts, is_adult_channel, is_educational, is_news_context, is_trusted_user, is_verified_user
 
 # Funcs: TANGO 문서가 이 패키지에서 부를 수 있는 함수 목록.
 # 기준 입력(classifier, min-score, min-posts)은 ClassifierSpec, TrustScoreSpec,
@@ -18,20 +15,12 @@ in:
   trust-score: float64
   min-score: float64
 """),
-    "ContainsHateSpeech": FuncEntry(fn=contains_hate_speech, usage="""
+    "ClassificationExceeds": FuncEntry(fn=classification_exceeds, usage="""
 in:
   body: string
   classifier: Classifier
-"""),
-    "ContainsSpam": FuncEntry(fn=contains_spam, usage="""
-in:
-  body: string
-  classifier: Classifier
-"""),
-    "ContainsNSFW": FuncEntry(fn=contains_nsfw, usage="""
-in:
-  body: string
-  classifier: Classifier
+  category: string
+  threshold: float64
 """),
     "IsNewsContext": FuncEntry(fn=is_news_context, usage="""
 in:

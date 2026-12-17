@@ -7,7 +7,7 @@ use toulmin::{opt_arg, Context, Spec};
 use super::arg_num::err_as_evidence;
 
 /// 입력 verified이 `true`면 +1, 아니면 -1(Go `IsVerifiedUser`). verified은 선택이라 없으면 거짓(증거
-/// 없음)이고, bool이 아니면 -1이고 그 오류가 증거다. Moderator에서는 author에 묶는다:
+/// 없음)이고, bool이 아니면 -1이고 그 오류가 증거다. TANGO에서는 author에 묶는다:
 /// `InSpec{name: "verified", path: ["author", "Verified"]}`.
 pub fn is_verified_user(
     ctx: &dyn Context,

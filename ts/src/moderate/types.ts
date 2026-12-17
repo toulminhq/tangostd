@@ -1,18 +1,9 @@
-import type { Spec, TraceEntry } from "toulmin";
+import type { Spec } from "toulmin";
 
 /** Classifier abstracts content classification (LLM, ML model, keyword matching, ...). */
 export interface Classifier {
   predict(text: string, category: string): number;
 }
-
-/** Action is the moderation decision. */
-export type Action = "allow" | "flag" | "block";
-/** verdict > 0.3 */
-export const ActionAllow: Action = "allow";
-/** 0 < verdict <= 0.3 */
-export const ActionFlag: Action = "flag";
-/** verdict <= 0 */
-export const ActionBlock: Action = "block";
 
 /**
  * Author is the content author. A class, so a ctx path may name its fields
@@ -41,29 +32,6 @@ export class Channel {
     this.type = s.type ?? "";
     this.ageGated = s.ageGated ?? false;
   }
-}
-
-/** Content is the content to be moderated. */
-export interface Content {
-  body?: string;
-  mediaURLs?: string[] | null;
-  contentType?: string;
-  metadata?: Record<string, unknown> | null;
-}
-
-/** ContentContext holds per-request facts for moderation evaluation. */
-export interface ContentContext {
-  author?: Author | null;
-  channel?: Channel | null;
-  metadata?: Record<string, unknown> | null;
-}
-
-/** ReviewResult holds the moderation evaluation result. */
-export interface ReviewResult {
-  allowed: boolean;
-  verdict: number;
-  action: Action;
-  trace: TraceEntry[];
 }
 
 /** ClassifierSpec carries a Classifier for the content classification rules. */
