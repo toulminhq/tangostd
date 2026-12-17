@@ -22,7 +22,7 @@ func TestQuantified(t *testing.T) {
 	anyGraph.Rule(rule).Any("list", "row")
 	emit := func(name string, g *toulmin.Graph, items []map[string]any) error {
 		ctx.Set("list", items)
-		if _, err := g.Evaluate(ctx); err != nil {
+		if _, _, err := g.Evaluate(ctx); err != nil {
 			return err
 		}
 		return FromJudgment(ctx, toulmin.Backing{

@@ -36,6 +36,10 @@ func CollectJudgment(ctx toulmin.Context, backing toulmin.Backing) error {
 	if collect == nil {
 		return fmt.Errorf("CollectJudgment: nil collector")
 	}
-	results, evalErr := graph.Evaluate(ground, toulmin.EvalOption{Trace: true})
+	v, evidence, trace, evalErr := graph.EvaluateTrace(ground)
+	var results []toulmin.EvalResult
+	if evalErr == nil && len(trace) > 0 && trace[0].Activated {
+		results = []toulmin.EvalResult{{Name: trace[0].Name, Verdict: v, Evidence: evidence, Trace: trace}}
+	}
 	return collect(ctx, name, ground, results, evalErr)
 }

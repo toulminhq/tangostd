@@ -30,8 +30,8 @@ func TestCountExceedsGraph(t *testing.T) {
 	} {
 		ctx.Set("waivers", tc.waivers)
 		ctx.Set("errors", tc.errors)
-		results, err := g.Evaluate(ctx)
-		if err != nil || len(results) != 1 || results[0].Verdict != tc.want {
+		results, _, err := g.Evaluate(ctx)
+		if err != nil || results != tc.want {
 			t.Errorf("%v: got %v, %v", tc, results, err)
 		}
 	}
