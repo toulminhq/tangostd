@@ -73,11 +73,3 @@ verdict, evidence := expression.IsIn(ctx, toulmin.Backing{
 ## 외부 의존성
 
 - `fmt`, `reflect`, `strconv`, `strings`, `math` (표준 라이브러리)
-
-## CollectJudgment
-
-`CollectJudgment`는 `graphs`에서 `name`으로 그래프를 찾고 `ground`에서 추적을 켜 한 번 평가한다.
-`collect`는 `func(toulmin.Context, string, toulmin.Context, []toulmin.EvalResult, error) error` 형식이다.
-업무 맥락, 이름, 측정 맥락, 판정 결과, 평가 오류를 받는다.
-평가에 성공하면 결과 슬라이스에는 결론 한 건만 담는다. 결론 규칙이 비활성인 경우에도 판정값과 근거, 추적 기록을 보존한다. 평가에 실패하면 결과는 nil이고 평가 오류가 전달된다.
-수집 함수가 nil을 반환하면 다음 업무를 진행한다. 등록되지 않은 그래프나 잘못된 인자는 즉시 오류로 반환한다.

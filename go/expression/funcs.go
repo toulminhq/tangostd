@@ -6,13 +6,6 @@ import "github.com/toulminhq/toulmin/go/pkg/toulmin"
 
 // Funcs lists the functions TANGO documents may call from this package.
 var Funcs = toulmin.Registry{
-	"CollectJudgment": {Fn: CollectJudgment, Usage: `
-in:
-  name: string
-  graphs: any
-  ground: any
-  collect: any
-`},
 	"Each": {Fn: Each, Usage: `
 in:
   items: any
