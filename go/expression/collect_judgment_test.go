@@ -39,6 +39,13 @@ func TestCollectJudgment(t *testing.T) {
 	if _, ok := ground.Get("judgments"); !ok {
 		t.Fatal("missing judgment")
 	}
+	inactive := toulmin.NewGraph("inactive")
+	inactive.Rule(func(toulmin.Context, toulmin.Backing) (float64, any) { return -1, 42 })
+	b[1] = toulmin.InSpec{Name: "graphs", Value: map[string]*toulmin.Graph{"inactive": inactive}}
+	ctx.Set("case", "inactive")
+	if err := CollectJudgment(ctx, b); !errors.Is(err, stop) {
+		t.Fatal(err)
+	}
 	ctx.Set("case", "missing")
 	if err := CollectJudgment(ctx, b); err == nil {
 		t.Fatal("missing graph accepted")

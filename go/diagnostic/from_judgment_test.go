@@ -14,7 +14,7 @@ func TestFromJudgment(t *testing.T) {
 	catalog := map[string]map[string]string{"X": {"severity": "WARNING", "message": "{{.Item.name}} {{.Evidence.Actual}}"}}
 	items := []map[string]any{{"name": "a"}, {"name": "b"}, {"name": "c"}}
 	witness := toulmin.EvalResult{Verdict: 1, Evidence: toulmin.Fact{Actual: 7}}
-	nested := []toulmin.EvalResult{witness, witness}
+	nested := []toulmin.EvalResult{witness}
 	positive := toulmin.EvalResult{Name: "opaque", Verdict: 1, Evidence: nested}
 	rows := []toulmin.EvalResult{{Verdict: 1, Evidence: []toulmin.EvalResult{positive, {Verdict: -1}, positive}}}
 	record := map[string]any{"verdict": 1.0, "results": rows}
@@ -39,5 +39,9 @@ func TestFromJudgment(t *testing.T) {
 	catalog["X"]["message"] = "{{.Code}} {{.Evidence.Actual}}"
 	if err := FromJudgment(ctx, b[:4]); err != nil || len(out) != 3 || out[2]["message"] != "X 7" {
 		t.Fatal(err, out)
+	}
+	record["results"] = []toulmin.EvalResult{witness, witness}
+	if err := FromJudgment(ctx, b[:4]); err == nil || len(out) != 3 {
+		t.Fatal("multiple conclusions accepted")
 	}
 }

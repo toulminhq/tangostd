@@ -1,5 +1,5 @@
-//ff:func feature=diagnostic type=util control=iteration dimension=1
-//ff:what Select one positive witness per case even when multiple warrants hold
+//ff:func feature=diagnostic type=util control=sequence
+//ff:what Require one conclusion per case
 package diagnostic
 
 import (
@@ -9,10 +9,8 @@ import (
 )
 
 func (d *rendering) single(rows []toulmin.EvalResult, item map[string]any) error {
-	for _, r := range rows {
-		if r.Verdict > 0 {
-			return d.render(item, r.Evidence)
-		}
+	if len(rows) != 1 || !(rows[0].Verdict > 0) {
+		return fmt.Errorf("expected exactly one positive conclusion")
 	}
-	return fmt.Errorf("positive verdict without positive evidence")
+	return d.render(item, rows[0].Evidence)
 }
