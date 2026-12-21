@@ -17,7 +17,7 @@ licenses.
 
 * toulmin  (toulmin engine core, Python port)
     License:     MIT
-    URL:         https://github.com/park-jun-woo/toulmin
+    URL:         https://github.com/toulminhq/toulmin
 
 * bcrypt
     License:     Apache-2.0
@@ -70,5 +70,9 @@ licenses.
     Used by:     text
     Note:        depends on text-unidecode (Artistic License / GPL dual
                  license).
+
+* google-re2
+    URL:         https://github.com/google/re2/tree/main/python
+    See the license files shipped with the installed distribution.
 
 The optional "dev" dependency (pytest) is test-only and is not distributed.

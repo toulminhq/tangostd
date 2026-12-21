@@ -1,6 +1,5 @@
 # tangostd
 
-[![version](https://img.shields.io/badge/version-0.10.0-blue)](https://github.com/toulminhq/tangostd/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](https://opensource.org/licenses/MIT)
 
 [English](README.md)
@@ -16,11 +15,44 @@ TANGO 문서는 `tangostd/<패키지>`를 쓴다. Go 생성기는 아래 표에 
 | Go module | Packages |
 |---|---|
 | tangostd | expression, diagnostic, text, errors, image |
+| tangoast | source |
 | tangomodel | file, storage, session, cache, pgtypex |
 | tangoauth | auth, authz, mfa, crypto, redact |
 | tangoweb | response, client, pagination |
 | tangobiz | approve, moderate, price, policy, state, feature |
 | tangoinfra | google, mail, queue, config |
+
+## Go 사용 예
+
+Go 1.27.4로 빈 상위 폴더에서 시작한다. 아래 워크스페이스는 로컬 엔진을 사용한다.
+
+```sh
+git clone https://github.com/toulminhq/toulmin.git
+git clone https://github.com/toulminhq/tangostd.git
+go work init ./toulmin/go ./tangostd/go
+cd tangostd/go
+go test ./expression -run '^TestIsGreaterThan$'
+```
+
+같은 모듈에서 실행할 수 있는 예제다.
+
+```go
+package main
+
+import (
+    "fmt"
+    "github.com/toulminhq/tangostd/go/expression"
+    "github.com/toulminhq/toulmin/go/pkg/toulmin"
+)
+
+func main() {
+    verdict, _ := expression.IsGreaterThan(toulmin.NewContext(), toulmin.Backing{
+        toulmin.InSpec{Name: "value", Value: int64(701)},
+        toulmin.InSpec{Name: "target", Value: int64(700)},
+    })
+    fmt.Println(verdict) // 1
+}
+```
 
 ## 함수 규격
 
@@ -29,85 +61,25 @@ TANGO 문서는 `tangostd/<패키지>`를 쓴다. Go 생성기는 아래 표에 
 | 종류 | 시그니처 | 하는 일 |
 |---|---|---|
 | rule | `func(ctx toulmin.Context, backing toulmin.Backing) (float64, any)` | 판정만 한다. 맥락을 읽기만 하고 쓰지 않는다. 판정값은 [-1, 1](양수 = 성립), 둘째 값은 근거(evidence) |
-| do | `func(ctx toulmin.Context, backing toulmin.Backing) error` | 실행한다. 선언한 출력만 맥락에 쓴다. 실패는 `error`(HTTP 의미가 있으면 `errors.ServiceError`) |
+| do | `func(ctx toulmin.Context, backing toulmin.Backing) error` | 실행한다. 선언한 출력만 맥락에 쓴다. 실패는 `error` |
 
 - **입력**: 필수는 `toulmin.Arg[T](ctx, backing, "이름")`(없음·경로 없음·풀리지 않는 `CtxRef`·nil은 오류), 선택은 `toulmin.OptArg[T]`(없음·nil은 0값). nil이 뜻 있는 값인 필수 입력(`expression.Equals`·`IsEmpty` 같은 비교 피연산자)은 `Backing.Get`으로 읽는다. 값은 `InSpec{Name, Value}`로 오고, 맥락 참조(`InSpec{Path}`, 값 안 어디든 `toulmin.CtxRef{Path}`)는 읽는 시점에 풀린다.
 - **출력**: `backing.Set(ctx, "이름", v)`. 실제 맥락 경로는 호출하는 쪽의 `OutSpec{Name, Path}`가 정한다.
-- **맥락 키를 하드코딩하지 않는다.** 모든 입출력은 specs로 받는다. 예외는 `response` 패키지 함수가 `"response"`(`response.CtxKey`)에 쓰는 것뿐이다.
+- **맥락 키를 하드코딩하지 않는다.** 모든 입출력은 backing으로 받는다. 예외는 `response` 패키지 함수가 `"response"`(`response.CtxKey`)에 쓰는 것뿐이다.
 - **등록**: 패키지마다 `var Funcs = toulmin.Registry{"F": {Fn: F, Usage: …}}` 하나(R1·R3). export한 rule·do는 모두 `Funcs`에 있어야 하고, `Funcs`에 있는 것만 TANGO에서 부를 수 있다(R2, `Registry.Check`가 검사).
 - **Usage**: YAML `in:`/`out:`에 이름 → Go 타입. 이름은 소문자 kebab-case(`password-hash`). `in:`에 `"*": any`(`toulmin.WildcardName`) 하나만 두면 아무 입력 이름이나 받는다.
-- **값 반환 함수 `(any, error)`는 쓰지 않는다.** 결과는 do의 출력으로 낸다. rule은 `(float64, any)`다. 옛 `(bool, any)` 꼴은 deprecated이며 다음 정리 때 제거한다.
-- **대상이 없을 때**(만료 포함) do는 아래 규칙 하나를 따른다. "있는가"는 do가 아니라 rule이 판정한다.
+- **값 반환 함수 `(any, error)`는 쓰지 않는다.** 결과는 do의 출력으로 낸다. rule은 `(float64, any)`다.
 
-| 종류 | do | 대상이 없을 때 |
-|---|---|---|
-| 삭제 | `file.Delete`, `storage.DeleteFile`, `session.Delete`, `cache.Delete` | 성공(멱등) |
-| 자원 조회 | `file.Download`, `session.Get` | 404 `*errors.ServiceError`(code `not_found`). 출력은 쓰지 않는다 |
-| 캐시 조회 | `cache.Get` | 오류가 아니다. 출력을 쓰지 않는다. 그래서 "없음"과 빈 값이 구별된다. 다음 단계가 그 값을 `Arg`로 읽으면 오류이고, 흐름을 나눌 때는 문서가 `expression.IsEmpty`로 판정한다 |
+## Go 구현과 다른 언어
 
-## DB 접근 금지
+Go의 업무별 패키지는 위 표의 저장소로 분리됐다. 다른 언어의 패키지 구성은 해당 언어 문서를 확인한다.
 
-DB는 yongol model(TANGO이 부름)이 맡는다. tangostd 함수는 DB에 접근하지 않고, DB를 감싼 저장소를 주입받지 않는다. 파일·세션·캐시·큐 같은 기반 I/O의 백엔드는 DB가 아니어야 한다. 루트 시험이 이를 지킨다: `TestNoDBImport`(시험 파일이 아닌 코드가 직접 또는 저장소 안 패키지를 거쳐 `database/sql`·`github.com/jackc/pgx`(값 변환 `pgx/v5/pgtype` 제외)·`github.com/lib/pq`를 import하지 않는다), `TestNoDBContract`(어떤 `interface.yaml`에도 SQL 포트·canonical DDL/쿼리·SQL 문·postgres 구현 계약이 없다).
+[expression](go/expression/README.md) · [diagnostic](go/diagnostic/funcs.go) · [errors](go/errors/README.md) · [image](go/image/README.md) · [text](go/text/README.md)
 
-## 판정 패키지
+[C](c/README.md) · [Python](py/README.md) · [Rust](rust/README.md) · [TypeScript](ts/README.md) · [TANGO](tango/stddemo/)
 
-toulmin 코어 위에 도메인별 rule 함수와 Spec 타입을 제공하는 프레임워크.
-
-| 패키지 | 도메인 | 핵심 API | Spec 타입 |
-|---|---|---|---|
-| `policy` | 접근 제어 (인증, 인가, IP, Rate limit) | `Guard` (net/http 미들웨어) | `RoleSpec`, `OwnerSpec`, `IPListSpec`, `HeaderSpec` |
-| `state` | 상태 전이 (FSM) | `Machine.Can`, `Mermaid()` | `OwnerSpec`, `ExpirySpec` |
-| `approve` | 다단계 결재 | `Flow.Evaluate` | `ApproverSpec`, `ThresholdSpec` |
-| `price` | 할인 판정 (쿠폰, 멤버십) | `Pricer.Evaluate` | `DiscountSpec`, `MemberSpec`, `BulkOrderSpec` |
-| `feature` | 피처 플래그 (롤아웃, 토글) | `Flags.IsEnabled` | `AttributeSpec`, `PercentageSpec`, `RegionSpec` |
-| `moderate` | 콘텐츠 모더레이션 (혐오, 스팸) | `Moderator.Review` | `ClassifierSpec`, `TrustScoreSpec`, `MinPostsSpec` |
-
-## 런타임 패키지 (ssac `pkg/`에서 포팅)
-
-ssac 런타임을 rule/do 꼴로 포팅한 패키지. TANGO에서 부를 수 있는 함수는 패키지마다 `var Funcs toulmin.Registry`에 있는 것뿐이다(R2). 인자·출력은 `toulmin.InSpec`/`OutSpec`으로 넘기고 함수는 `toulmin.Arg`·`OptArg`·`Backing.Get`으로 읽고 `Backing.Set`으로 쓴다. Usage(YAML `in:`/`out:`, kebab-case 이름 → Go 타입)는 각 `funcs.go`에 있다. `in:`에 이름 대신 `"*": any` 하나만 두면 와일드카드다 — 아무 입력 이름이나 받으므로 tango은 그 함수의 인자 이름을 대조하지 않는다(`response.JSON`).
-
-| 패키지 | rule | do | Go API |
-|---|---|---|---|
-| `auth` | `VerifyPassword` | `HashPassword`, `GenerateResetToken`, `NewOpaqueToken`, `IssueToken`, `RefreshToken`, `HashRefreshToken`, `VerifyToken`, `RefreshRotate` | `Configure`, 쿠키 도우미 |
-| `authz` | `Check` | — | `Init`, `Ownerships`, `OwnershipMapping` |
-| `cache` | — | `Set`, `Get`, `Delete` | `Init`, `CacheModel`, `NewMemoryCache` |
-| `session` | — | `Set`, `Get`, `Delete` | `Init`, `SessionModel`, `NewMemorySession` |
-| `client` | — | `Describe` | — |
-| `config` | — | — | `Get`, `MustGet` |
-| `crypto` | `VerifyOTP` | `Encrypt`, `Decrypt`, `GenerateOTP`, `HashToken` | — |
-| `expression` | `CountExceeds`, `HasDuplicates`, `HasKey`, `IsEmpty`, `IsNotEmpty`, `Equals`, `NotEquals`, `EqualsIgnoreCase`, `NotEqualsIgnoreCase`, `IsIn`, `IsNotIn`, `IsGreaterThan`, `IsNotGreaterThan`, `IsLessThan`, `IsNotLessThan`, `IsAtLeast`, `IsNotAtLeast`, `IsAtMost`, `IsNotAtMost`, `IsTrue`, `IsNotTrue` | — | — |
-| `errors` | — | `Response` | `ServiceError`, `New`, `Wrap`, `WithDetails` |
-| `file` | — | `Upload`, `Download`, `Delete` | `Init`, `FileModel`, `NewLocalFile`, `NewS3File` |
-| `google` | — | `FetchTokeninfo`, `ValidateClaims` | `Init` |
-| `image` | — | `Thumbnail`, `OgImage` | — |
-| `mail` | — | `SendEmail`, `SendTemplateEmail`, `SendAccountMail`, `SendSecurityNotice` | — |
-| `mfa` | — | `NewTotpSecret`, `CheckTotp`, `GenerateBackupCodes`, `HashBackupCode` | — |
-| `pagination` | — | — | `Page[T]`, `Cursor[T]` |
-| `pgtypex` | — | — | `ToPg*`, `FromPg*`, `IsNilPg*`, `UUIDToString` |
-| `queue` | — | `Publish` | `Init`, `SetBackend`, `Subscribe`, `Start`, `Close`, `PublishTx`, `WithTx` |
-| `response` | — | `JSON`, `JSONStatus`, `NoContent`, `Redirect`, `File`, `Cookie`, `ClearCookie`, `Header` | `Value`, `FileData`, `Kind`, `From` |
-| `redact` | — | — | `ReplaceAttr`, `DefaultKeys` |
-| `storage` | — | `UploadFile`, `DeleteFile`, `PresignURL` | — |
-| `text` | — | `GenerateSlug`, `SanitizeHTML`, `TruncateText` | — |
-
-패키지별 자세한 설명은 각 패키지의 `README.md`에 있다.
-
-## toulmin 의존과 release 절차
-
-개발 중에는 `go.mod`의 `replace`가 toulmin 로컬 체크아웃을 가리킨다.
-
-```
-require github.com/toulminhq/toulmin/go v0.10.0
-replace github.com/toulminhq/toulmin/go => /home/parkjunwoo/6-github/toulminhq/toulmin/go
-```
-
-release할 때는 다음 순서로 정리한다.
-
-1. toulmin에서 tangostd가 쓰는 코어 변경을 푸시하고 Go 서브모듈 태그 `go/vX.Y.Z`를 단다(모듈이 `go/` 아래에 있으므로 태그에 `go/` 접두사가 필요하다).
-2. tangostd `go.mod`에서 `replace` 줄을 지우고 `require github.com/toulminhq/toulmin/go`를 그 태그 버전으로 바꾼다.
-3. `go mod tidy` 후 `go build ./...`, `go vet ./...`, `go test ./...`를 통과시킨다.
-4. tangostd를 `vX.Y.Z`로 태그한다. README.md·README.ko.md의 version 배지를 함께 올린다.
+Go 패키지는 데이터베이스에 직접 접근하지 않는다. 데이터 조회는 호출 측 모델이 담당한다.
 
 ## 라이선스
 
-MIT. [LICENSE](LICENSE), 외부 의존성은 [NOTICE](NOTICE).
+[MIT](LICENSE) · [NOTICE](NOTICE) · [Python notices](py/NOTICE)
