@@ -5,7 +5,6 @@ package image
 import (
 	"bytes"
 
-	"github.com/disintegration/imaging"
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
@@ -24,9 +23,9 @@ func Thumbnail(ctx toulmin.Context, backing toulmin.Backing) error {
 	if err != nil {
 		return err
 	}
-	thumb := imaging.Fill(src, 200, 200, imaging.Center, imaging.Lanczos)
 	var buf bytes.Buffer
-	// PNG-encoding a decoded image into a bytes.Buffer cannot fail.
-	_ = imaging.Encode(&buf, thumb, imaging.PNG)
+	if err := fillPNG(&buf, src, 200, 200); err != nil {
+		return err
+	}
 	return backing.Set(ctx, "data", buf.Bytes())
 }

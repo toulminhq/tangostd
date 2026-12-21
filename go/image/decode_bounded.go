@@ -6,9 +6,12 @@ import (
 	"bytes"
 	"fmt"
 	stdimage "image"
+	_ "image/gif"
+	_ "image/jpeg"
 
-	"github.com/disintegration/imaging"
 	toulminerrors "github.com/toulminhq/tangostd/go/errors"
+	_ "golang.org/x/image/bmp"
+	_ "golang.org/x/image/tiff"
 )
 
 // maxPixels is the largest image (width × height) Thumbnail and OgImage
@@ -19,7 +22,7 @@ const maxPixels = 40_000_000
 
 // decodeBounded reads the image header first (image.DecodeConfig) and
 // refuses an image over maxPixels with a payload_too_large ServiceError before any pixel
-// is decoded; otherwise it decodes data with imaging.Decode.
+// is decoded; otherwise it decodes data with image.Decode.
 func decodeBounded(data []byte) (stdimage.Image, error) {
 	cfg, _, err := stdimage.DecodeConfig(bytes.NewReader(data))
 	if err != nil {
@@ -28,5 +31,6 @@ func decodeBounded(data []byte) (stdimage.Image, error) {
 	if px := int64(cfg.Width) * int64(cfg.Height); px > maxPixels {
 		return nil, &toulminerrors.ServiceError{Code: "payload_too_large", Message: "image too large", Cause: fmt.Errorf("image: %dx%d is %d pixels, over %d", cfg.Width, cfg.Height, px, maxPixels)}
 	}
-	return imaging.Decode(bytes.NewReader(data))
+	img, _, err := stdimage.Decode(bytes.NewReader(data))
+	return img, err
 }

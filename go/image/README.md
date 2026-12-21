@@ -13,11 +13,11 @@
 | `Thumbnail` | do | `data: "[]byte"` | `data: "[]byte"` (200x200 PNG) |
 | `OgImage` | do | `data: "[]byte"` | `data: "[]byte"` (1200x630 PNG) |
 
-이미지 처리는 [`github.com/disintegration/imaging`](https://github.com/disintegration/imaging)을 쓴다. 흐름:
+Go 표준 라이브러리와 [`golang.org/x/image`](https://pkg.go.dev/golang.org/x/image)를 사용한다.
 
-1. `image.DecodeConfig`로 헤더의 크기를 먼저 읽어 4천만 픽셀(`maxPixels`)을 넘으면 디코드하지 않고 payload_too_large `*errors.ServiceError`를 돌려준다(압축 폭탄 방어). 그다음 `imaging.Decode` — PNG/JPEG/GIF 등 포맷 자동 감지
-2. `imaging.Fill(src, W, H, imaging.Center, imaging.Lanczos)` — 비율을 지키며 중앙 기준 크롭·리사이즈
-3. `imaging.Encode(..., imaging.PNG)` — 항상 PNG로 출력
+1. `image.DecodeConfig`로 헤더의 크기를 먼저 읽어 4천만 픽셀(`maxPixels`)을 넘으면 디코드하지 않고 payload_too_large `*errors.ServiceError`를 돌려준다(압축 폭탄 방어). 그다음 `image.Decode` — PNG, JPEG, GIF, BMP, TIFF를 자동 감지한다. 애니메이션은 첫 프레임을 읽는다.
+2. `draw.Kernel`에 Lanczos3 필터를 적용해 비율을 유지하며 중앙을 잘라 크기를 맞춘다.
+3. `png.Encode` — 항상 PNG로 출력
 
 ## 공개 API
 
@@ -35,7 +35,7 @@
 - in `data` — 원본 이미지 바이트
 - out `data` — PNG 바이트
 
-에러(두 함수 같음): `data` 입력이 없거나 `[]byte`가 아님, `imaging.Decode` 실패(지원하지 않는 포맷·깨진 이미지), `imaging.Encode` 실패.
+에러(두 함수 같음): `data` 입력이 없거나 `[]byte`가 아님, `image.Decode` 실패(지원하지 않는 포맷·깨진 이미지), `png.Encode` 실패.
 
 ## 사용 예시
 
