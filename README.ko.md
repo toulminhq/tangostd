@@ -80,6 +80,10 @@ Go의 업무별 패키지는 위 표의 저장소로 분리됐다. 다른 언어
 
 Go 패키지는 데이터베이스에 직접 접근하지 않는다. 데이터 조회는 호출 측 모델이 담당한다.
 
+## 기여자
+
+[박준우](https://github.com/park-jun-woo)가 설계와 개발을 주도하고, [OpenAI Codex](https://github.com/codex)와 Claude가 구현과 문서 작성에 참여했다.
+
 ## 라이선스
 
 [MIT](LICENSE) · [NOTICE](NOTICE) · [Python notices](py/NOTICE)

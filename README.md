@@ -80,6 +80,10 @@ The Go generator routes domain functions to the repositories in the table above.
 
 The Go packages do not access databases directly. The caller supplies data through its model.
 
+## Contributors
+
+[Park Jun Woo](https://github.com/park-jun-woo) leads design and development. [OpenAI Codex](https://github.com/codex) and Claude contributed to the implementation and documentation.
+
 ## License
 
 [MIT](LICENSE) · [NOTICE](NOTICE) · [Python notices](py/NOTICE)
