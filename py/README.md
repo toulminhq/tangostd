@@ -1,36 +1,36 @@
 # tangostd — Python
 
-Python port of the tangostd standard function packages (`../go`), built on the
-[toulmin](https://github.com/park-jun-woo/toulmin) Python engine. Version 0.10.0.
+Go 표준 함수 모음 tangostd(`../go`)의 Python 이식판입니다.
+[toulmin](https://github.com/park-jun-woo/toulmin) Python 엔진을 사용합니다. 버전 0.10.0.
 
-## Install
+## 설치
 
-During development tangostd refers to the local toulmin port (`../../toulmin/py`).
+개발 시 로컬 toulmin(`../../toulmin/py`)을 참조합니다.
 
 ```sh
 pip install -e ../../toulmin/py -e .
 ```
 
-The tests need no install: `pyproject.toml` puts `src` and the local toulmin
-source on the path.
+테스트는 설치 없이 실행합니다. `pyproject.toml`이 `src`와 로컬 toulmin 소스를
+탐색 경로에 추가합니다.
 
 ```sh
 python -m pytest -q
 ```
 
-## Workflows
+## 업무
 
-Use the shared [TANGO examples](https://github.com/toulminhq/tangobiz/tree/main/tango/bizdemo) for business decisions.
-Each case has a single conclusion. Price calculations use CalculateDiscount,
-SumDiscounts and CapDiscount. ClassificationExceeds takes category and threshold.
-Session Get returns found and value together.
+업무 판단은 [공통 TANGO 예제](https://github.com/toulminhq/tangobiz/tree/main/tango/bizdemo)를 참고하세요.
+각 사안의 결론은 하나입니다. 가격 계산에는 CalculateDiscount,
+SumDiscounts, CapDiscount를 씁니다. ClassificationExceeds에는 범주와 임계값을 전달합니다.
+세션 Get은 found와 value를 함께 반환합니다.
 
-## Usage
+## 사용법
 
-Each Go package is a module of the same name (`tangostd.expression`,
-`tangostd.auth`, …). Rules and dos take `(ctx, specs)` like in Go. Their Python
-names are the snake_case of the Go names, and each module's `Funcs` registry keeps
-the Go names and Usage strings, so TANGO documents call the same names.
+Go 패키지에 대응하는 동명의 모듈이 있습니다(`tangostd.expression`,
+`tangostd.auth` 등). 규칙과 동작은 Go와 같이 `(ctx, specs)`를 받습니다.
+Python 함수명은 Go 이름을 snake_case로 바꿉니다. 각 모듈의 `Funcs`는
+Go 이름과 Usage 문자열을 유지하므로 TANGO 문서의 호출명은 같습니다.
 
 ```python
 from toulmin import InSpec, MapContext, OutSpec, Specs
@@ -45,26 +45,26 @@ ctx.get("slug")  # "hello-world"
 expression.Funcs["IsEmpty"].fn is expression.is_empty  # True
 ```
 
-## Differences from Go
+## Go와의 차이
 
-- Errors are raised as exceptions. Dos return `None`; rules return `(verdict, evidence)` and still give input errors as evidence.
-- Python has no typed nil, so only `None` counts as nil. `json.Number` maps to `str`; every Go integer type maps to `int`.
-- Struct fields are snake_case. Context paths that step into objects must use the Python attribute names.
-- Go `context.Context` has no counterpart. Models and backends take no context argument. `queue.start` takes a `threading.Event`, and `queue.with_tx` wraps a toulmin context.
-- `mail` templates use Jinja2 syntax (`{{ name }}`), not Go template syntax (`{{.name}}`).
-- Usage strings keep the Go type names (`int64`, `time.Time`, …). The matching Python types are `int`, `datetime` and so on.
+- 오류는 예외로 발생합니다. 동작은 `None`을, 규칙은 `(verdict, evidence)`를 반환합니다. 입력 오류는 근거로 전달합니다.
+- `None`만 nil로 봅니다. `json.Number`는 `str`, Go 정수형은 모두 `int`에 대응합니다.
+- 구조체 필드는 snake_case입니다. 맥락 경로에서 객체에 접근할 때 Python 속성명을 씁니다.
+- Go `context.Context`에 대응하는 인자는 모델과 백엔드에서 받지 않습니다. `queue.start`는 `threading.Event`를 받고 `queue.with_tx`는 toulmin 맥락을 감쌉니다.
+- `mail` 템플릿은 Go 문법(`{{.name}}`) 대신 Jinja2 문법(`{{ name }}`)을 씁니다.
+- Usage의 Go 타입명(`int64`, `time.Time` 등)은 Python의 `int`, `datetime` 등에 대응합니다.
 
-`authz.Check` calls the trusted rule registered through `authz.init(rule, ownerships)` with the original context and specs. Only +1 without error allows access. `MatchesPattern` uses google-re2.
+`authz.Check`는 `authz.init(rule, ownerships)`로 등록한 신뢰 규칙에 원래 맥락과 specs를 전달합니다. 오류 없는 +1만 접근을 허용합니다. `MatchesPattern`은 google-re2를 사용합니다.
 
-## Not ported
+## 이식하지 않은 기능
 
-- `pgtypex`: pgx value conversion helpers for generated Go code. It has no rule or do.
-- net/http and gin parts:
-  - `policy.Guard`, `GuardDebug`, `ContextFunc` and `RequestContext`.
-  - `feature.Inject`, `Require` and `ActiveFeatures`.
-  - `moderate.Guard` and `ExtractFunc`.
-  - The auth cookie helpers.
+- `pgtypex`는 Go 생성 코드용 pgx 값 변환 도구이며 규칙이나 동작이 없습니다.
+- net/http 및 gin 관련 기능
+  - `policy.Guard`, `GuardDebug`, `ContextFunc`, `RequestContext`
+  - `feature.Inject`, `Require`, `ActiveFeatures`
+  - `moderate.Guard`, `ExtractFunc`
+  - auth의 쿠키 도구
 
-## License
+## 라이선스
 
-MIT — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
+MIT. [`LICENSE`](LICENSE)와 [`NOTICE`](NOTICE)를 참고하세요.
