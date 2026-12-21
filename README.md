@@ -24,7 +24,7 @@ TANGO documents use `tangostd/<package>`. The Go generator maps this to `github.
 
 ## Go quick start
 
-Use Go 1.27.4 in a fresh parent directory. The workspace selects the local engine.
+Use Go 1.27.5 in a fresh parent directory. The workspace selects the local engine.
 
 ```sh
 git clone https://github.com/toulminhq/toulmin.git

@@ -1281,7 +1281,6 @@ dependencies = [
  "qoi",
  "ravif",
  "rayon",
- "rgb",
  "tiff",
  "zune-core",
  "zune-jpeg",
@@ -2792,7 +2791,7 @@ dependencies = [
 
 [[package]]
 name = "toulmin"
-version = "0.10.0"
+version = "1.0.0"
 dependencies = [
  "yaml-rust2",
 ]

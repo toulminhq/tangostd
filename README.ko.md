@@ -24,7 +24,7 @@ TANGO 문서는 `tangostd/<패키지>`를 쓴다. Go 생성기는 아래 표에 
 
 ## Go 사용 예
 
-Go 1.27.4로 빈 상위 폴더에서 시작한다. 아래 워크스페이스는 로컬 엔진을 사용한다.
+Go 1.27.5로 빈 상위 폴더에서 시작한다. 아래 워크스페이스는 로컬 엔진을 사용한다.
 
 ```sh
 git clone https://github.com/toulminhq/toulmin.git
