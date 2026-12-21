@@ -5,24 +5,24 @@ package expression
 import (
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 func TestNullValue(t *testing.T) {
-	ctx := toulmin.NewContext()
+	ctx := tangine.NewContext()
 	ctx.Set("body", map[string]any{"password": nil})
-	values := map[string]toulmin.InSpec{
+	values := map[string]tangine.InSpec{
 		"null path":      {Name: "value", Path: []string{"body", "password"}},
-		"null ref":       {Name: "value", Value: toulmin.CtxRef{Path: []string{"body", "password"}}},
-		"absent ref":     {Name: "value", Value: toulmin.CtxRef{Path: []string{"body", "none"}}},
+		"null ref":       {Name: "value", Value: tangine.CtxRef{Path: []string{"body", "password"}}},
+		"absent ref":     {Name: "value", Value: tangine.CtxRef{Path: []string{"body", "none"}}},
 		"null literal":   {Name: "value"},
 		"absent ctx key": {Name: "value", Path: []string{"none"}},
 	}
-	target := toulmin.InSpec{Name: "target", Value: ""}
-	list := toulmin.InSpec{Name: "list", Value: []any{nil, ""}}
+	target := tangine.InSpec{Name: "target", Value: ""}
+	list := tangine.InSpec{Name: "list", Value: []any{nil, ""}}
 	checks := []struct {
 		op   string
-		rule func(toulmin.Context, toulmin.Backing) (float64, any)
+		rule func(tangine.Context, tangine.Backing) (float64, any)
 		want float64
 	}{
 		{"IsEmpty", IsEmpty, 1},
@@ -34,7 +34,7 @@ func TestNullValue(t *testing.T) {
 	}
 	for name, v := range values {
 		for _, c := range checks {
-			if got, _ := c.rule(ctx, toulmin.Backing{v, target, list}); got != c.want {
+			if got, _ := c.rule(ctx, tangine.Backing{v, target, list}); got != c.want {
 				t.Errorf("%s %s: got %v, want %v", name, c.op, got, c.want)
 			}
 		}

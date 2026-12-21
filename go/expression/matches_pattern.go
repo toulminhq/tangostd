@@ -5,17 +5,17 @@ package expression
 import (
 	"regexp"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // MatchesPattern returns the matched text input as evidence. Invalid patterns
 // and missing or mistyped arguments return an error as evidence.
-func MatchesPattern(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
-	value, err := toulmin.Arg[string](ctx, backing, "value")
+func MatchesPattern(ctx tangine.Context, backing tangine.Backing) (float64, any) {
+	value, err := tangine.Arg[string](ctx, backing, "value")
 	if err != nil {
 		return -1, err
 	}
-	pattern, err := toulmin.Arg[string](ctx, backing, "pattern")
+	pattern, err := tangine.Arg[string](ctx, backing, "pattern")
 	if err != nil {
 		return -1, err
 	}

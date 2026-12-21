@@ -1,9 +1,9 @@
-//! 업무 흐름은 tangobiz/tango/bizdemo/Policy.tango.md에 선언한다.
+//! 업무 흐름은 tangbiz/tangdown/bizdemo/Policy.tangdown.md에 선언한다.
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use toulmin::{Func, FuncEntry, Registry};
+use tangine::{Func, FuncEntry, Registry};
 
 mod header_spec;
 mod header_spec_name;
@@ -40,7 +40,7 @@ pub use rule_is_rate_limited::is_rate_limited;
 #[cfg(test)]
 mod tests;
 
-/// TANGO 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). 기준 입력 header, role, list는
+/// TANGDOWN 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). 기준 입력 header, role, list는
 /// 형 있는 Spec [`HeaderSpec`], [`RoleSpec`], [`IPListSpec`]으로도 받는다. [`is_owner`]와
 /// [`is_in_role`]이 견주는 ID·역할은 문자열이나 수이고 값으로 같다(`5i64` = `"5"` = JSON 수 5).
 pub static FUNCS: LazyLock<Registry> = LazyLock::new(|| {

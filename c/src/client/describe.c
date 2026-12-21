@@ -35,7 +35,7 @@ static bool valid_utf8(const unsigned char *s, size_t n) {
     return true;
 }
 
-size_t tangostd__client_truncate_utf8(const char *s, size_t n, size_t max) {
+size_t tangstd__client_truncate_utf8(const char *s, size_t n, size_t max) {
     if (n <= max) return n;
     n = max;
     while (n > 0 && !valid_utf8((const unsigned char *)s, n)) n--;
@@ -72,30 +72,30 @@ static void trim_space(const char *s, size_t n, size_t *start, size_t *end) {
 }
 
 /* OptArg[string]: 없으면 "". 성공 시 *out에 NUL 종료 복사본(호출자 free), *len에 길이. */
-static toulmin_error *opt_string(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs, const char *name,
+static tangine_error *opt_string(tangine_context *ctx, tangine_spec *const *specs, size_t n_specs, const char *name,
                                  char **out, size_t *len) {
     *out = NULL;
     *len = 0;
-    toulmin_value *v = NULL;
-    toulmin_error *err = toulmin_opt_arg(ctx, specs, n_specs, name, TOULMIN_VALUE_STRING, &v);
+    tangine_value *v = NULL;
+    tangine_error *err = tangine_opt_arg(ctx, specs, n_specs, name, TANGINE_VALUE_STRING, &v);
     if (err) return err;
-    const char *s = v ? toulmin_value_as_string(v, len) : "";
+    const char *s = v ? tangine_value_as_string(v, len) : "";
     *out = malloc(*len + 1);
     if (*out) {
         memcpy(*out, s, *len);
         (*out)[*len] = '\0';
     }
-    toulmin_value_release(v);
-    return *out ? NULL : toulmin_errorf("out of memory");
+    tangine_value_release(v);
+    return *out ? NULL : tangine_errorf("out of memory");
 }
 
 /* Describe: ip·user-agent를 잘라 다듬고 브라우저·OS·기기 종류를 알아내 info 맵으로 쓴다. */
-toulmin_error *tangostd_client_describe(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+tangine_error *tangstd_client_describe(tangine_context *ctx, tangine_spec *const *specs, size_t n_specs,
                                         void *user_data) {
     (void)user_data;
     char *ip = NULL, *ua = NULL;
     size_t ip_n, ua_n;
-    toulmin_error *err = opt_string(ctx, specs, n_specs, "ip", &ip, &ip_n);
+    tangine_error *err = opt_string(ctx, specs, n_specs, "ip", &ip, &ip_n);
     if (!err) err = opt_string(ctx, specs, n_specs, "user-agent", &ua, &ua_n);
     if (err) {
         free(ip);
@@ -104,23 +104,23 @@ toulmin_error *tangostd_client_describe(toulmin_context *ctx, toulmin_spec *cons
     size_t a, b;
     trim_space(ua, ua_n, &a, &b);
     memmove(ua, ua + a, b - a);
-    ua_n = tangostd__client_truncate_utf8(ua, b - a, 512);
+    ua_n = tangstd__client_truncate_utf8(ua, b - a, 512);
     ua[ua_n] = '\0';
-    ip_n = tangostd__client_truncate_utf8(ip, ip_n, 45);
-    const char *os = tangostd__client_os_of(ua);
+    ip_n = tangstd__client_truncate_utf8(ip, ip_n, 45);
+    const char *os = tangstd__client_os_of(ua);
 
-    toulmin_value *info = toulmin_value_map();
-    bool ok = info && toulmin_value_map_set(info, "ip", toulmin_value_string_n(ip, ip_n)) == TOULMIN_OK &&
-              toulmin_value_map_set(info, "user-agent", toulmin_value_string_n(ua, ua_n)) == TOULMIN_OK &&
-              toulmin_value_map_set(info, "browser", toulmin_value_string(tangostd__client_browser_of(ua))) == TOULMIN_OK &&
-              toulmin_value_map_set(info, "os", toulmin_value_string(os)) == TOULMIN_OK &&
-              toulmin_value_map_set(info, "device-type", toulmin_value_string(tangostd__client_device_of(ua, os))) ==
-                  TOULMIN_OK;
+    tangine_value *info = tangine_value_map();
+    bool ok = info && tangine_value_map_set(info, "ip", tangine_value_string_n(ip, ip_n)) == TANGINE_OK &&
+              tangine_value_map_set(info, "user-agent", tangine_value_string_n(ua, ua_n)) == TANGINE_OK &&
+              tangine_value_map_set(info, "browser", tangine_value_string(tangstd__client_browser_of(ua))) == TANGINE_OK &&
+              tangine_value_map_set(info, "os", tangine_value_string(os)) == TANGINE_OK &&
+              tangine_value_map_set(info, "device-type", tangine_value_string(tangstd__client_device_of(ua, os))) ==
+                  TANGINE_OK;
     free(ip);
     free(ua);
     if (!ok) {
-        toulmin_value_release(info);
-        return toulmin_errorf("out of memory");
+        tangine_value_release(info);
+        return tangine_errorf("out of memory");
     }
-    return toulmin_specs_set(ctx, specs, n_specs, "info", info);
+    return tangine_specs_set(ctx, specs, n_specs, "info", info);
 }

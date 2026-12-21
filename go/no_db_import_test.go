@@ -1,6 +1,6 @@
 //ff:func feature=rules type=rule control=iteration dimension=1
 //ff:what TestNoDBImport — 어떤 패키지도(시험 파일 제외) 직접 또는 저장소 안 패키지를 거쳐 SQL DB 접근 패키지를 import 하지 않는다
-package tangostd
+package tangstd
 
 import (
 	"slices"
@@ -8,11 +8,11 @@ import (
 	"testing"
 )
 
-// TestNoDBImport enforces the README rule "tangostd does not access a
+// TestNoDBImport enforces the README rule "tangstd does not access a
 // database": no non-test file of any package imports database/sql, pgx
 // (except the pgx/v5/pgtype value types) or lib/pq, directly or through
 // another in-repo package. DB access belongs to yongol models called by
-// TANGO documents.
+// TANGDOWN documents.
 func TestNoDBImport(t *testing.T) {
 	cases := map[string]bool{
 		"database/sql":                            true,

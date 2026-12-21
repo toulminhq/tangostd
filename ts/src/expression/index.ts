@@ -1,4 +1,4 @@
-import { InSpec, newContext, arg, FuncKind, specsGet, type Context, type Registry, type Specs } from "toulmin";
+import { InSpec, newContext, arg, FuncKind, specsGet, type Context, type Registry, type Specs } from "tangine";
 import { decide, judge } from "./judge.js";
 
 export function IsEmpty(ctx: Context, specs: Specs): [number, unknown] {
@@ -152,7 +152,7 @@ export async function Each(ctx: Context, specs: Specs): Promise<void> {
 
 const rule = FuncKind.Rule;
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   Each: { fn: Each, kind: FuncKind.Do, usage: `
 in:

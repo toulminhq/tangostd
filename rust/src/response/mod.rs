@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use toulmin::{Func, FuncEntry, Registry};
+use tangine::{Func, FuncEntry, Registry};
 
 mod add_cookie;
 mod clear_cookie;
@@ -47,7 +47,7 @@ pub use value::{Cookie, SameSite, Value};
 #[cfg(test)]
 mod tests;
 
-/// TANGO 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). JSON은 아무 입력 이름이나
+/// TANGDOWN 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). JSON은 아무 입력 이름이나
 /// 받는다(`in:` 와일드카드): 그 입력들이 응답 필드다.
 pub static FUNCS: LazyLock<Registry> = LazyLock::new(|| {
     Registry(BTreeMap::from([

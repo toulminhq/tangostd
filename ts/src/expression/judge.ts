@@ -1,4 +1,4 @@
-import { optArg, specsGet, type Context, type Fact, type Specs } from "toulmin";
+import { optArg, specsGet, type Context, type Fact, type Specs } from "tangine";
 import { goSprint } from "../internal/go-fmt.js";
 import { compare } from "./compare.js";
 

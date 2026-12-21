@@ -1,5 +1,5 @@
 import { createTransport } from "nodemailer";
-import { specsSet, arg, FuncKind, optArg, type Context, type Registry, type Specs } from "toulmin";
+import { specsSet, arg, FuncKind, optArg, type Context, type Registry, type Specs } from "tangine";
 import { tInt64, tString } from "../internal/check.js";
 import { bEncode } from "./b-encode.js";
 
@@ -119,7 +119,7 @@ export async function SendSecurityNotice(ctx: Context, specs: Specs): Promise<vo
   await notice(ctx, specs, false);
 }
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   SendSecurityNotice: { fn: SendSecurityNotice, kind: FuncKind.Do, usage: `
 in:

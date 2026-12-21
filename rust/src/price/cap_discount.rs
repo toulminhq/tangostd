@@ -1,6 +1,6 @@
 use std::error::Error;
 use std::rc::Rc;
-use toulmin::{specs_set, Context, Spec};
+use tangine::{specs_set, Context, Spec};
 
 pub fn cap_discount(ctx: &dyn Context, specs: &[Rc<dyn Spec>]) -> Result<(), Box<dyn Error>> {
     use super::num_arg::num_arg;

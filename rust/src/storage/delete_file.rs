@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, opt_arg, Context, Spec};
+use tangine::{arg, opt_arg, Context, Spec};
 
 use super::is_not_found::is_not_found;
 use super::new_s3_client::new_s3_client;

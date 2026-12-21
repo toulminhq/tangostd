@@ -2,7 +2,7 @@ use std::error::Error;
 use std::path::Path;
 use std::rc::Rc;
 
-use toulmin::{specs_get, Context, Spec};
+use tangine::{specs_get, Context, Spec};
 
 use super::content_type_of::content_type_of;
 use super::has_dot_dot::has_dot_dot;

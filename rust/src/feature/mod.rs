@@ -1,9 +1,9 @@
-//! 업무 흐름은 tangobiz/tango/bizdemo/Feature.tango.md에 선언한다.
+//! 업무 흐름은 tangbiz/tangdown/bizdemo/Feature.tangdown.md에 선언한다.
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use toulmin::{Func, FuncEntry, Registry};
+use tangine::{Func, FuncEntry, Registry};
 
 mod arg_num;
 mod attribute_spec;
@@ -35,7 +35,7 @@ pub use rule_is_user_in_percentage::is_user_in_percentage;
 #[cfg(test)]
 mod tests;
 
-/// TANGO 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). 기준 입력(region, key/value,
+/// TANGDOWN 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). 기준 입력(region, key/value,
 /// percentage)은 `RegionSpec`·`AttributeSpec`·`PercentageSpec`으로도 받는다.
 pub static FUNCS: LazyLock<Registry> = LazyLock::new(|| {
     Registry(BTreeMap::from([

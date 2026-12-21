@@ -2,11 +2,11 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{Context, Spec};
+use tangine::{Context, Spec};
 
 use super::judge::judge;
 
-/// tango의 not "is less than"(보다 작지 않으면, Go `IsNotLessThan`): `is_less_than`의 반대라
+/// tangdown의 not "is less than"(보다 작지 않으면, Go `IsNotLessThan`): `is_less_than`의 반대라
 /// 없거나 수가 아닌 쪽이 있으면 +1.
 pub fn is_not_less_than(
     ctx: &dyn Context,

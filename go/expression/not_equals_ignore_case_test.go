@@ -5,25 +5,25 @@ package expression
 import (
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 func TestNotEqualsIgnoreCase(t *testing.T) {
-	ctx := toulmin.NewContext()
-	in := func(name string, v any) toulmin.InSpec { return toulmin.InSpec{Name: name, Value: v} }
+	ctx := tangine.NewContext()
+	in := func(name string, v any) tangine.InSpec { return tangine.InSpec{Name: name, Value: v} }
 	cases := []struct {
 		name    string
-		backing toulmin.Backing
+		backing tangine.Backing
 		want    float64
 	}{
-		{"different case is equal", toulmin.Backing{in("value", "A@B.C"), in("target", "a@b.c")}, -1},
-		{"different text", toulmin.Backing{in("value", "a@b.c"), in("target", "x@b.c")}, 1},
-		{"missing value", toulmin.Backing{in("target", "a")}, 1},
+		{"different case is equal", tangine.Backing{in("value", "A@B.C"), in("target", "a@b.c")}, -1},
+		{"different text", tangine.Backing{in("value", "a@b.c"), in("target", "x@b.c")}, 1},
+		{"missing value", tangine.Backing{in("target", "a")}, 1},
 	}
 	for _, c := range cases {
 		v, ev := NotEqualsIgnoreCase(ctx, c.backing)
-		fact, isFact := ev.(toulmin.Fact)
-		if v != c.want || !isFact || fact.Expected != "equals ignoring case "+c.backing[len(c.backing)-1].(toulmin.InSpec).Value.(string) {
+		fact, isFact := ev.(tangine.Fact)
+		if v != c.want || !isFact || fact.Expected != "equals ignoring case "+c.backing[len(c.backing)-1].(tangine.InSpec).Value.(string) {
 			t.Errorf("%s: got %v, %v; want %v", c.name, v, ev, c.want)
 		}
 	}

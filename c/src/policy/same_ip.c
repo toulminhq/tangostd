@@ -49,7 +49,7 @@ static void unmap(ip_addr *a) {
     a->zone_len = 0;
 }
 
-bool tangostd__policy_same_ip(const char *a, const char *b) {
+bool tangstd__policy_same_ip(const char *a, const char *b) {
     if (!a || !b || a[0] == '\0' || b[0] == '\0') return false;
     ip_addr pa, pb;
     if (!parse_addr(a, &pa) || !parse_addr(b, &pb)) return strcmp(a, b) == 0;

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { newContext, registryCheck, InSpec, OutSpec, type Specs } from "toulmin";
+import { newContext, registryCheck, InSpec, OutSpec, type Specs } from "tangine";
 import { Delete, Funcs, Get, Set, init, newMemorySession, type SessionModel } from "../../src/session/index.js";
 import { requireModel } from "../../src/session/model.js";
 

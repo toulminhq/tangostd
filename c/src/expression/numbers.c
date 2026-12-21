@@ -93,18 +93,18 @@ static bool parse_finite(const char *s, size_t n, double *out) {
     return ok;
 }
 
-bool tangostd__expression_numbers(const toulmin_value *lhs, const toulmin_value *rhs, double *fv, double *tv) {
+bool tangstd__expression_numbers(const tangine_value *lhs, const tangine_value *rhs, double *fv, double *tv) {
     *fv = 0;
     *tv = 0;
-    tangostd__buf a = {0}, b = {0};
-    tangostd__fmt_v(&a, lhs);
-    tangostd__fmt_v(&b, rhs);
+    tangstd__buf a = {0}, b = {0};
+    tangstd__fmt_v(&a, lhs);
+    tangstd__fmt_v(&b, rhs);
     double x = 0, y = 0;
     bool ok = !a.failed && !b.failed &&
               parse_finite(a.data ? a.data : "", a.len, &x) &&
               parse_finite(b.data ? b.data : "", b.len, &y);
-    tangostd__buf_free(&a);
-    tangostd__buf_free(&b);
+    tangstd__buf_free(&a);
+    tangstd__buf_free(&b);
     if (!ok) return false;
     *fv = x;
     *tv = y;

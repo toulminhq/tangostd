@@ -1,5 +1,5 @@
 # Security policy
 
-Report suspected vulnerabilities in tangostd through [GitHub private vulnerability reporting](https://github.com/toulminhq/tangostd/security/advisories/new). Please keep sensitive details out of public issues.
+Report suspected vulnerabilities in tangstd through [GitHub private vulnerability reporting](https://github.com/tangine/tangstd/security/advisories/new). Please keep sensitive details out of public issues.
 
 Include the affected version or commit, language and runtime, observed impact, and a minimal example with synthetic data. Omit credentials, private documents, and personal information.

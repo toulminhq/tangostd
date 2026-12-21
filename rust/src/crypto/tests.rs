@@ -7,7 +7,7 @@ use aes_gcm::{Aes256Gcm, KeyInit};
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use totp_rs::{Builder, Secret};
-use toulmin::{MapContext, OutSpec, Spec};
+use tangine::{MapContext, OutSpec, Spec};
 
 use super::*;
 use crate::internal::testutil::{at, get, lit, out};

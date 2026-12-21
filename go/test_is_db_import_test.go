@@ -1,6 +1,6 @@
 //ff:func feature=rules type=rule control=iteration dimension=1
 //ff:what isDBImport — import 경로가 SQL DB 접근 패키지인지 (database/sql·pgx·lib/pq, pgx/v5/pgtype 은 값 변환이라 허용)
-package tangostd
+package tangstd
 
 import "strings"
 

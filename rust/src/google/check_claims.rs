@@ -3,7 +3,7 @@ use std::error::Error;
 use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use toulmin::{Context, EvalOption, MapContext};
+use tangine::{Context, EvalOption, MapContext};
 
 use super::claim::claim;
 use super::claims_graph::CLAIMS_GRAPH;

@@ -27,30 +27,30 @@ static int shortest_digits(double f, char digits[32], int *dp) {
     return n;
 }
 
-static void put_e(tangostd__buf *b, const char *d, int nd, int dp) {
-    tangostd__buf_putc(b, d[0]);
-    if (nd > 1) { tangostd__buf_putc(b, '.'); tangostd__buf_putn(b, d + 1, (size_t)nd - 1); }
+static void put_e(tangstd__buf *b, const char *d, int nd, int dp) {
+    tangstd__buf_putc(b, d[0]);
+    if (nd > 1) { tangstd__buf_putc(b, '.'); tangstd__buf_putn(b, d + 1, (size_t)nd - 1); }
     int e = dp - 1;
-    tangostd__buf_printf(b, "e%c%02d", e < 0 ? '-' : '+', e < 0 ? -e : e);
+    tangstd__buf_printf(b, "e%c%02d", e < 0 ? '-' : '+', e < 0 ? -e : e);
 }
 
-static void put_f(tangostd__buf *b, const char *d, int nd, int dp) {
+static void put_f(tangstd__buf *b, const char *d, int nd, int dp) {
     if (dp <= 0) {
-        tangostd__buf_putc(b, '0');
-        tangostd__buf_putc(b, '.');
-        for (int i = 0; i < -dp; i++) tangostd__buf_putc(b, '0');
-        tangostd__buf_putn(b, d, (size_t)nd);
+        tangstd__buf_putc(b, '0');
+        tangstd__buf_putc(b, '.');
+        for (int i = 0; i < -dp; i++) tangstd__buf_putc(b, '0');
+        tangstd__buf_putn(b, d, (size_t)nd);
         return;
     }
-    for (int i = 0; i < dp; i++) tangostd__buf_putc(b, i < nd ? d[i] : '0');
-    if (nd > dp) { tangostd__buf_putc(b, '.'); tangostd__buf_putn(b, d + dp, (size_t)(nd - dp)); }
+    for (int i = 0; i < dp; i++) tangstd__buf_putc(b, i < nd ? d[i] : '0');
+    if (nd > dp) { tangstd__buf_putc(b, '.'); tangstd__buf_putn(b, d + dp, (size_t)(nd - dp)); }
 }
 
-void tangostd__fmt_float(tangostd__buf *b, double f, char fmt) {
-    if (isnan(f)) { tangostd__buf_puts(b, "NaN"); return; }
-    if (isinf(f)) { tangostd__buf_puts(b, f > 0 ? "+Inf" : "-Inf"); return; }
-    if (signbit(f)) { tangostd__buf_putc(b, '-'); f = -f; }
-    if (f == 0) { tangostd__buf_putc(b, '0'); return; }
+void tangstd__fmt_float(tangstd__buf *b, double f, char fmt) {
+    if (isnan(f)) { tangstd__buf_puts(b, "NaN"); return; }
+    if (isinf(f)) { tangstd__buf_puts(b, f > 0 ? "+Inf" : "-Inf"); return; }
+    if (signbit(f)) { tangstd__buf_putc(b, '-'); f = -f; }
+    if (f == 0) { tangstd__buf_putc(b, '0'); return; }
     char d[32];
     int dp;
     int nd = shortest_digits(f, d, &dp);
@@ -96,27 +96,27 @@ static void split_time(int64_t ns, int64_t *y, unsigned *mo, unsigned *d, int *h
     *frac = f;
 }
 
-static void put_frac(tangostd__buf *b, int64_t frac) {
+static void put_frac(tangstd__buf *b, int64_t frac) {
     if (!frac) return;
     char t[16];
     snprintf(t, sizeof t, "%09lld", (long long)frac);
     int n = 9;
     while (n > 0 && t[n - 1] == '0') n--;
-    tangostd__buf_putc(b, '.');
-    tangostd__buf_putn(b, t, (size_t)n);
+    tangstd__buf_putc(b, '.');
+    tangstd__buf_putn(b, t, (size_t)n);
 }
 
-static void fmt_time(tangostd__buf *b, int64_t ns, bool rfc) {
+static void fmt_time(tangstd__buf *b, int64_t ns, bool rfc) {
     int64_t y, frac;
     unsigned mo, d;
     int h, mi, s;
     split_time(ns, &y, &mo, &d, &h, &mi, &s, &frac);
-    tangostd__buf_printf(b, "%04lld-%02u-%02u%c%02d:%02d:%02d", (long long)y, mo, d, rfc ? 'T' : ' ', h, mi, s);
+    tangstd__buf_printf(b, "%04lld-%02u-%02u%c%02d:%02d:%02d", (long long)y, mo, d, rfc ? 'T' : ' ', h, mi, s);
     put_frac(b, frac);
-    tangostd__buf_puts(b, rfc ? "Z" : " +0000 UTC");
+    tangstd__buf_puts(b, rfc ? "Z" : " +0000 UTC");
 }
 
-void tangostd__fmt_rfc3339nano(tangostd__buf *b, int64_t unix_nano) { fmt_time(b, unix_nano, true); }
+void tangstd__fmt_rfc3339nano(tangstd__buf *b, int64_t unix_nano) { fmt_time(b, unix_nano, true); }
 
 static int digits_n(const char **p, int n) {
     int v = 0;
@@ -128,7 +128,7 @@ static int digits_n(const char **p, int n) {
     return v;
 }
 
-bool tangostd__parse_rfc3339(const char *s, int64_t *out) {
+bool tangstd__parse_rfc3339(const char *s, int64_t *out) {
     const char *p = s;
     int y = digits_n(&p, 4);
     if (y < 0 || *p++ != '-') return false;
@@ -171,10 +171,10 @@ bool tangostd__parse_rfc3339(const char *s, int64_t *out) {
     return true;
 }
 
-int64_t (*tangostd__now_hook)(void) = NULL;
+int64_t (*tangstd__now_hook)(void) = NULL;
 
-int64_t tangostd__now(void) {
-    if (tangostd__now_hook) return tangostd__now_hook();
+int64_t tangstd__now(void) {
+    if (tangstd__now_hook) return tangstd__now_hook();
     struct timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
     return (int64_t)ts.tv_sec * 1000000000 + ts.tv_nsec;
@@ -183,74 +183,74 @@ int64_t tangostd__now(void) {
 /* --- Go %v --- */
 static int cmp_key(const void *a, const void *b) { return strcmp(*(const char *const *)a, *(const char *const *)b); }
 
-void tangostd__fmt_v(tangostd__buf *b, const toulmin_value *v) {
+void tangstd__fmt_v(tangstd__buf *b, const tangine_value *v) {
     size_t n = 0;
-    switch (toulmin_value_kind_of(v)) {
-    case TOULMIN_VALUE_NIL: tangostd__buf_puts(b, "<nil>"); break;
-    case TOULMIN_VALUE_BOOL: tangostd__buf_puts(b, toulmin_value_as_bool(v) ? "true" : "false"); break;
-    case TOULMIN_VALUE_INT: tangostd__buf_printf(b, "%lld", (long long)toulmin_value_as_int(v)); break;
-    case TOULMIN_VALUE_FLOAT: tangostd__fmt_float(b, toulmin_value_as_float(v), 'g'); break;
-    case TOULMIN_VALUE_STRING: {
-        const char *s = toulmin_value_as_string(v, &n);
-        tangostd__buf_putn(b, s, n);
+    switch (tangine_value_kind_of(v)) {
+    case TANGINE_VALUE_NIL: tangstd__buf_puts(b, "<nil>"); break;
+    case TANGINE_VALUE_BOOL: tangstd__buf_puts(b, tangine_value_as_bool(v) ? "true" : "false"); break;
+    case TANGINE_VALUE_INT: tangstd__buf_printf(b, "%lld", (long long)tangine_value_as_int(v)); break;
+    case TANGINE_VALUE_FLOAT: tangstd__fmt_float(b, tangine_value_as_float(v), 'g'); break;
+    case TANGINE_VALUE_STRING: {
+        const char *s = tangine_value_as_string(v, &n);
+        tangstd__buf_putn(b, s, n);
         break;
     }
-    case TOULMIN_VALUE_BYTES: {
-        const unsigned char *p = toulmin_value_as_bytes(v, &n);
-        tangostd__buf_putc(b, '[');
-        for (size_t i = 0; i < n; i++) tangostd__buf_printf(b, i ? " %u" : "%u", p[i]);
-        tangostd__buf_putc(b, ']');
+    case TANGINE_VALUE_BYTES: {
+        const unsigned char *p = tangine_value_as_bytes(v, &n);
+        tangstd__buf_putc(b, '[');
+        for (size_t i = 0; i < n; i++) tangstd__buf_printf(b, i ? " %u" : "%u", p[i]);
+        tangstd__buf_putc(b, ']');
         break;
     }
-    case TOULMIN_VALUE_TIME: fmt_time(b, toulmin_value_as_time(v), false); break;
-    case TOULMIN_VALUE_LIST:
-        tangostd__buf_putc(b, '[');
-        for (size_t i = 0; i < toulmin_value_len(v); i++) {
-            if (i) tangostd__buf_putc(b, ' ');
-            tangostd__fmt_v(b, toulmin_value_list_at(v, i));
+    case TANGINE_VALUE_TIME: fmt_time(b, tangine_value_as_time(v), false); break;
+    case TANGINE_VALUE_LIST:
+        tangstd__buf_putc(b, '[');
+        for (size_t i = 0; i < tangine_value_len(v); i++) {
+            if (i) tangstd__buf_putc(b, ' ');
+            tangstd__fmt_v(b, tangine_value_list_at(v, i));
         }
-        tangostd__buf_putc(b, ']');
+        tangstd__buf_putc(b, ']');
         break;
-    case TOULMIN_VALUE_MAP: {
-        n = toulmin_value_len(v);
+    case TANGINE_VALUE_MAP: {
+        n = tangine_value_len(v);
         const char **keys = n ? malloc(n * sizeof *keys) : NULL;
         if (n && !keys) { b->failed = true; break; }
-        for (size_t i = 0; i < n; i++) keys[i] = toulmin_value_map_key_at(v, i);
+        for (size_t i = 0; i < n; i++) keys[i] = tangine_value_map_key_at(v, i);
         if (n) qsort(keys, n, sizeof *keys, cmp_key);
-        tangostd__buf_puts(b, "map[");
+        tangstd__buf_puts(b, "map[");
         for (size_t i = 0; i < n; i++) {
-            toulmin_value *e = NULL;
-            toulmin_value_map_get(v, keys[i], &e);
-            if (i) tangostd__buf_putc(b, ' ');
-            tangostd__buf_puts(b, keys[i]);
-            tangostd__buf_putc(b, ':');
-            tangostd__fmt_v(b, e);
+            tangine_value *e = NULL;
+            tangine_value_map_get(v, keys[i], &e);
+            if (i) tangstd__buf_putc(b, ' ');
+            tangstd__buf_puts(b, keys[i]);
+            tangstd__buf_putc(b, ':');
+            tangstd__fmt_v(b, e);
         }
-        tangostd__buf_putc(b, ']');
+        tangstd__buf_putc(b, ']');
         free(keys);
         break;
     }
-    case TOULMIN_VALUE_REF: {
-        const char *const *path = toulmin_value_ref_path(v, &n);
-        tangostd__buf_puts(b, "{[");
+    case TANGINE_VALUE_REF: {
+        const char *const *path = tangine_value_ref_path(v, &n);
+        tangstd__buf_puts(b, "{[");
         for (size_t i = 0; i < n; i++) {
-            if (i) tangostd__buf_putc(b, ' ');
-            tangostd__buf_puts(b, path[i]);
+            if (i) tangstd__buf_putc(b, ' ');
+            tangstd__buf_puts(b, path[i]);
         }
-        tangostd__buf_puts(b, "]}");
+        tangstd__buf_puts(b, "]}");
         break;
     }
-    case TOULMIN_VALUE_ERROR: tangostd__buf_puts(b, toulmin_error_message(toulmin_value_as_error(v))); break;
+    case TANGINE_VALUE_ERROR: tangstd__buf_puts(b, tangine_error_message(tangine_value_as_error(v))); break;
     default:
         /* 그 밖의 Go 형(PTR): 구조체 내용을 알 수 없으므로 "&<형 태그>"로 쓴다 */
-        tangostd__buf_putc(b, '&');
-        tangostd__buf_puts(b, toulmin_value_type_name(v));
+        tangstd__buf_putc(b, '&');
+        tangstd__buf_puts(b, tangine_value_type_name(v));
         break;
     }
 }
 
-char *tangostd__sprint_v(const toulmin_value *v) {
-    tangostd__buf b = {0};
-    tangostd__fmt_v(&b, v);
-    return tangostd__buf_take(&b);
+char *tangstd__sprint_v(const tangine_value *v) {
+    tangstd__buf b = {0};
+    tangstd__fmt_v(&b, v);
+    return tangstd__buf_take(&b);
 }

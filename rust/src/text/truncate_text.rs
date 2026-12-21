@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, opt_arg, specs_set, Context, Spec};
+use tangine::{arg, opt_arg, specs_set, Context, Spec};
 
 /// text, max-length(글자 수), 선택 suffix(기본 "...")를 읽어 truncated를 쓴다
 /// (Go `TruncateText`). max-length 글자 이하면 그대로, 넘으면 max-length 글자로 자르고

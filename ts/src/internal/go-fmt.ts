@@ -1,5 +1,5 @@
 // goSprint renders a value the way Go's fmt.Sprintf("%v", v) does for the
-// values a TANGO document can carry. Internal: not exported.
+// values a TANGDOWN document can carry. Internal: not exported.
 import { isPlainObject } from "./check.js";
 
 function pad(n: number, w = 2): string {

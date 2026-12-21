@@ -5,20 +5,20 @@ package expression
 import (
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 func TestCountExceedsGraph(t *testing.T) {
-	g := toulmin.NewGraph("limit")
-	anyItem := toulmin.InSpec{Name: "max", Value: int64(0)}
-	over := g.Rule(CountExceeds).With(toulmin.InSpec{Name: "value", Path: []string{"files"}}).
-		With(toulmin.InSpec{Name: "max", Value: int64(1)})
-	waived := g.Counter(CountExceeds).With(toulmin.InSpec{Name: "value", Path: []string{"waivers"}}).With(anyItem)
-	invalid := g.Except(CountExceeds).With(toulmin.InSpec{Name: "value", Path: []string{"errors"}}).With(anyItem)
+	g := tangine.NewGraph("limit")
+	anyItem := tangine.InSpec{Name: "max", Value: int64(0)}
+	over := g.Rule(CountExceeds).With(tangine.InSpec{Name: "value", Path: []string{"files"}}).
+		With(tangine.InSpec{Name: "max", Value: int64(1)})
+	waived := g.Counter(CountExceeds).With(tangine.InSpec{Name: "value", Path: []string{"waivers"}}).With(anyItem)
+	invalid := g.Except(CountExceeds).With(tangine.InSpec{Name: "value", Path: []string{"errors"}}).With(anyItem)
 	waived.Attacks(over)
 	invalid.Attacks(over)
 
-	ctx := toulmin.NewContext()
+	ctx := tangine.NewContext()
 	ctx.Set("files", []string{"a", "b"})
 	for _, tc := range []struct {
 		waivers, errors []string

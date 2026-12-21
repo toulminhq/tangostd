@@ -1,4 +1,4 @@
-import type { Registry } from "toulmin";
+import type { Registry } from "tangine";
 
 /** get returns the environment variable value for key, or "" when unset. */
 export function get(key: string): string {
@@ -15,6 +15,6 @@ export function mustGet(key: string): string {
 /**
  * Funcs is empty: get and mustGet read process environment variables for
  * hand-written boot code. Infrastructure settings are not workflow inputs,
- * so they are not exposed to TANGO documents.
+ * so they are not exposed to TANGDOWN documents.
  */
 export const Funcs: Registry = {};

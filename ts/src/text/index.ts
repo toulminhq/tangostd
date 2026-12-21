@@ -1,4 +1,4 @@
-import { arg, FuncKind, optArg, specsSet, type Context, type Registry, type Specs } from "toulmin";
+import { arg, FuncKind, optArg, specsSet, type Context, type Registry, type Specs } from "tangine";
 import slugify from "slugify";
 import sanitizeHtml from "sanitize-html";
 import { tInt64, tString } from "../internal/check.js";
@@ -42,7 +42,7 @@ export function TruncateText(ctx: Context, specs: Specs): void {
   specsSet(specs, ctx, "truncated", runes.slice(0, maxLength).join("") + suffix);
 }
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   GenerateSlug: { fn: GenerateSlug, kind: FuncKind.Do, usage: `
 in:

@@ -1,4 +1,4 @@
-import { arg, findSpec, type Context, type Specs, type TypeCheck } from "toulmin";
+import { arg, findSpec, type Context, type Specs, type TypeCheck } from "tangine";
 import { formatFloat } from "../internal/go-fmt.js";
 import { DiscountSpec } from "./specs.js";
 

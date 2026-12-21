@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 /// 맵을 복사해 DDL `-- @sensitive` 열 이름으로 넓힌다.
 ///
 /// 키는 모두 소문자다. `replace_attr`은 들어온 키를 소문자로 바꿔 찾는다. 각 키는 snake_case로,
-/// TANGO가 그렇게 부르는 것은 kebab-case로도 적는다(refresh-token, password-hash, secret-enc).
+/// TANGDOWN가 그렇게 부르는 것은 kebab-case로도 적는다(refresh-token, password-hash, secret-enc).
 pub static DEFAULT_KEYS: LazyLock<HashMap<String, bool>> = LazyLock::new(|| {
     [
         "password",
@@ -21,7 +21,7 @@ pub static DEFAULT_KEYS: LazyLock<HashMap<String, bool>> = LazyLock::new(|| {
         "credit_card",
         "cvv",
         "authorization",
-        // TANGO 입력·출력 이름은 kebab-case다.
+        // TANGDOWN 입력·출력 이름은 kebab-case다.
         "password-hash",
         "access-token",
         "refresh-token",

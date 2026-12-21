@@ -2,11 +2,11 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, Context, Spec};
+use tangine::{arg, Context, Spec};
 
 use crate::internal::{fmt_float, type_name};
 
-/// 필수 입력 `name`을 수로 읽는다(Go `numArg`). `f64`·`i64`(TANGO 리터럴)·`isize`(Go `int`)만
+/// 필수 입력 `name`을 수로 읽는다(Go `numArg`). `f64`·`i64`(TANGDOWN 리터럴)·`isize`(Go `int`)만
 /// 받고, nil·다른 형·NaN·±Inf는 오류다(NaN과의 비교는 늘 거짓이라 NaN 금액이 작은 금액으로
 /// 통과하지 않게 한다).
 pub(super) fn num_arg(

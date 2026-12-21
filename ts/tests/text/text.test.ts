@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { InSpec, OutSpec, newContext, registryCheck, type Specs } from "toulmin";
+import { InSpec, OutSpec, newContext, registryCheck, type Specs } from "tangine";
 import { Funcs, GenerateSlug, SanitizeHTML, TruncateText } from "../../src/text/index.js";
 
 describe("text", () => {

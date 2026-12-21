@@ -1,11 +1,11 @@
-import { FuncKind, type Registry } from "toulmin";
+import { FuncKind, type Registry } from "tangine";
 import { HasAttribute, IsBetaUser, IsInternalStaff, IsLegacyBrowser, IsRegion, IsUserInPercentage } from "./rules.js";
 
 export { HasAttribute, IsBetaUser, IsInternalStaff, IsLegacyBrowser, IsRegion, IsUserInPercentage } from "./rules.js";
 export { AttributeSpec, PercentageSpec, RegionSpec } from "./specs.js";
 
 /**
- * Funcs lists the functions TANGO documents may call from this package.
+ * Funcs lists the functions TANGDOWN documents may call from this package.
  * Criteria inputs (region, key/value, percentage) may also arrive as the typed
  * Specs RegionSpec, AttributeSpec and PercentageSpec.
  */

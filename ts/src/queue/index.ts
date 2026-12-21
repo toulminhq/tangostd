@@ -1,4 +1,4 @@
-import { arg, FuncKind, optArg, type Context, type Registry, type Specs } from "toulmin";
+import { arg, FuncKind, optArg, type Context, type Registry, type Specs } from "tangine";
 import { tInt64, tString } from "../internal/check.js";
 import { marshalJSON } from "../internal/cache-json.js";
 import {
@@ -139,7 +139,7 @@ export async function publishTx(tx: unknown, topic: string, payload: unknown, ..
 
 const txKey = Symbol("queue.tx");
 
-/** TxContext wraps a toulmin Context and carries a transaction for Publish. */
+/** TxContext wraps a tangine Context and carries a transaction for Publish. */
 class TxContext implements Context {
   readonly [txKey]: unknown;
   constructor(
@@ -202,7 +202,7 @@ export async function Publish(ctx: Context, specs: Specs): Promise<void> {
   await b.publish(topic, data, applyPublishOpts(opts));
 }
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   Publish: {
     fn: Publish,

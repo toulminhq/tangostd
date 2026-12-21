@@ -1,4 +1,4 @@
-// Ports of the Go root tests TestNoDBImport and TestNoDBContract: tangostd
+// Ports of the Go root tests TestNoDBImport and TestNoDBContract: tangstd
 // neither accesses a database nor takes an injected store that wraps one.
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
@@ -89,7 +89,7 @@ describe("no DB", () => {
     const cases: Record<string, boolean> = {
       pg: true, "pg/lib/client": true, "pg-pool": true, postgres: true, mysql2: true, "mysql2/promise": true,
       sqlite3: true, "better-sqlite3": true, "node:sqlite": true,
-      "pg-format": false, pgtype: false, "node:fs": false, toulmin: false,
+      "pg-format": false, pgtype: false, "node:fs": false, tangine: false,
     };
     for (const [p, want] of Object.entries(cases)) expect(isDBImport(p), p).toBe(want);
     const imports = repoImports();

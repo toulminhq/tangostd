@@ -2,11 +2,11 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{Context, Spec};
+use tangine::{Context, Spec};
 
 use super::judge::judge;
 
-/// tango의 not "is at most"(이하가 아니면, Go `IsNotAtMost`): `is_at_most`의 반대라 없거나
+/// tangdown의 not "is at most"(이하가 아니면, Go `IsNotAtMost`): `is_at_most`의 반대라 없거나
 /// 수가 아닌 쪽이 있으면 +1.
 pub fn is_not_at_most(
     ctx: &dyn Context,

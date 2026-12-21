@@ -1,4 +1,4 @@
-import { arg, findSpec, optArg, specsGet, type Context, type Specs } from "toulmin";
+import { arg, findSpec, optArg, specsGet, type Context, type Specs } from "tangine";
 import { tString, tStringArray } from "../internal/check.js";
 import { isNilValue, sameIP, scalarArg, tRateLimiter, tStringMap } from "./helpers.js";
 import { HeaderSpec, IPListSpec, RoleSpec } from "./specs.js";

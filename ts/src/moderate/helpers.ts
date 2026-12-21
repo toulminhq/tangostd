@@ -1,5 +1,5 @@
 // Package-internal helpers of moderate (not re-exported from index.ts).
-import { arg, specsGet, type Context, type Spec, type Specs, type TypeCheck } from "toulmin";
+import { arg, specsGet, type Context, type Spec, type Specs, type TypeCheck } from "tangine";
 import { tString } from "../internal/check.js";
 import { formatFloat } from "../internal/go-fmt.js";
 import { goTypeName } from "../internal/policy-go-type.js";

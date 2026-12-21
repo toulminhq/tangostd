@@ -1,4 +1,4 @@
-import { arg, findSpec, FuncKind, type Context, type Registry, type Specs } from "toulmin";
+import { arg, findSpec, FuncKind, type Context, type Registry, type Specs } from "tangine";
 import { tMap, tString } from "../internal/check.js";
 import { numArg } from "./num-arg.js";
 import { ApproverSpec, ThresholdSpec } from "./specs.js";
@@ -136,7 +136,7 @@ export function IsUrgent(ctx: Context, specs: Specs): [number, unknown] {
 const rule = FuncKind.Rule;
 
 /**
- * Funcs lists the functions TANGO documents may call from this package.
+ * Funcs lists the functions TANGDOWN documents may call from this package.
  * role and level are also taken from a typed ApproverSpec, max from a typed
  * ThresholdSpec, when one is attached.
  */

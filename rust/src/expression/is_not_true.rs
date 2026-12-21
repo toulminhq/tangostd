@@ -2,11 +2,11 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{specs_get, Context, Spec};
+use tangine::{specs_get, Context, Spec};
 
 use super::decide::decide;
 
-/// tango의 부정 bool 조건(`x` 이 아니고, Go `IsNotTrue`): not (`x` equals "true"). value의 `%v`
+/// tangdown의 부정 bool 조건(`x` 이 아니고, Go `IsNotTrue`): not (`x` equals "true"). value의 `%v`
 /// 꼴이 정확히 "true"가 아니면 +1이라 value가 없으면 +1.
 pub fn is_not_true(
     ctx: &dyn Context,

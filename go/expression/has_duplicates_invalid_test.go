@@ -3,18 +3,18 @@
 package expression
 
 import (
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 	"testing"
 )
 
 func TestHasDuplicatesInvalid(t *testing.T) {
-	ctx := toulmin.NewContext()
-	for _, backing := range []toulmin.Backing{
+	ctx := tangine.NewContext()
+	for _, backing := range []tangine.Backing{
 		nil,
-		{toulmin.InSpec{Name: "list", Value: "foo,foo"}},
-		{toulmin.InSpec{Name: "list", Value: []int{}}},
-		{toulmin.InSpec{Name: "list", Value: []any{"x", "x", nil}}},
-		{toulmin.InSpec{Name: "list", Value: []any{"1", int64(1)}}},
+		{tangine.InSpec{Name: "list", Value: "foo,foo"}},
+		{tangine.InSpec{Name: "list", Value: []int{}}},
+		{tangine.InSpec{Name: "list", Value: []any{"x", "x", nil}}},
+		{tangine.InSpec{Name: "list", Value: []any{"1", int64(1)}}},
 	} {
 		v, ev := HasDuplicates(ctx, backing)
 		if _, ok := ev.(error); v != -1 || !ok {

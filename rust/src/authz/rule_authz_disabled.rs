@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{Context, Spec};
+use tangine::{Context, Spec};
 
 /// 예외: 사실 `disabled`가 참이면(DISABLE_AUTHZ=1) 기본 거부를 막는다.
 pub(super) fn authz_disabled(

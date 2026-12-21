@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{specs_get, Context, Spec};
+use tangine::{specs_get, Context, Spec};
 
 use super::is_nil_value::is_nil_value;
 

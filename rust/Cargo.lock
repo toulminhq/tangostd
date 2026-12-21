@@ -2624,7 +2624,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "tangostd"
+name = "tangine"
+version = "1.0.0"
+dependencies = [
+ "yaml-rust2",
+]
+
+[[package]]
+name = "tangstd"
 version = "0.10.0"
 dependencies = [
  "aes-gcm",
@@ -2644,8 +2651,8 @@ dependencies = [
  "sha1",
  "sha2 0.11.3",
  "slug",
+ "tangine",
  "totp-rs",
- "toulmin",
  "ureq",
 ]
 
@@ -2787,13 +2794,6 @@ dependencies = [
  "sha1",
  "sha2 0.11.3",
  "zeroize",
-]
-
-[[package]]
-name = "toulmin"
-version = "1.0.0"
-dependencies = [
- "yaml-rust2",
 ]
 
 [[package]]

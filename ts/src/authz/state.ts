@@ -1,4 +1,4 @@
-import type { RuleFunc } from "toulmin";
+import type { RuleFunc } from "tangine";
 import type { OwnershipMapping } from "./ownership-mapping.js";
 
 /** Host policy and ownership metadata registered by init. */

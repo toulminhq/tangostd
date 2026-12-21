@@ -1,4 +1,4 @@
-import type { Spec } from "toulmin";
+import type { Spec } from "tangine";
 import { formatFloat } from "../internal/go-fmt.js";
 
 /**

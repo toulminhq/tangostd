@@ -2,7 +2,7 @@ use std::error::Error;
 use std::io::Read;
 use std::rc::Rc;
 
-use toulmin::{arg, specs_set, Context, Spec};
+use tangine::{arg, specs_set, Context, Spec};
 
 use super::require_model::require_model;
 use super::wrap_not_found::wrap_not_found;

@@ -4,7 +4,7 @@ package text
 
 import (
 	"github.com/gosimple/slug"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // @func generateSlug
@@ -12,8 +12,8 @@ import (
 //
 // GenerateSlug reads text and writes slug (lower case, hyphen separated,
 // transliterated by gosimple/slug).
-func GenerateSlug(ctx toulmin.Context, backing toulmin.Backing) error {
-	text, err := toulmin.Arg[string](ctx, backing, "text")
+func GenerateSlug(ctx tangine.Context, backing tangine.Backing) error {
+	text, err := tangine.Arg[string](ctx, backing, "text")
 	if err != nil {
 		return err
 	}

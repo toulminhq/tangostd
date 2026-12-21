@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import * as OTPAuth from "otpauth";
-import { arg, FuncKind, specsSet, type Context, type Registry, type Specs } from "toulmin";
+import { arg, FuncKind, specsSet, type Context, type Registry, type Specs } from "tangine";
 import { tString } from "../internal/check.js";
 import { decodeBase64Strict, decodeHexStrict, gcmNonceSize, gcmOpen, gcmSeal, checkAESKey } from "../internal/crypto-codec.js";
 import { base32NoPad, goEscapedPath, goPathEscapeQuery } from "../internal/mfa-url.js";
@@ -102,7 +102,7 @@ export function HashToken(ctx: Context, specs: Specs): void {
   specsSet(specs, ctx, "hash", createHash("sha256").update(token, "utf8").digest("hex"));
 }
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   Encrypt: {
     fn: Encrypt,

@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, Context, Spec};
+use tangine::{arg, Context, Spec};
 
 use super::arg_num::{arg_num, err_as_evidence};
 use super::hash_percentage::hash_percentage;

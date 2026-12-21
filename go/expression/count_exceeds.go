@@ -6,18 +6,18 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // CountExceeds reports whether value has more than max elements. Typed nil
 // maps and slices have zero elements. Invalid inputs return -1 with an error.
 // The witness records the count without exposing the collection's contents.
-func CountExceeds(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
-	value, err := toulmin.Arg[any](ctx, backing, "value")
+func CountExceeds(ctx tangine.Context, backing tangine.Backing) (float64, any) {
+	value, err := tangine.Arg[any](ctx, backing, "value")
 	if err != nil {
 		return -1, err
 	}
-	max, err := toulmin.Arg[int64](ctx, backing, "max")
+	max, err := tangine.Arg[int64](ctx, backing, "max")
 	if err != nil {
 		return -1, err
 	}
@@ -29,7 +29,7 @@ func CountExceeds(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
 	switch v.Kind() {
 	case reflect.Array, reflect.Slice, reflect.Map:
 		count := int64(v.Len())
-		fact := toulmin.Fact{Where: "value", Expected: fmt.Sprintf("count exceeds %d", max), Actual: count}
+		fact := tangine.Fact{Where: "value", Expected: fmt.Sprintf("count exceeds %d", max), Actual: count}
 		if count > max {
 			return 1, fact
 		}

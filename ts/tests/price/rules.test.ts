@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { newContext, registryCheck, OutSpec, InSpec, type Context, type Specs } from "toulmin";
+import { newContext, registryCheck, OutSpec, InSpec, type Context, type Specs } from "tangine";
 import {
   Funcs, CalculateDiscount, SumDiscounts, CapDiscount, HasCoupon, IsMemberLevel, HasActivePromotion, IsAlreadyDiscounted, IsBulkOrder,
   DiscountSpec, MemberSpec, BulkOrderSpec,

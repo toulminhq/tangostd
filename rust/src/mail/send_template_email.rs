@@ -3,7 +3,7 @@ use std::error::Error;
 use std::rc::Rc;
 
 use serde_json::Value;
-use toulmin::{arg, specs_get, Context, Spec};
+use tangine::{arg, specs_get, Context, Spec};
 
 use super::b_encode::b_encode;
 use super::render_body::render;

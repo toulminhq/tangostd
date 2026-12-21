@@ -7,10 +7,10 @@
 static const char STD[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 static const char URL[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
-char *tangostd__base64_encode(const void *p, size_t n, tangostd__b64 enc) {
+char *tangstd__base64_encode(const void *p, size_t n, tangstd__b64 enc) {
     const unsigned char *s = p;
-    const char *a = (enc == TANGOSTD__B64_URL || enc == TANGOSTD__B64_RAW_URL) ? URL : STD;
-    bool pad = enc == TANGOSTD__B64_STD || enc == TANGOSTD__B64_URL;
+    const char *a = (enc == TANGSTD__B64_URL || enc == TANGSTD__B64_RAW_URL) ? URL : STD;
+    bool pad = enc == TANGSTD__B64_STD || enc == TANGSTD__B64_URL;
     char *out = malloc((n + 2) / 3 * 4 + 1);
     if (!out) return NULL;
     size_t o = 0, i = 0;
@@ -31,9 +31,9 @@ char *tangostd__base64_encode(const void *p, size_t n, tangostd__b64 enc) {
     return out;
 }
 
-unsigned char *tangostd__base64_decode(const char *s, size_t n, tangostd__b64 enc, size_t *out_n) {
-    const char *a = (enc == TANGOSTD__B64_URL || enc == TANGOSTD__B64_RAW_URL) ? URL : STD;
-    bool pad = enc == TANGOSTD__B64_STD || enc == TANGOSTD__B64_URL;
+unsigned char *tangstd__base64_decode(const char *s, size_t n, tangstd__b64 enc, size_t *out_n) {
+    const char *a = (enc == TANGSTD__B64_URL || enc == TANGSTD__B64_RAW_URL) ? URL : STD;
+    bool pad = enc == TANGSTD__B64_STD || enc == TANGSTD__B64_URL;
     /* Go는 \r \n을 건너뛴다 */
     char *c = malloc(n + 1);
     if (!c) return NULL;
@@ -67,7 +67,7 @@ unsigned char *tangostd__base64_decode(const char *s, size_t n, tangostd__b64 en
     return out;
 }
 
-char *tangostd__hex_encode(const void *p, size_t n) {
+char *tangstd__hex_encode(const void *p, size_t n) {
     static const char hex[] = "0123456789abcdef";
     const unsigned char *s = p;
     char *out = malloc(n * 2 + 1);

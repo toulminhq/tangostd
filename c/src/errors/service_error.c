@@ -1,25 +1,25 @@
 #define _POSIX_C_SOURCE 200809L
-#include <tangostd/errors.h>
+#include <tangstd/errors.h>
 
 #include <stdlib.h>
 #include <string.h>
 
-static void service_error_destroy(toulmin_error *self) {
-    tangostd_service_error *se = (tangostd_service_error *)self;
+static void service_error_destroy(tangine_error *self) {
+    tangstd_service_error *se = (tangstd_service_error *)self;
     free(se->code);
-    toulmin_value_release(se->details);
+    tangine_value_release(se->details);
 }
 
-tangostd_service_error *tangostd_errors_wrap(int status, const char *code, const char *message, toulmin_error *cause) {
-    tangostd_service_error *se = calloc(1, sizeof *se);
+tangstd_service_error *tangstd_errors_wrap(int status, const char *code, const char *message, tangine_error *cause) {
+    tangstd_service_error *se = calloc(1, sizeof *se);
     char *c = strdup(code ? code : "");
     char *m = strdup(message ? message : "");
     if (!se || !c || !m) {
         free(se); free(c); free(m);
-        toulmin_error_free(cause);
+        tangine_error_free(cause);
         return NULL;
     }
-    se->base.type = TANGOSTD_SERVICE_ERROR_TYPE;
+    se->base.type = TANGSTD_SERVICE_ERROR_TYPE;
     se->base.message = m;
     se->base.cause = cause;
     se->base.destroy = service_error_destroy;
@@ -28,20 +28,20 @@ tangostd_service_error *tangostd_errors_wrap(int status, const char *code, const
     return se;
 }
 
-tangostd_service_error *tangostd_errors_new(int status, const char *code, const char *message) {
-    return tangostd_errors_wrap(status, code, message, NULL);
+tangstd_service_error *tangstd_errors_new(int status, const char *code, const char *message) {
+    return tangstd_errors_wrap(status, code, message, NULL);
 }
 
-tangostd_service_error *tangostd_errors_with_details(tangostd_service_error *err, toulmin_value *details) {
+tangstd_service_error *tangstd_errors_with_details(tangstd_service_error *err, tangine_value *details) {
     if (!err) {
-        toulmin_value_release(details);
+        tangine_value_release(details);
         return NULL;
     }
-    toulmin_value_release(err->details);
+    tangine_value_release(err->details);
     err->details = details;
     return err;
 }
 
-tangostd_service_error *tangostd_errors_as_service_error(toulmin_error *err) {
-    return (tangostd_service_error *)toulmin_error_as(err, TANGOSTD_SERVICE_ERROR_TYPE);
+tangstd_service_error *tangstd_errors_as_service_error(tangine_error *err) {
+    return (tangstd_service_error *)tangine_error_as(err, TANGSTD_SERVICE_ERROR_TYPE);
 }

@@ -18,10 +18,10 @@
 - `Wrap(status int, code, message string, cause error) *ServiceError` — 하위 에러(`sql.ErrNoRows`, `bcrypt` mismatch 등)를 감싸 서비스 에러로 변환. `cause`는 서버 로그용으로 보존된다.
 - `WithDetails(err *ServiceError, details map[string]any) *ServiceError` — 필드별 검증 오류 등 구조화된 부가정보 부착. `nil` 수신자는 안전하게 `nil` 반환.
 
-### TANGO do
+### TANGDOWN do
 
-- `Response(ctx toulmin.Context, backing toulmin.Backing) error` — 업무를 멈추는 거절 do. in: `code: int64`, `message: string`. 늘 `*ServiceError{Status: code, Message: message}`(Code는 비움)를 돌려주므로 호출자는 `errors.As`로 꺼내 `Status`를 HTTP 상태로, `Message`를 본문으로 쓴다. 입력이 없거나 타입이 틀리면 `*ServiceError`가 아닌 일반 error다.
-- `Funcs` — `toulmin.Registry{"Response": …}`.
+- `Response(ctx tangine.Context, backing tangine.Backing) error` — 업무를 멈추는 거절 do. in: `code: int64`, `message: string`. 늘 `*ServiceError{Status: code, Message: message}`(Code는 비움)를 돌려주므로 호출자는 `errors.As`로 꺼내 `Status`를 HTTP 상태로, `Message`를 본문으로 쓴다. 입력이 없거나 타입이 틀리면 `*ServiceError`가 아닌 일반 error다.
+- `Funcs` — `tangine.Registry{"Response": …}`.
 
 ```markdown
 2. `응시 가능` 이 아니면 {code: 403, message: "exam_close"} 로 `error`.`Response` 한다

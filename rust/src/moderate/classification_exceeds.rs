@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{Context, Spec};
+use tangine::{Context, Spec};
 
 use super::arg_num::err_as_evidence;
 use super::classify::classify;
@@ -13,7 +13,7 @@ pub fn classification_exceeds(
     specs: &[Rc<dyn Spec>],
 ) -> Result<(f64, Option<Rc<dyn Any>>), Box<dyn Error>> {
     err_as_evidence((|| {
-        let category: String = toulmin::arg(ctx, specs, "category")?;
+        let category: String = tangine::arg(ctx, specs, "category")?;
         let threshold = super::arg_num::arg_num(ctx, specs, "threshold")?;
         let score = classify(ctx, specs, &category)?;
         if !score.is_finite() {

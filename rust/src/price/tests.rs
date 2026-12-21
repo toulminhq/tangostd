@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{Context, MapContext, Spec};
+use tangine::{Context, MapContext, Spec};
 
 use super::calc_discount::calc_discount;
 use super::discount_arg::discount_arg;

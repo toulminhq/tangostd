@@ -1,13 +1,13 @@
 //! Google 로그인 do 패키지(Go `google` 패키지). fetch_tokeninfo가 ID 토큰을 Google
 //! tokeninfo에 물어 서명·만료를 확인받고, validate_claims가 클레임(aud, iss, exp,
-//! email_verified, sub, email)을 검사해 신원을 낸다. 클레임 검사는 toulmin 그래프다.
+//! email_verified, sub, email)을 검사해 신원을 낸다. 클레임 검사는 tangine 그래프다.
 //!
 //! Go `Init(*http.Client)`는 옮기지 않았다. 요청은 패키지 안의 ureq Agent(5초 상한)로 보낸다.
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use toulmin::{Func, FuncEntry, Registry};
+use tangine::{Func, FuncEntry, Registry};
 
 mod allowed_tokeninfo_url;
 mod base_url;
@@ -39,7 +39,7 @@ pub use validate_claims::validate_claims;
 #[cfg(test)]
 mod tests;
 
-/// TANGO 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`).
+/// TANGDOWN 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`).
 pub static FUNCS: LazyLock<Registry> = LazyLock::new(|| {
     Registry(BTreeMap::from([
         (

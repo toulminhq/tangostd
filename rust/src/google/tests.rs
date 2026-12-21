@@ -6,7 +6,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use toulmin::{Context, Graph, MapContext, Spec, TraceEntry};
+use tangine::{Context, Graph, MapContext, Spec, TraceEntry};
 use ureq::http::Uri;
 
 use super::allowed_tokeninfo_url::allowed_tokeninfo_url;
@@ -43,8 +43,8 @@ fn lock() -> MutexGuard<'static, ()> {
 }
 
 const TEST_CLIENT_ID: &str = "test-client.apps.googleusercontent.com";
-const BASE_ENV: &str = "TANGOSTD_GOOGLE_TEST_BASE";
-const CLIENT_ENV: &str = "TANGOSTD_GOOGLE_TEST_CLIENT_ID";
+const BASE_ENV: &str = "TANGSTD_GOOGLE_TEST_BASE";
+const CLIENT_ENV: &str = "TANGSTD_GOOGLE_TEST_CLIENT_ID";
 
 type RuleFn =
     fn(&dyn Context, &[Rc<dyn Spec>]) -> Result<(f64, Option<Rc<dyn Any>>), Box<dyn Error>>;
@@ -275,7 +275,7 @@ fn test_allowed_tokeninfo_url() {
 #[test]
 fn test_base_url() {
     let _g = lock();
-    const ENV: &str = "TANGOSTD_GOOGLE_TEST_BASE_URL";
+    const ENV: &str = "TANGSTD_GOOGLE_TEST_BASE_URL";
     for (name, env_name, value, want) in [
         ("no variable name", "", "", DEFAULT_BASE_URL),
         ("unset or blank", ENV, "  ", DEFAULT_BASE_URL),

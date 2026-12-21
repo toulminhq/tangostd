@@ -1,4 +1,4 @@
-import type { Registry } from "toulmin";
+import type { Registry } from "tangine";
 
 /** Page is a generic wrapper for offset-based paginated responses. */
 export interface Page<T> {
@@ -13,5 +13,5 @@ export interface Cursor<T> {
   has_next: boolean;
 }
 
-/** Funcs lists the functions TANGO documents may call from this package. The package has no rule or do functions. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. The package has no rule or do functions. */
 export const Funcs: Registry = {};

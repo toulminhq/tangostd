@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, opt_arg, Context, Spec};
+use tangine::{arg, opt_arg, Context, Spec};
 
 use super::opt_bool::opt_bool;
 use super::opt_strings::opt_strings;

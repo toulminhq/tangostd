@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{Context, InSpec, MapContext, Spec};
+use tangine::{Context, InSpec, MapContext, Spec};
 
 use super::arg_num::arg_num;
 use super::classify::classify;

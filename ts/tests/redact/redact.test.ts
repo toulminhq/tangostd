@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { registryCheck } from "toulmin";
+import { registryCheck } from "tangine";
 import { DefaultKeys, Funcs, Redacted } from "../../src/redact/index.js";
 
 /** sensitive is the lookup Go's ReplaceAttr does: the lowercased key in the map. */

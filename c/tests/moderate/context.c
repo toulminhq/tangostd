@@ -7,55 +7,55 @@
 
 
 
-static toulmin_value *str_or_empty(const char *s) { return toulmin_value_string(s ? s : ""); }
+static tangine_value *str_or_empty(const char *s) { return tangine_value_string(s ? s : ""); }
 
 /* Go 구조체 포인터 대신 필드 이름을 키로 한 맵(nil 포인터는 nil). */
-static toulmin_value *author_value(const tangostd_moderate_author *a) {
-    if (!a) return toulmin_value_nil();
-    toulmin_value *m = toulmin_value_map();
+static tangine_value *author_value(const tangstd_moderate_author *a) {
+    if (!a) return tangine_value_nil();
+    tangine_value *m = tangine_value_map();
     if (!m) return NULL;
-    if (toulmin_value_map_set(m, "ID", str_or_empty(a->id)) != TOULMIN_OK ||
-        toulmin_value_map_set(m, "Verified", toulmin_value_bool(a->verified)) != TOULMIN_OK ||
-        toulmin_value_map_set(m, "PostCount", toulmin_value_int(a->post_count)) != TOULMIN_OK ||
-        toulmin_value_map_set(m, "TrustScore", toulmin_value_float(a->trust_score)) != TOULMIN_OK) {
-        toulmin_value_release(m);
+    if (tangine_value_map_set(m, "ID", str_or_empty(a->id)) != TANGINE_OK ||
+        tangine_value_map_set(m, "Verified", tangine_value_bool(a->verified)) != TANGINE_OK ||
+        tangine_value_map_set(m, "PostCount", tangine_value_int(a->post_count)) != TANGINE_OK ||
+        tangine_value_map_set(m, "TrustScore", tangine_value_float(a->trust_score)) != TANGINE_OK) {
+        tangine_value_release(m);
         return NULL;
     }
     return m;
 }
 
-static toulmin_value *channel_value(const tangostd_moderate_channel *c) {
-    if (!c) return toulmin_value_nil();
-    toulmin_value *m = toulmin_value_map();
+static tangine_value *channel_value(const tangstd_moderate_channel *c) {
+    if (!c) return tangine_value_nil();
+    tangine_value *m = tangine_value_map();
     if (!m) return NULL;
-    if (toulmin_value_map_set(m, "ID", str_or_empty(c->id)) != TOULMIN_OK ||
-        toulmin_value_map_set(m, "Type", str_or_empty(c->type)) != TOULMIN_OK ||
-        toulmin_value_map_set(m, "AgeGated", toulmin_value_bool(c->age_gated)) != TOULMIN_OK) {
-        toulmin_value_release(m);
+    if (tangine_value_map_set(m, "ID", str_or_empty(c->id)) != TANGINE_OK ||
+        tangine_value_map_set(m, "Type", str_or_empty(c->type)) != TANGINE_OK ||
+        tangine_value_map_set(m, "AgeGated", tangine_value_bool(c->age_gated)) != TANGINE_OK) {
+        tangine_value_release(m);
         return NULL;
     }
     return m;
 }
 
-static toulmin_value *media_value(const tangostd_moderate_content *c) {
-    toulmin_value *l = toulmin_value_list();
+static tangine_value *media_value(const tangstd_moderate_content *c) {
+    tangine_value *l = tangine_value_list();
     for (size_t i = 0; l && c && i < c->n_media_urls; i++) {
-        if (toulmin_value_list_append(l, str_or_empty(c->media_urls[i])) != TOULMIN_OK) {
-            toulmin_value_release(l);
+        if (tangine_value_list_append(l, str_or_empty(c->media_urls[i])) != TANGINE_OK) {
+            tangine_value_release(l);
             return NULL;
         }
     }
     return l;
 }
 
-static toulmin_value *map_or_nil(toulmin_value *m) { return m ? toulmin_value_retain(m) : toulmin_value_nil(); }
+static tangine_value *map_or_nil(tangine_value *m) { return m ? tangine_value_retain(m) : tangine_value_nil(); }
 
-toulmin_context *tangostd__moderate_build_context(const tangostd_moderate_content *content,
-                                                  const tangostd_moderate_content_context *cc) {
-    toulmin_context *ctx = toulmin_map_context_create();
+tangine_context *tangstd__moderate_build_context(const tangstd_moderate_content *content,
+                                                  const tangstd_moderate_content_context *cc) {
+    tangine_context *ctx = tangine_map_context_create();
     if (!ctx) return NULL;
-    toulmin_map_context_set_value_destructor(ctx, toulmin_value_release);
-    struct { const char *key; toulmin_value *v; } kv[] = {
+    tangine_map_context_set_value_destructor(ctx, tangine_value_release);
+    struct { const char *key; tangine_value *v; } kv[] = {
         {"body", str_or_empty(content ? content->body : NULL)},
         {"mediaURLs", media_value(content)},
         {"contentType", str_or_empty(content ? content->content_type : NULL)},
@@ -68,10 +68,10 @@ toulmin_context *tangostd__moderate_build_context(const tangostd_moderate_conten
     for (size_t i = 0; i < sizeof kv / sizeof kv[0]; i++) {
         if (!kv[i].v) { ok = false; continue; }
         if (ok) ctx->set(ctx, kv[i].key, kv[i].v);
-        else toulmin_value_release(kv[i].v);
+        else tangine_value_release(kv[i].v);
     }
     if (!ok) {
-        toulmin_map_context_destroy(ctx);
+        tangine_map_context_destroy(ctx);
         return NULL;
     }
     return ctx;

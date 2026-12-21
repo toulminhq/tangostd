@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, find_spec, opt_arg, Context, Spec};
+use tangine::{arg, find_spec, opt_arg, Context, Spec};
 
 use super::header_spec::HeaderSpec;
 use super::scalar_arg::err_ev;

@@ -4,12 +4,12 @@ package diagnostic
 
 import (
 	"fmt"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 	"go.yaml.in/yaml/v3"
 )
 
-func Begin(ctx toulmin.Context, b toulmin.Backing) error {
-	raw, err := toulmin.Arg[string](ctx, b, "catalog")
+func Begin(ctx tangine.Context, b tangine.Backing) error {
+	raw, err := tangine.Arg[string](ctx, b, "catalog")
 	if err != nil {
 		return err
 	}

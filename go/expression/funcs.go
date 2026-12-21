@@ -1,11 +1,11 @@
 //ff:type feature=expression type=model
-//ff:what Funcs — the expression package's TANGO-callable functions (tango comparison and boolean conditions)
+//ff:what Funcs — the expression package's TANGDOWN-callable functions (tangdown comparison and boolean conditions)
 package expression
 
-import "github.com/toulminhq/toulmin/go/pkg/toulmin"
+import "github.com/tangine/tangine/go/pkg/tangine"
 
-// Funcs lists the functions TANGO documents may call from this package.
-var Funcs = toulmin.Registry{
+// Funcs lists the functions TANGDOWN documents may call from this package.
+var Funcs = tangine.Registry{
 	"Each": {Fn: Each, Usage: `
 in:
   items: any

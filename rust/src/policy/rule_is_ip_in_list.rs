@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, find_spec, Context, Spec};
+use tangine::{arg, find_spec, Context, Spec};
 
 use super::ip_list_spec::IPListSpec;
 use super::same_ip::same_ip;

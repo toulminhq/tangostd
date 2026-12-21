@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::Duration;
 
-use toulmin::{MapContext, Spec};
+use tangine::{MapContext, Spec};
 
 use super::apply_publish_opts::apply_publish_opts;
 use super::dispatch_message::dispatch_message;
@@ -394,7 +394,7 @@ fn test_publish_tx() {
 }
 
 #[test]
-#[ignore = "WithTx는 옮기지 않았다: toulmin Context에 Go context.Context가 없어 Publish do가 트랜잭션을 받을 길이 없다(publish_tx를 직접 부른다)"]
+#[ignore = "WithTx는 옮기지 않았다: tangine Context에 Go context.Context가 없어 Publish do가 트랜잭션을 받을 길이 없다(publish_tx를 직접 부른다)"]
 fn test_publish_with_tx() {}
 
 #[test]

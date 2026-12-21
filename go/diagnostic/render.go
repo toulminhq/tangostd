@@ -5,11 +5,11 @@ package diagnostic
 import (
 	"strings"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 func (d *rendering) render(item map[string]any, evidence any) error {
-	if nested, ok := evidence.([]toulmin.EvalResult); ok {
+	if nested, ok := evidence.([]tangine.EvalResult); ok {
 		return d.single(nested, item)
 	}
 	subject := d.subject

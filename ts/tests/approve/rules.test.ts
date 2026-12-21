@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { newContext, registryCheck, InSpec, type Context, type Specs } from "toulmin";
+import { newContext, registryCheck, InSpec, type Context, type Specs } from "tangine";
 import {
   Funcs, HasApprovalRole, IsAboveLevel, IsBudgetFrozen, IsDirectManager, IsSmallAmount, IsUnderBudget, IsUrgent,
   ApproverSpec, ThresholdSpec, type OrgTree,

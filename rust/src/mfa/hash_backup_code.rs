@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, specs_set, Context, Spec};
+use tangine::{arg, specs_set, Context, Spec};
 
 use super::backup_hash::backup_hash;
 use super::key_inputs::key_inputs;

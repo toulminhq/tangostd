@@ -1,5 +1,5 @@
 // Package-internal helpers of policy (not re-exported from index.ts).
-import { specsGet, type Context, type Specs, type TypeCheck } from "toulmin";
+import { specsGet, type Context, type Specs, type TypeCheck } from "tangine";
 import { isPlainObject } from "../internal/check.js";
 import { goTypeName } from "../internal/policy-go-type.js";
 

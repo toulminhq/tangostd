@@ -1,11 +1,11 @@
 use std::error::Error;
 use std::rc::Rc;
-use toulmin::{specs_set, Context, Spec};
+use tangine::{specs_set, Context, Spec};
 
 pub fn sum_discounts(ctx: &dyn Context, specs: &[Rc<dyn Spec>]) -> Result<(), Box<dyn Error>> {
     use super::DiscountSpec;
     use crate::internal::{is_nil, AnyList, AnyMap};
-    let items: AnyList = toulmin::arg(ctx, specs, "items")?;
+    let items: AnyList = tangine::arg(ctx, specs, "items")?;
     let mut applied = Vec::new();
     let mut total = 0.;
     for (i, item) in items.iter().enumerate() {

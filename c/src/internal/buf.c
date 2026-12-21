@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static bool buf_grow(tangostd__buf *b, size_t extra) {
+static bool buf_grow(tangstd__buf *b, size_t extra) {
     if (b->failed) return false;
     if (b->len + extra + 1 <= b->cap) return true;
     size_t cap = b->cap ? b->cap : 64;
@@ -18,18 +18,18 @@ static bool buf_grow(tangostd__buf *b, size_t extra) {
     return true;
 }
 
-void tangostd__buf_putn(tangostd__buf *b, const char *s, size_t n) {
+void tangstd__buf_putn(tangstd__buf *b, const char *s, size_t n) {
     if (!buf_grow(b, n)) return;
     if (n) memcpy(b->data + b->len, s, n);
     b->len += n;
     b->data[b->len] = '\0';
 }
 
-void tangostd__buf_puts(tangostd__buf *b, const char *s) { tangostd__buf_putn(b, s, s ? strlen(s) : 0); }
+void tangstd__buf_puts(tangstd__buf *b, const char *s) { tangstd__buf_putn(b, s, s ? strlen(s) : 0); }
 
-void tangostd__buf_putc(tangostd__buf *b, char c) { tangostd__buf_putn(b, &c, 1); }
+void tangstd__buf_putc(tangstd__buf *b, char c) { tangstd__buf_putn(b, &c, 1); }
 
-void tangostd__buf_printf(tangostd__buf *b, const char *fmt, ...) {
+void tangstd__buf_printf(tangstd__buf *b, const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     va_list ap2;
@@ -44,8 +44,8 @@ void tangostd__buf_printf(tangostd__buf *b, const char *fmt, ...) {
     va_end(ap2);
 }
 
-char *tangostd__buf_take(tangostd__buf *b) {
-    if (b->failed) { tangostd__buf_free(b); return NULL; }
+char *tangstd__buf_take(tangstd__buf *b) {
+    if (b->failed) { tangstd__buf_free(b); return NULL; }
     char *out = b->data;
     if (!out) out = calloc(1, 1);
     b->data = NULL;
@@ -53,14 +53,14 @@ char *tangostd__buf_take(tangostd__buf *b) {
     return out;
 }
 
-void tangostd__buf_free(tangostd__buf *b) {
+void tangstd__buf_free(tangstd__buf *b) {
     free(b->data);
     b->data = NULL;
     b->len = b->cap = 0;
     b->failed = false;
 }
 
-char *tangostd__sprintf(const char *fmt, ...) {
+char *tangstd__sprintf(const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     va_list ap2;
@@ -73,7 +73,7 @@ char *tangostd__sprintf(const char *fmt, ...) {
     return out;
 }
 
-void tangostd__free_strv(char **v, size_t n) {
+void tangstd__free_strv(char **v, size_t n) {
     if (!v) return;
     for (size_t i = 0; i < n; i++) free(v[i]);
     free(v);

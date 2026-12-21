@@ -1,1 +1,0 @@
-"""tangostd — TANGO 표준 함수 패키지(Python 포트). 패키지별 하위 모듈을 쓴다(예: tangostd.expression)."""

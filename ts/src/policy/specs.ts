@@ -1,4 +1,4 @@
-import type { Spec } from "toulmin";
+import type { Spec } from "tangine";
 
 /** HeaderSpec names the request header HasHeader looks for. */
 export class HeaderSpec implements Spec {

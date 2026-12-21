@@ -1,6 +1,6 @@
-// Type checks that stand in for Go's toulmin.Arg[T] type parameter.
+// Type checks that stand in for Go's tangine.Arg[T] type parameter.
 // Internal: not exported from the package entry points.
-import type { TypeCheck } from "toulmin";
+import type { TypeCheck } from "tangine";
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return false;

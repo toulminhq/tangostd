@@ -1,0 +1,10 @@
+prefix=@PREFIX@
+includedir=${prefix}/include
+libdir=${prefix}/lib
+
+Name: tangstd
+Description: TANGDOWN standard function packages for C, built on the tangine engine
+Version: 0.10.0
+Requires: tangine libcrypto libxcrypt
+Cflags: -I${includedir}
+Libs: -L${libdir} -ltangstd -lm

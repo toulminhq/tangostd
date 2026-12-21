@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
 import { crc32, deflateSync } from "node:zlib";
 import sharp from "sharp";
-import { newContext, registryCheck, InSpec, OutSpec } from "toulmin";
+import { newContext, registryCheck, InSpec, OutSpec } from "tangine";
 import { ServiceError } from "../../src/errors/index.js";
 import { Funcs, OgImage, Thumbnail, decodeBounded, maxPixels } from "../../src/image/index.js";
 

@@ -1,5 +1,5 @@
 // Test helpers (Go: test_*_test.go): a fake Google, statusOf, validInfo and validate.
-import { newContext, InSpec, OutSpec } from "toulmin";
+import { newContext, InSpec, OutSpec } from "tangine";
 import { ServiceError } from "../../src/errors/index.js";
 import { ValidateClaims, init } from "../../src/google/index.js";
 
@@ -61,7 +61,7 @@ export function validate(info: Record<string, unknown>): [Record<string, unknown
   try {
     ValidateClaims(ctx, [
       new InSpec({ name: "tokeninfo", value: info }),
-      new InSpec({ name: "client-id-env", value: "TANGOSTD_GOOGLE_TEST_CLIENT_ID" }),
+      new InSpec({ name: "client-id-env", value: "TANGSTD_GOOGLE_TEST_CLIENT_ID" }),
       new OutSpec({ name: "google", path: ["g"] }),
     ]);
   } catch (e) {

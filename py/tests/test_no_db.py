@@ -1,8 +1,8 @@
 """DB 접근 금지 규칙 시험 (Go no_db_import_test.go, no_db_contract_test.go 및
 test_*_test.go 도우미 이식).
 
-tangostd 함수는 DB에 접근하지 않고 DB를 감싼 저장소도 받지 않는다. DB는
-TANGO가 부르는 yongol model의 몫이다.
+tangstd 함수는 DB에 접근하지 않고 DB를 감싼 저장소도 받지 않는다. DB는
+TANGDOWN가 부르는 yongol model의 몫이다.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import os
 import re
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
-PACKAGE = "tangostd"
+PACKAGE = "tangstd"
 
 # Go의 database/sql(일반 SQL 접근), pgx, lib/pq(Postgres 드라이버)에 대응하는 모듈.
 _DB_MODULES = ["sqlite3", "sqlalchemy", "psycopg", "psycopg2", "psycopg_pool", "asyncpg", "pg8000"]
@@ -110,9 +110,9 @@ def test_no_db_import():
 
 
 def test_db_import_chain_through_repo_package():
-    imports = {"tangostd.a": ["tangostd.b.x"], "tangostd.b": ["sqlite3"]}
-    assert db_import_chain("tangostd.a", imports, set()) == ["tangostd.a", "tangostd.b", "sqlite3"]
-    assert db_import_chain("tangostd.c", {"tangostd.c": ["json"]}, set()) is None
+    imports = {"tangstd.a": ["tangstd.b.x"], "tangstd.b": ["sqlite3"]}
+    assert db_import_chain("tangstd.a", imports, set()) == ["tangstd.a", "tangstd.b", "sqlite3"]
+    assert db_import_chain("tangstd.c", {"tangstd.c": ["json"]}, set()) is None
 
 
 _DB_CONTRACT_CHECKS = [

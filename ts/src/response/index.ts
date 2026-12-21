@@ -1,4 +1,4 @@
-import { FuncKind, type Registry } from "toulmin";
+import { FuncKind, type Registry } from "tangine";
 import { ClearCookie, Cookie, File, Header, JSON, JSONStatus, NoContent, Redirect } from "./dos.js";
 
 export { ClearCookie, Cookie, File, Header, JSON, JSONStatus, NoContent, Redirect } from "./dos.js";
@@ -8,7 +8,7 @@ export {
 } from "./value.js";
 
 /**
- * Funcs lists the functions TANGO documents may call from this package. JSON
+ * Funcs lists the functions TANGDOWN documents may call from this package. JSON
  * takes any input names (the `in:` wildcard): they are the response fields.
  */
 export const Funcs: Registry = {

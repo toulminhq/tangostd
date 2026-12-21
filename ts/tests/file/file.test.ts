@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { mkdtempSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { newContext, registryCheck, InSpec, OutSpec } from "toulmin";
+import { newContext, registryCheck, InSpec, OutSpec } from "tangine";
 import { ServiceError } from "../../src/errors/index.js";
 import {
   Delete, Download, Funcs, LocalFile, S3File, Upload, init, isNotFound, newLocalFile, newS3File, openLocalRoot,

@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{Context, Spec};
+use tangine::{Context, Spec};
 
 use super::judge::judge;
 

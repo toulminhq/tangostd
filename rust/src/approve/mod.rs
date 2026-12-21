@@ -1,9 +1,9 @@
-//! 업무 흐름은 tangobiz/tango/bizdemo/Approve.tango.md에 선언한다.
+//! 업무 흐름은 tangbiz/tangdown/bizdemo/Approve.tangdown.md에 선언한다.
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use toulmin::{Func, FuncEntry, Registry};
+use tangine::{Func, FuncEntry, Registry};
 
 mod approver_spec;
 mod approver_spec_name;
@@ -35,7 +35,7 @@ pub use threshold_spec::ThresholdSpec;
 #[cfg(test)]
 mod tests;
 
-/// TANGO 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). role·level은 `ApproverSpec`,
+/// TANGDOWN 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). role·level은 `ApproverSpec`,
 /// max는 `ThresholdSpec`이 붙었으면 그것에서도 받는다.
 pub static FUNCS: LazyLock<Registry> = LazyLock::new(|| {
     Registry(BTreeMap::from([

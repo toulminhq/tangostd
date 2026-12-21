@@ -1,4 +1,4 @@
-import { arg, FuncKind, type Context, type Registry, type Specs } from "toulmin";
+import { arg, FuncKind, type Context, type Registry, type Specs } from "tangine";
 import { tInt64, tString } from "../internal/check.js";
 
 /**
@@ -46,7 +46,7 @@ export function withDetails(err: ServiceError | null, details: Record<string, un
 }
 
 /**
- * Response is the TANGO refusal do. It always throws: a ServiceError with
+ * Response is the TANGDOWN refusal do. It always throws: a ServiceError with
  * status = code and message = message. A missing or mistyped input throws a
  * plain Error instead.
  */
@@ -56,7 +56,7 @@ export function Response(ctx: Context, specs: Specs): void {
   throw newError(code, "", message);
 }
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   Response: { fn: Response, kind: FuncKind.Do, usage: `
 in:

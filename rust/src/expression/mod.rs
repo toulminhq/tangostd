@@ -1,4 +1,4 @@
-//! tango 조건을 toulmin rule로 판정한다(Go `expression` 패키지): 비었는지, 같은지, 목록에
+//! tangdown 조건을 tangine rule로 판정한다(Go `expression` 패키지): 비었는지, 같은지, 목록에
 //! 있는지, 수의 크기, bool. 잘못된 컬렉션 또는 패턴은 -1과 오류 증거를 반환한다.
 
 // 규약대로 rule 서명을 풀어 쓰므로 끈다.
@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use toulmin::{Func, FuncEntry, Registry};
+use tangine::{Func, FuncEntry, Registry};
 
 mod count_exceeds;
 pub use count_exceeds::count_exceeds;
@@ -71,7 +71,7 @@ pub use not_equals_ignore_case::not_equals_ignore_case;
 #[cfg(test)]
 mod tests;
 
-/// TANGO 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`).
+/// TANGDOWN 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`).
 pub static FUNCS: LazyLock<Registry> = LazyLock::new(|| {
     Registry(BTreeMap::from([
         (

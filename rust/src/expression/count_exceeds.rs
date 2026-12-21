@@ -1,7 +1,7 @@
 use crate::internal::{fact_rc, AnyList, AnyMap};
 use std::collections::HashMap;
 use std::{any::Any, error::Error, rc::Rc};
-use toulmin::{arg, Context, Spec};
+use tangine::{arg, Context, Spec};
 pub fn count_exceeds(
     ctx: &dyn Context,
     specs: &[Rc<dyn Spec>],

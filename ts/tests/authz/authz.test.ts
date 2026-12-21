@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { fileURLToPath } from "node:url";
-import { InSpec, newContext, registryCheck, type RuleFunc } from "toulmin";
+import { InSpec, newContext, registryCheck, type RuleFunc } from "tangine";
 import { Check, Funcs, init, ownerships, type OwnershipMapping } from "../../src/authz/index.js";
 import { state } from "../../src/authz/state.js";
 

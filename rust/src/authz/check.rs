@@ -3,7 +3,7 @@ use std::error::Error;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::rc::Rc;
 
-use toulmin::{Context, EvalOption, MapContext, Spec};
+use tangine::{Context, EvalOption, MapContext, Spec};
 
 use super::authz_graph::AUTHZ_GRAPH;
 use super::check_input::check_input;

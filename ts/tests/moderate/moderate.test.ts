@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { InSpec, newContext, registryCheck, type Context, type Specs } from "toulmin";
+import { InSpec, newContext, registryCheck, type Context, type Specs } from "tangine";
 import {
   Author, Channel, ClassifierSpec, ClassificationExceeds,
   Funcs, HasMinPosts, IsAdultChannel, IsEducational, IsNewsContext, IsTrustedUser, IsVerifiedUser, MinPostsSpec,

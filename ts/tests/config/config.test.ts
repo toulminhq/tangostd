@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { fileURLToPath } from "node:url";
-import { registryCheck } from "toulmin";
+import { registryCheck } from "tangine";
 import { Funcs, get, mustGet } from "../../src/config/index.js";
 
 const keys = ["TEST_CONFIG_GET_ENV", "TEST_CONFIG_MUST_ENV", "TEST_CONFIG_KEY", "TEST_CONFIG_MUST", "TEST_CONFIG_MISSING", "TEST_CONFIG_PANIC"];

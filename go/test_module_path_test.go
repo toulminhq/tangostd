@@ -1,6 +1,6 @@
 //ff:func feature=rules type=util control=iteration dimension=1
 //ff:what modulePath — 저장소 루트 go.mod 의 module 경로를 읽는다
-package tangostd
+package tangstd
 
 import (
 	"os"

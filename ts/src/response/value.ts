@@ -1,8 +1,8 @@
-import type { Context } from "toulmin";
+import type { Context } from "tangine";
 
 /**
  * CtxKey is the reserved ctx key under which the do functions keep the Value.
- * Hosts read it with from; TANGO documents should not write ctx["response"]
+ * Hosts read it with from; TANGDOWN documents should not write ctx["response"]
  * themselves.
  */
 export const CtxKey = "response";

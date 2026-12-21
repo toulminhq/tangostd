@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
 import { createServer, type AddressInfo, type Server } from "node:net";
-import { newContext, registryCheck, InSpec, type Specs } from "toulmin";
+import { newContext, registryCheck, InSpec, type Specs } from "tangine";
 import { Funcs, SendEmail, bEncode } from "../../src/mail/index.js";
 
 const dir = fileURLToPath(new URL("../../src/mail", import.meta.url));

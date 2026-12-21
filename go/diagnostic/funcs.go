@@ -1,10 +1,10 @@
 //ff:type feature=diagnostic type=model
-//ff:what Diagnostic action for named TANGO judgments
+//ff:what Diagnostic action for named TANGDOWN judgments
 package diagnostic
 
-import "github.com/toulminhq/toulmin/go/pkg/toulmin"
+import "github.com/tangine/tangine/go/pkg/tangine"
 
-var Funcs = toulmin.Registry{
+var Funcs = tangine.Registry{
 	"Report": {Fn: Report, Usage: `
 in:
   format: any

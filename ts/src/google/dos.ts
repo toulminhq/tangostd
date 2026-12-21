@@ -1,4 +1,4 @@
-import { arg, optArg, specsSet, type Context, type Specs } from "toulmin";
+import { arg, optArg, specsSet, type Context, type Specs } from "tangine";
 import { wrap } from "../errors/index.js";
 import { tMap, tString } from "../internal/check.js";
 import { checkClaims } from "./claims.js";

@@ -5,7 +5,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use jsonwebtoken::{encode, Algorithm, EncodingKey, Header};
 use serde_json::{json, Value};
-use toulmin::{Context, MapContext, Spec};
+use tangine::{Context, MapContext, Spec};
 
 use super::claims_to_map::claims_to_map;
 use super::current_config::current_config;

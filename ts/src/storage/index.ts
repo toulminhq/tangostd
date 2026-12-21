@@ -1,6 +1,6 @@
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { arg, FuncKind, optArg, specsSet, type Context, type Registry, type Specs } from "toulmin";
+import { arg, FuncKind, optArg, specsSet, type Context, type Registry, type Specs } from "tangine";
 import { tBytes, tInt64, tString } from "../internal/check.js";
 import { isNotFound } from "./is-not-found.js";
 import { newS3Client } from "./new-s3-client.js";
@@ -68,7 +68,7 @@ export async function PresignURL(ctx: Context, specs: Specs): Promise<void> {
   specsSet(specs, ctx, "url", url);
 }
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   UploadFile: { fn: UploadFile, kind: FuncKind.Do, usage: `
 in:

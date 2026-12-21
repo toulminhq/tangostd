@@ -4,22 +4,22 @@ package expression
 
 import (
 	"errors"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 	"testing"
 )
 
 func TestEach(t *testing.T) {
-	ctx := toulmin.NewContext()
+	ctx := tangine.NewContext()
 	ctx.Set("items", []int{1, 2, 3})
 	stop := errors.New("stop")
 	calls := 0
-	do := func(c toulmin.Context, b toulmin.Backing) error {
+	do := func(c tangine.Context, b tangine.Backing) error {
 		calls++
 		if _, ok := c.Get("seen"); ok {
 			t.Fatal("leaked state")
 		}
 		c.Set("seen", true)
-		n, err := toulmin.Arg[int](c, b, "item")
+		n, err := tangine.Arg[int](c, b, "item")
 		if err != nil || n != calls {
 			t.Fatalf("item %v: %v", n, err)
 		}
@@ -28,7 +28,7 @@ func TestEach(t *testing.T) {
 		}
 		return nil
 	}
-	b := toulmin.Backing{toulmin.InSpec{Name: "items", Path: []string{"items"}}, toulmin.InSpec{Name: "do", Value: do}}
+	b := tangine.Backing{tangine.InSpec{Name: "items", Path: []string{"items"}}, tangine.InSpec{Name: "do", Value: do}}
 	if err := Each(ctx, b); !errors.Is(err, stop) || calls != 2 {
 		t.Fatalf("calls %d: %v", calls, err)
 	}
@@ -45,7 +45,7 @@ func TestEach(t *testing.T) {
 	if err := Each(ctx, b); err != nil || calls != 1 {
 		t.Fatal(err)
 	}
-	b[1] = toulmin.InSpec{Name: "do", Value: "missing"}
+	b[1] = tangine.InSpec{Name: "do", Value: "missing"}
 	if Each(ctx, b) == nil {
 		t.Fatal("accepted invalid callback")
 	}

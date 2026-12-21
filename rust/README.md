@@ -1,16 +1,16 @@
-# tangostd — Rust
+# tangstd — Rust
 
-Go 표준 함수 모음 tangostd(`../go`)의 Rust 이식판입니다.
-[toulmin](https://github.com/toulminhq/toulmin) Rust 엔진을 사용합니다. 버전 0.10.0.
+Go 표준 함수 모음 tangstd(`../go`)의 Rust 이식판입니다.
+[tangine](https://github.com/tangine/tangine) Rust 엔진을 사용합니다. 버전 0.10.0.
 
 ## 설치
 
-개발 시 로컬 toulmin(`../../toulmin/rust`)을 경로 의존성으로 사용합니다.
+개발 시 로컬 tangine(`../../tangine/rust`)을 경로 의존성으로 사용합니다.
 
 ```toml
 [dependencies]
-tangostd = { path = "../tangostd/rust" }
-toulmin = { path = "../toulmin/rust" }
+tangstd = { path = "../tangstd/rust" }
+tangine = { path = "../tangine/rust" }
 ```
 
 테스트는 다음과 같이 실행합니다.
@@ -21,41 +21,41 @@ cargo test
 
 ## 사용법
 
-Go 패키지별로 같은 이름의 모듈(`tangostd::expression`, `tangostd::auth` 등)을 제공합니다. 규칙과 동작은 `(ctx: &dyn Context, specs: &[Rc<dyn Spec>])`를 받습니다.
+Go 패키지별로 같은 이름의 모듈(`tangstd::expression`, `tangstd::auth` 등)을 제공합니다. 규칙과 동작은 `(ctx: &dyn Context, specs: &[Rc<dyn Spec>])`를 받습니다.
 
 - 규칙은 판정과 근거를 `Result<(f64, Option<Rc<dyn Any>>), Box<dyn Error>>`로 반환합니다.
 - 동작은 `Result<(), Box<dyn Error>>`를 반환합니다.
 
-Go 함수명을 snake_case로 바꿉니다. 모듈의 `FUNCS`는 Go 이름과 Usage 문자열을 유지해 TANGO 문서의 호출명이 같습니다. `FUNCS.check(dir)`은 Go의 `Registry.Check`처럼 공개 규칙과 동작의 등록 여부를 검사합니다.
+Go 함수명을 snake_case로 바꿉니다. 모듈의 `FUNCS`는 Go 이름과 Usage 문자열을 유지해 TANGDOWN 문서의 호출명이 같습니다. `FUNCS.check(dir)`은 Go의 `Registry.Check`처럼 공개 규칙과 동작의 등록 여부를 검사합니다.
 
 ```rust
 use std::rc::Rc;
-use toulmin::{Context, InSpec, MapContext, OutSpec, Spec};
+use tangine::{Context, InSpec, MapContext, OutSpec, Spec};
 
 let ctx = MapContext::new();
 let specs: Vec<Rc<dyn Spec>> = vec![
     Rc::new(InSpec { name: "text".into(), value: Rc::new("Hello World".to_string()), ..Default::default() }),
     Rc::new(OutSpec { name: "slug".into(), path: vec!["slug".into()] }),
 ];
-tangostd::text::generate_slug(&ctx, &specs).unwrap();
+tangstd::text::generate_slug(&ctx, &specs).unwrap();
 assert_eq!(ctx.get("slug").unwrap().downcast_ref::<String>().unwrap(), "hello-world");
 
 let value: Vec<Rc<dyn Spec>> =
     vec![Rc::new(InSpec { name: "value".into(), value: Rc::new(String::new()), ..Default::default() })];
-let (verdict, _evidence) = tangostd::expression::is_empty(&ctx, &value).unwrap();
+let (verdict, _evidence) = tangstd::expression::is_empty(&ctx, &value).unwrap();
 assert_eq!(verdict, 1.0);
-assert!(tangostd::expression::FUNCS.0.contains_key("IsEmpty"));
+assert!(tangstd::expression::FUNCS.0.contains_key("IsEmpty"));
 ```
 
 ## 컬렉션과 정책 규칙
 
 `expression`은 `CountExceeds`, `HasKey`, `HasDuplicates`, `MatchesPattern`과
 `Each` 동작을 제공합니다. 조건 입력에 문제가 있으면 −1과 오류 근거를 반환합니다.
-패턴은 Rust 정규식 문법을 씁니다. `Each`는 `toulmin::DoFn` 콜백을 받아
+패턴은 Rust 정규식 문법을 씁니다. `Each`는 `tangine::DoFn` 콜백을 받아
 새 맥락에 현재 `item`만 전달합니다. 콜백에서 오류가 발생하면 즉시 반복을 멈추고
 항목 인덱스를 함께 반환합니다.
 
-TANGO 사안마다 주장 하나를 평가합니다. [공통 업무 예제](../../tangobiz/tango/bizdemo)에서
+TANGDOWN 사안마다 주장 하나를 평가합니다. [공통 업무 예제](../../tangbiz/tangdown/bizdemo)에서
 결재, 접근, 기능 플래그, 상태 전이, 콘텐츠 검토, 가격 계산을 확인하세요.
 최고경영자 예외에는 `HasApprovalRole`의 역할로 `ceo`를 지정합니다. `ClassificationExceeds`는
 범주와 임계값을 받아 초과 여부를 검사합니다. 가격 계산에서 `CalculateDiscount`는
@@ -65,7 +65,7 @@ TANGO 사안마다 주장 하나를 평가합니다. [공통 업무 예제](../.
 ### 권한 검사
 
 시작할 때 `authz::init(Some(host_rule), ownerships)`에 신뢰하는
-`toulmin::RuleFn`을 등록합니다. 호출자가 소유권 조회를 제공합니다.
+`tangine::RuleFn`을 등록합니다. 호출자가 소유권 조회를 제공합니다.
 `authz::check`는 `action`, `resource`, 선택값 `resource-id`와 `owners`를 검증한 뒤
 원래 맥락과 specs를 이 함수에 전달합니다. 오류 없이 정확히 +1인 경우만 허용합니다.
 반환된 오류나 `Box<dyn Error>` 형식의 오류 근거가 있으면 거부합니다.
@@ -107,7 +107,7 @@ TANGO 사안마다 주장 하나를 평가합니다. [공통 업무 예제](../.
 
 - Go `context.Context`에 해당하는 인자를 모델이나 백엔드에서 받지 않습니다. `queue::start`는 중단용 `Receiver<()>`를 받습니다.
 - `mail` 템플릿은 Go 형식(`{{.name}}`) 대신 `{name}`과 `{a.b}`를 사용합니다. 중괄호 자체는 `{{`와 `}}`로 표기합니다. 키가 없으면 오류가 발생하며 삽입값은 모두 HTML 이스케이프합니다. `html/template`보다 문맥 구분이 제한적입니다.
-- toulmin Rust 경로는 맵만 순회합니다. 경로로 접근하는 값(`moderate`의 채널과 사용자 등)은 `HashMap<String, Rc<dyn Any>>`로 전달합니다.
+- tangine Rust 경로는 맵만 순회합니다. 경로로 접근하는 값(`moderate`의 채널과 사용자 등)은 `HashMap<String, Rc<dyn Any>>`로 전달합니다.
 - Rust에서는 `()`만 nil로 취급합니다.
 - `file` 로컬 백엔드는 사용 전에 심볼릭 링크 경로 이탈을 검사합니다. Go `os.Root`는 이를 원자적으로 처리합니다. S3 백엔드는 객체 전체를 메모리에 읽습니다.
 - `storage`는 환경 변수 키, `AWS_PROFILE`, 기본 프로필 순서로 자격 증명을 확인하며 IMDS는 조회하지 않습니다.

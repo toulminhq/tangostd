@@ -1,5 +1,5 @@
 #define _POSIX_C_SOURCE 200809L
-#include <tangostd/redact.h>
+#include <tangstd/redact.h>
 
 #include <locale.h>
 #include <pthread.h>
@@ -9,7 +9,7 @@
 #include <string.h>
 #include <wctype.h>
 
-const char tangostd_redact_redacted[] = "[REDACTED]";
+const char tangstd_redact_redacted[] = "[REDACTED]";
 
 /* strings.ToLower 대응. 유니코드 소문자는 C.UTF-8 로캘의 towlower_l로 구한다
    (로캘을 만들 수 없으면 ASCII만 바꾼다). 잘못된 UTF-8 바이트는 Go처럼 U+FFFD가 된다. */
@@ -80,13 +80,13 @@ static char *to_lower(const char *s) {
 }
 
 /* ReplaceAttr: 소문자로 바꾼 키가 sensitive_keys에 있으면 값을 Redacted로 가린다 */
-toulmin_value *tangostd_redact_replace_attr(const char *const *sensitive_keys, size_t n_keys, const char *key,
-                                            toulmin_value *value) {
+tangine_value *tangstd_redact_replace_attr(const char *const *sensitive_keys, size_t n_keys, const char *key,
+                                            tangine_value *value) {
     bool hit = false;
     char *lower = to_lower(key ? key : "");
     if (!lower) return NULL;
     for (size_t i = 0; i < n_keys && !hit; i++) hit = sensitive_keys[i] && strcmp(sensitive_keys[i], lower) == 0;
     free(lower);
-    if (hit) return toulmin_value_string(tangostd_redact_redacted);
-    return value ? toulmin_value_retain(value) : toulmin_value_nil();
+    if (hit) return tangine_value_string(tangstd_redact_redacted);
+    return value ? tangine_value_retain(value) : tangine_value_nil();
 }

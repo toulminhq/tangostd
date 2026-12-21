@@ -5,7 +5,7 @@ package image
 import (
 	"bytes"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // @func ogImage
@@ -14,8 +14,8 @@ import (
 // OgImage reads data (image bytes: JPEG, PNG, GIF, ...) and writes data as a
 // 1200x630 PNG (center crop, Lanczos). It fails when the image cannot be
 // decoded or encoded, or (payload_too_large) when it is over maxPixels.
-func OgImage(ctx toulmin.Context, backing toulmin.Backing) error {
-	data, err := toulmin.Arg[[]byte](ctx, backing, "data")
+func OgImage(ctx tangine.Context, backing tangine.Backing) error {
+	data, err := tangine.Arg[[]byte](ctx, backing, "data")
 	if err != nil {
 		return err
 	}

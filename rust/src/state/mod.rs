@@ -1,9 +1,9 @@
-//! 업무 흐름은 tangobiz/tango/bizdemo/State.tango.md에 선언한다.
+//! 업무 흐름은 tangbiz/tangdown/bizdemo/State.tangdown.md에 선언한다.
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use toulmin::{Func, FuncEntry, Registry};
+use tangine::{Func, FuncEntry, Registry};
 
 mod expiry_spec;
 mod expiry_spec_name;
@@ -24,7 +24,7 @@ pub use rule_is_owner::is_owner;
 #[cfg(test)]
 mod tests;
 
-/// TANGO 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). 기준 입력 expires-at은
+/// TANGDOWN 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). 기준 입력 expires-at은
 /// 형 있는 Spec [`ExpirySpec`]으로도 받는다. [`is_current_state`]·[`is_owner`]가 견주는
 /// 상태·ID는 문자열이나 수이고 값으로 같다(`5i64` = `"5"` = JSON 수 5).
 pub static FUNCS: LazyLock<Registry> = LazyLock::new(|| {

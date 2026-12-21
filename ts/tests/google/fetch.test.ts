@@ -4,7 +4,7 @@
 // TestIsJWTShape. Every request goes to an injected fake fetch.
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { fileURLToPath } from "node:url";
-import { newContext, registryCheck, InSpec, OutSpec, type Specs } from "toulmin";
+import { newContext, registryCheck, InSpec, OutSpec, type Specs } from "tangine";
 import { FetchTokeninfo, Funcs, init } from "../../src/google/index.js";
 import { currentFetch } from "../../src/google/client.js";
 import { defaultBaseURL, maxBodyLen, maxTokenLen } from "../../src/google/consts.js";
@@ -44,14 +44,14 @@ describe("google fetch", () => {
     const ctx = newContext();
     const specs: Specs = [
       new InSpec({ name: "id-token", value: "a.b.c" }),
-      new InSpec({ name: "base-url-env", value: "TANGOSTD_GOOGLE_TEST_BASE" }),
+      new InSpec({ name: "base-url-env", value: "TANGSTD_GOOGLE_TEST_BASE" }),
       new OutSpec({ name: "tokeninfo", path: ["info"] }),
     ];
     const seen = fakeGoogle(200, `{"aud":"x"}`);
-    vi.stubEnv("TANGOSTD_GOOGLE_TEST_BASE", "http://attacker.test");
+    vi.stubEnv("TANGSTD_GOOGLE_TEST_BASE", "http://attacker.test");
     expect(statusOf(await caught(() => FetchTokeninfo(ctx, specs)))).toBe(401);
     expect(seen.length).toBe(0);
-    vi.stubEnv("TANGOSTD_GOOGLE_TEST_BASE", "http://127.0.0.1:9");
+    vi.stubEnv("TANGSTD_GOOGLE_TEST_BASE", "http://127.0.0.1:9");
     expect(await caught(() => FetchTokeninfo(ctx, specs))).toBeUndefined();
     expect(seen.length).toBe(1);
     fakeGoogle(302, `{"aud":"x"}`);
@@ -61,7 +61,7 @@ describe("google fetch", () => {
   });
 
   it("baseURL", () => {
-    const env = "TANGOSTD_GOOGLE_TEST_BASE_URL";
+    const env = "TANGSTD_GOOGLE_TEST_BASE_URL";
     const cases: [string, string, string, string][] = [
       ["no variable name", "", "", defaultBaseURL],
       ["unset or blank", env, "  ", defaultBaseURL],
@@ -130,14 +130,14 @@ describe("google fetch", () => {
       "email-verified": "true", "exp": "9999999999", "name": "A",
     });
 
-    vi.stubEnv("TANGOSTD_GOOGLE_TEST_BASE", " http://127.0.0.1:9/ ");
-    const base = new InSpec({ name: "base-url-env", value: "TANGOSTD_GOOGLE_TEST_BASE" });
+    vi.stubEnv("TANGSTD_GOOGLE_TEST_BASE", " http://127.0.0.1:9/ ");
+    const base = new InSpec({ name: "base-url-env", value: "TANGSTD_GOOGLE_TEST_BASE" });
     await FetchTokeninfo(ctx, [new InSpec({ name: "id-token", value: "a.b.c" }), base, out]);
     const u1 = new URL(seen[1].url);
     expect(u1.host).toBe("127.0.0.1:9");
     expect(u1.pathname).toBe("/tokeninfo");
 
-    vi.stubEnv("TANGOSTD_GOOGLE_TEST_BASE", "");
+    vi.stubEnv("TANGSTD_GOOGLE_TEST_BASE", "");
     await FetchTokeninfo(ctx, [new InSpec({ name: "id-token", value: "a.b.c" }), base]);
     expect(new URL(seen[2].url).host).toBe("oauth2.googleapis.com");
   });
@@ -156,8 +156,8 @@ describe("google fetch", () => {
     expect(statusOf(await caught(() => FetchTokeninfo(ctx, tok("a.b.c"))))).toBe(401);
     downGoogle();
     expect(statusOf(await caught(() => FetchTokeninfo(ctx, tok("a.b.c"))))).toBe(401);
-    vi.stubEnv("TANGOSTD_GOOGLE_TEST_BASE", "http://[::1");
-    expect(statusOf(await caught(() => FetchTokeninfo(ctx, [...tok("a.b.c"), new InSpec({ name: "base-url-env", value: "TANGOSTD_GOOGLE_TEST_BASE" })])))).toBe(401);
+    vi.stubEnv("TANGSTD_GOOGLE_TEST_BASE", "http://[::1");
+    expect(statusOf(await caught(() => FetchTokeninfo(ctx, [...tok("a.b.c"), new InSpec({ name: "base-url-env", value: "TANGSTD_GOOGLE_TEST_BASE" })])))).toBe(401);
     fakeGoogle(200, `{}`);
     expect(await caught(() => FetchTokeninfo(ctx, [...tok("a.b.c"), new OutSpec({ name: "tokeninfo" })]))).toBeInstanceOf(Error);
     for (const specs of [[], tok("a.b.c").slice(0, 0), [...tok("a.b.c"), new InSpec({ name: "base-url-env", value: 1 })]] as Specs[]) {

@@ -2,7 +2,7 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use toulmin::{Context, MapContext, Spec};
+use tangine::{Context, MapContext, Spec};
 
 use super::add_cookie::add_cookie;
 use super::content_type_of::content_type_of;

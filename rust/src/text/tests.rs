@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use toulmin::{MapContext, Spec};
+use tangine::{MapContext, Spec};
 
 use super::*;
 use crate::internal::testutil::{get, lit, out};

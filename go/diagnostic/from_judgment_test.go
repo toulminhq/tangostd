@@ -5,20 +5,20 @@ package diagnostic
 import (
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 func TestFromJudgment(t *testing.T) {
-	ctx := toulmin.NewContext()
+	ctx := tangine.NewContext()
 	var out []map[string]string
 	catalog := map[string]map[string]string{"X": {"severity": "WARNING", "message": "{{.Item.name}} {{.Evidence.Actual}}"}}
 	items := []map[string]any{{"name": "a"}, {"name": "b"}, {"name": "c"}}
-	witness := toulmin.EvalResult{Verdict: 1, Evidence: toulmin.Fact{Actual: 7}}
-	nested := []toulmin.EvalResult{witness}
-	positive := toulmin.EvalResult{Name: "opaque", Verdict: 1, Evidence: nested}
-	rows := []toulmin.EvalResult{{Verdict: 1, Evidence: []toulmin.EvalResult{positive, {Verdict: -1}, positive}}}
+	witness := tangine.EvalResult{Verdict: 1, Evidence: tangine.Fact{Actual: 7}}
+	nested := []tangine.EvalResult{witness}
+	positive := tangine.EvalResult{Name: "opaque", Verdict: 1, Evidence: nested}
+	rows := []tangine.EvalResult{{Verdict: 1, Evidence: []tangine.EvalResult{positive, {Verdict: -1}, positive}}}
 	record := map[string]any{"verdict": 1.0, "results": rows}
-	b := toulmin.Backing{toulmin.InSpec{Name: "code", Value: "X"}, toulmin.InSpec{Name: "catalog", Value: catalog}, toulmin.InSpec{Name: "findings", Value: &out}, toulmin.InSpec{Name: "result", Value: record}, toulmin.InSpec{Name: "items", Value: items}}
+	b := tangine.Backing{tangine.InSpec{Name: "code", Value: "X"}, tangine.InSpec{Name: "catalog", Value: catalog}, tangine.InSpec{Name: "findings", Value: &out}, tangine.InSpec{Name: "result", Value: record}, tangine.InSpec{Name: "items", Value: items}}
 	if err := FromJudgment(ctx, b); err != nil || len(out) != 2 || out[0]["message"] != "a 7" || out[1]["message"] != "c 7" {
 		t.Fatal(err, out)
 	}
@@ -26,7 +26,7 @@ func TestFromJudgment(t *testing.T) {
 	if err := FromJudgment(ctx, b); err == nil || len(out) != 2 {
 		t.Fatal(err, out)
 	}
-	rows[0].Evidence = []toulmin.EvalResult{positive}
+	rows[0].Evidence = []tangine.EvalResult{positive}
 	if err := FromJudgment(ctx, b); err == nil {
 		t.Fatal("missing evidence was accepted")
 	}
@@ -40,7 +40,7 @@ func TestFromJudgment(t *testing.T) {
 	if err := FromJudgment(ctx, b[:4]); err != nil || len(out) != 3 || out[2]["message"] != "X 7" {
 		t.Fatal(err, out)
 	}
-	record["results"] = []toulmin.EvalResult{witness, witness}
+	record["results"] = []tangine.EvalResult{witness, witness}
 	if err := FromJudgment(ctx, b[:4]); err == nil || len(out) != 3 {
 		t.Fatal("multiple conclusions accepted")
 	}

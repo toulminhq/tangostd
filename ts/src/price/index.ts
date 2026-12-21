@@ -1,4 +1,4 @@
-import { arg, specsSet, specsGet, findSpec, optArg, FuncKind, type Context, type Registry, type Specs } from "toulmin";
+import { arg, specsSet, specsGet, findSpec, optArg, FuncKind, type Context, type Registry, type Specs } from "tangine";
 import { tMap, tString } from "../internal/check.js";
 import { discountArg, numArg, tDiscount } from "./args.js";
 import { BulkOrderSpec, MemberSpec, DiscountSpec } from "./specs.js";
@@ -157,7 +157,7 @@ export function CapDiscount(ctx: Context, specs: Specs): void {
 const rule = FuncKind.Rule;
 
 /**
- * Funcs lists the functions TANGO documents may call from this package.
+ * Funcs lists the functions TANGDOWN documents may call from this package.
  * discount is also taken from a typed DiscountSpec, level and discount from
  * a typed MemberSpec, min-quantity from a typed BulkOrderSpec, when one is
  * attached.

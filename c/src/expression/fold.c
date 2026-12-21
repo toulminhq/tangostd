@@ -52,7 +52,7 @@ static bool rune_fold_eq(uint32_t a, uint32_t b) {
            towupper_l(wa, utf8_locale) == towupper_l(wb, utf8_locale);
 }
 
-bool tangostd__expression_equal_fold(const char *a, size_t na, const char *b, size_t nb) {
+bool tangstd__expression_equal_fold(const char *a, size_t na, const char *b, size_t nb) {
     const unsigned char *s = (const unsigned char *)a, *t = (const unsigned char *)b;
     size_t i = 0, j = 0;
     while (i < na && j < nb) {

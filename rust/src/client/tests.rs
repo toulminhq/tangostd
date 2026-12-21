@@ -69,7 +69,7 @@ fn info_field(info: &AnyMap, k: &str) -> String {
     info[k].downcast_ref::<String>().cloned().unwrap()
 }
 
-fn session_info(ctx: &dyn toulmin::Context) -> AnyMap {
+fn session_info(ctx: &dyn tangine::Context) -> AnyMap {
     let session = get::<AnyMap>(ctx, "session").expect("session");
     session["client"]
         .downcast_ref::<AnyMap>()

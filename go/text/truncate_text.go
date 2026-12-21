@@ -5,7 +5,7 @@ package text
 import (
 	"fmt"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // @func truncateText
@@ -15,19 +15,19 @@ import (
 // (default "...") and writes truncated. Text of at most max-length runes is
 // written unchanged; longer text is cut to max-length runes and suffix is
 // appended. A negative max-length is an error.
-func TruncateText(ctx toulmin.Context, backing toulmin.Backing) error {
-	text, err := toulmin.Arg[string](ctx, backing, "text")
+func TruncateText(ctx tangine.Context, backing tangine.Backing) error {
+	text, err := tangine.Arg[string](ctx, backing, "text")
 	if err != nil {
 		return err
 	}
-	maxLength, err := toulmin.Arg[int64](ctx, backing, "max-length")
+	maxLength, err := tangine.Arg[int64](ctx, backing, "max-length")
 	if err != nil {
 		return err
 	}
 	if maxLength < 0 {
 		return fmt.Errorf("text: max-length must not be negative, got %d", maxLength)
 	}
-	suffix, err := toulmin.OptArg[string](ctx, backing, "suffix")
+	suffix, err := tangine.OptArg[string](ctx, backing, "suffix")
 	if err != nil {
 		return err
 	}

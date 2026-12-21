@@ -10,7 +10,7 @@
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <unistd.h>
-#include <tangostd/errors.h>
+#include <tangstd/errors.h>
 
 #include "../internal/internal.h"
 
@@ -64,19 +64,19 @@ static int beneath_open(int dirfd, const char *path, int flags, mode_t mode) {
 }
 
 /* os.MkdirAll(path, 0o755) — 루트 디렉터리용(루트 밖 경로이므로 일반 mkdir) */
-static toulmin_error *mkdir_all(const char *path) {
+static tangine_error *mkdir_all(const char *path) {
     struct stat st;
     if (stat(path, &st) == 0) {
         if (S_ISDIR(st.st_mode)) return NULL;
-        return tangostd__file_path_err("mkdir", path, ENOTDIR);
+        return tangstd__file_path_err("mkdir", path, ENOTDIR);
     }
     char *p = strdup(path);
-    if (!p) return toulmin_errorf("out of memory");
+    if (!p) return tangine_errorf("out of memory");
     for (char *s = p + 1; *s; s++) {
         if (*s != '/') continue;
         *s = '\0';
         if (mkdir(p, 0755) != 0 && errno != EEXIST) {
-            toulmin_error *e = tangostd__file_path_err("mkdir", p, errno);
+            tangine_error *e = tangstd__file_path_err("mkdir", p, errno);
             free(p);
             return e;
         }
@@ -85,7 +85,7 @@ static toulmin_error *mkdir_all(const char *path) {
     if (mkdir(p, 0755) != 0) {
         int en = errno;
         if (!(en == EEXIST && stat(p, &st) == 0 && S_ISDIR(st.st_mode))) {
-            toulmin_error *e = tangostd__file_path_err("mkdir", p, en == EEXIST ? ENOTDIR : en);
+            tangine_error *e = tangstd__file_path_err("mkdir", p, en == EEXIST ? ENOTDIR : en);
             free(p);
             return e;
         }
@@ -94,16 +94,16 @@ static toulmin_error *mkdir_all(const char *path) {
     return NULL;
 }
 
-toulmin_error *tangostd__file_open_local_root(const char *root, const char *key, bool create, int *root_fd, char **name) {
+tangine_error *tangstd__file_open_local_root(const char *root, const char *key, bool create, int *root_fd, char **name) {
     *root_fd = -1;
     *name = NULL;
     char *clean = NULL;
     if (!clean_local(key, &clean)) {
-        tangostd_service_error *se = tangostd_errors_new(400, "bad_request", "invalid file key");
-        return se ? &se->base : toulmin_errorf("out of memory");
+        tangstd_service_error *se = tangstd_errors_new(400, "bad_request", "invalid file key");
+        return se ? &se->base : tangine_errorf("out of memory");
     }
     if (create) {
-        toulmin_error *e = mkdir_all(root);
+        tangine_error *e = mkdir_all(root);
         if (e) {
             free(clean);
             return e;
@@ -113,7 +113,7 @@ toulmin_error *tangostd__file_open_local_root(const char *root, const char *key,
     if (fd < 0) {
         int en = errno;
         free(clean);
-        return tangostd__file_path_err("open", root, en);
+        return tangstd__file_path_err("open", root, en);
     }
     *root_fd = fd;
     *name = clean;
@@ -121,10 +121,10 @@ toulmin_error *tangostd__file_open_local_root(const char *root, const char *key,
 }
 
 /* Root.MkdirAll(dir, 0o755): 앞에서부터 성분마다 루트 아래로 열어 보고, 없으면 부모 안에 만든다. */
-static toulmin_error *mkdir_all_beneath(int root_fd, const char *dir) {
+static tangine_error *mkdir_all_beneath(int root_fd, const char *dir) {
     if (strcmp(dir, ".") == 0) return NULL;
     char *p = strdup(dir);
-    if (!p) return toulmin_errorf("out of memory");
+    if (!p) return tangine_errorf("out of memory");
     size_t n = strlen(p);
     for (size_t i = 0; i <= n; i++) {
         if (p[i] != '/' && p[i] != '\0') continue;
@@ -146,7 +146,7 @@ static toulmin_error *mkdir_all_beneath(int root_fd, const char *dir) {
                 int en = errno;
                 if (pfd != root_fd) close(pfd);
                 if (rc != 0 && en != EEXIST) {
-                    toulmin_error *e = tangostd__file_path_err("mkdirat", p, en);
+                    tangine_error *e = tangstd__file_path_err("mkdirat", p, en);
                     free(p);
                     return e;
                 }
@@ -154,7 +154,7 @@ static toulmin_error *mkdir_all_beneath(int root_fd, const char *dir) {
             }
         }
         if (fd < 0) {
-            toulmin_error *e = tangostd__file_path_err("mkdirat", p, errno);
+            tangine_error *e = tangstd__file_path_err("mkdirat", p, errno);
             free(p);
             return e;
         }
@@ -172,33 +172,33 @@ static char *dir_of(const char *name) {
     return strndup(name, (size_t)(s - name));
 }
 
-static toulmin_error *lf_upload(void *self, toulmin_context *ctx, const char *key, const void *body, size_t n) {
+static tangine_error *lf_upload(void *self, tangine_context *ctx, const char *key, const void *body, size_t n) {
     (void)ctx;
-    tangostd__file_local *f = self;
+    tangstd__file_local *f = self;
     int rfd;
     char *name;
-    toulmin_error *err = tangostd__file_open_local_root(f->root, key, true, &rfd, &name);
+    tangine_error *err = tangstd__file_open_local_root(f->root, key, true, &rfd, &name);
     if (err) return err;
     char *dir = dir_of(name);
-    if (!dir) err = toulmin_errorf("out of memory");
+    if (!dir) err = tangine_errorf("out of memory");
     else err = mkdir_all_beneath(rfd, dir);
     free(dir);
     if (!err) {
         int fd = beneath_open(rfd, name, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-        if (fd < 0) err = tangostd__file_path_err("openat", name, errno);
+        if (fd < 0) err = tangstd__file_path_err("openat", name, errno);
         else {
             const char *p = body;
             while (n > 0) {
                 ssize_t w = write(fd, p, n);
                 if (w < 0) {
                     if (errno == EINTR) continue;
-                    err = tangostd__file_path_err("write", name, errno);
+                    err = tangstd__file_path_err("write", name, errno);
                     break;
                 }
                 p += w;
                 n -= (size_t)w;
             }
-            if (close(fd) != 0 && !err) err = tangostd__file_path_err("close", name, errno);
+            if (close(fd) != 0 && !err) err = tangstd__file_path_err("close", name, errno);
         }
     }
     free(name);
@@ -206,34 +206,34 @@ static toulmin_error *lf_upload(void *self, toulmin_context *ctx, const char *ke
     return err;
 }
 
-static toulmin_error *lf_download(void *self, toulmin_context *ctx, const char *key, char **out, size_t *out_n) {
+static tangine_error *lf_download(void *self, tangine_context *ctx, const char *key, char **out, size_t *out_n) {
     (void)ctx;
-    tangostd__file_local *f = self;
+    tangstd__file_local *f = self;
     int rfd;
     char *name;
-    toulmin_error *err = tangostd__file_open_local_root(f->root, key, false, &rfd, &name);
+    tangine_error *err = tangstd__file_open_local_root(f->root, key, false, &rfd, &name);
     if (err) return err;
     int fd = beneath_open(rfd, name, O_RDONLY, 0);
-    if (fd < 0) err = tangostd__file_path_err("openat", name, errno);
+    if (fd < 0) err = tangstd__file_path_err("openat", name, errno);
     else {
-        tangostd__buf b = {0};
+        tangstd__buf b = {0};
         char chunk[8192];
         for (;;) {
             ssize_t r = read(fd, chunk, sizeof chunk);
             if (r < 0) {
                 if (errno == EINTR) continue;
-                err = tangostd__file_path_err("read", name, errno);
+                err = tangstd__file_path_err("read", name, errno);
                 break;
             }
             if (r == 0) break;
-            tangostd__buf_putn(&b, chunk, (size_t)r);
+            tangstd__buf_putn(&b, chunk, (size_t)r);
         }
         close(fd);
-        if (err) tangostd__buf_free(&b);
+        if (err) tangstd__buf_free(&b);
         else {
             size_t len = b.len;
-            char *data = tangostd__buf_take(&b);
-            if (!data) err = toulmin_errorf("out of memory");
+            char *data = tangstd__buf_take(&b);
+            if (!data) err = tangine_errorf("out of memory");
             else {
                 *out = data;
                 *out_n = len;
@@ -246,23 +246,23 @@ static toulmin_error *lf_download(void *self, toulmin_context *ctx, const char *
 }
 
 /* Root.Remove: 파일 또는 빈 디렉터리를 지운다. 없는 파일(또는 루트)은 오류가 아니다. */
-static toulmin_error *lf_del(void *self, toulmin_context *ctx, const char *key) {
+static tangine_error *lf_del(void *self, tangine_context *ctx, const char *key) {
     (void)ctx;
-    tangostd__file_local *f = self;
+    tangstd__file_local *f = self;
     int rfd;
     char *name;
-    toulmin_error *err = tangostd__file_open_local_root(f->root, key, false, &rfd, &name);
+    tangine_error *err = tangstd__file_open_local_root(f->root, key, false, &rfd, &name);
     if (!err) {
         const char *slash = strrchr(name, '/');
         const char *base = slash ? slash + 1 : name;
         int pfd = rfd;
-        if (strcmp(base, ".") == 0) err = tangostd__file_path_err("remove", name, EINVAL);
+        if (strcmp(base, ".") == 0) err = tangstd__file_path_err("remove", name, EINVAL);
         else if (slash) {
             char *parent = strndup(name, (size_t)(slash - name));
-            if (!parent) err = toulmin_errorf("out of memory");
+            if (!parent) err = tangine_errorf("out of memory");
             else {
                 pfd = beneath_open(rfd, parent, O_RDONLY | O_DIRECTORY, 0);
-                if (pfd < 0) err = tangostd__file_path_err("remove", name, errno);
+                if (pfd < 0) err = tangstd__file_path_err("remove", name, errno);
                 free(parent);
             }
         }
@@ -271,29 +271,29 @@ static toulmin_error *lf_del(void *self, toulmin_context *ctx, const char *key) 
                 int en = errno;
                 if (en == EISDIR && unlinkat(pfd, base, AT_REMOVEDIR) == 0) en = 0;
                 else if (en == EISDIR) en = errno;
-                if (en) err = tangostd__file_path_err("remove", name, en);
+                if (en) err = tangstd__file_path_err("remove", name, en);
             }
         }
         if (pfd >= 0 && pfd != rfd) close(pfd);
         free(name);
         close(rfd);
     }
-    if (tangostd__file_is_not_found(err)) {
-        toulmin_error_free(err);
+    if (tangstd__file_is_not_found(err)) {
+        tangine_error_free(err);
         return NULL;
     }
     return err;
 }
 
 static void lf_destroy(void *self) {
-    tangostd__file_local *f = self;
+    tangstd__file_local *f = self;
     if (!f) return;
     free(f->root);
     free(f);
 }
 
-tangostd_file_model *tangostd_file_new_local_file(const char *root) {
-    tangostd__file_local *f = calloc(1, sizeof *f);
+tangstd_file_model *tangstd_file_new_local_file(const char *root) {
+    tangstd__file_local *f = calloc(1, sizeof *f);
     if (!f) return NULL;
     f->root = strdup(root ? root : "");
     if (!f->root) {

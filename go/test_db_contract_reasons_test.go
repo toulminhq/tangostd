@@ -1,6 +1,6 @@
 //ff:func feature=rules type=rule control=iteration dimension=1
 //ff:what dbContractReasons — interface.yaml 내용에서 DB 계약(SQL 포트·canonical DDL/쿼리·SQL 문·postgres 구현)을 찾아 이유를 돌려준다
-package tangostd
+package tangstd
 
 import "regexp"
 

@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use toulmin::Graph;
+use tangine::Graph;
 
 use super::rule_audience_mismatch::audience_mismatch;
 use super::rule_email_not_verified::email_not_verified;
@@ -11,7 +11,7 @@ use super::rule_token_expired::token_expired;
 use super::rule_unexpected_issuer::unexpected_issuer;
 
 thread_local! {
-    /// check_claims가 평가하는 클레임 판단(Go `claimsGraph`). toulmin Graph는 스레드 사이에
+    /// check_claims가 평가하는 클레임 판단(Go `claimsGraph`). tangine Graph는 스레드 사이에
     /// 나눌 수 없어 스레드마다 하나를 두며, 시험이 평가가 실패하는 그래프로 바꿀 수 있다.
     pub(super) static CLAIMS_GRAPH: RefCell<Graph> = RefCell::new(new_claims_graph());
 }

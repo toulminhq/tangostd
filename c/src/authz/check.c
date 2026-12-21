@@ -1,52 +1,52 @@
 #define _POSIX_C_SOURCE 200809L
-#include <tangostd/authz.h>
+#include <tangstd/authz.h>
 #include <stdlib.h>
 #include <string.h>
 
-static toulmin_error *validate(toulmin_context *ctx, toulmin_spec *const *specs, size_t n) {
-    toulmin_value *action = NULL, *resource = NULL, *id = NULL, *owners = NULL;
-    toulmin_error *err = toulmin_arg(ctx, specs, n, "action", TOULMIN_VALUE_STRING, &action);
-    if (!err) err = toulmin_arg(ctx, specs, n, "resource", TOULMIN_VALUE_STRING, &resource);
-    if (!err) err = toulmin_opt_arg(ctx, specs, n, "resource-id", TOULMIN_VALUE_STRING, &id);
-    if (!err) err = toulmin_opt_arg(ctx, specs, n, "owners", TOULMIN_VALUE_MAP, &owners);
-    for (size_t i = 0; !err && i < toulmin_value_len(owners); i++)
-        if (toulmin_value_kind_of(toulmin_value_map_value_at(owners, i)) != TOULMIN_VALUE_MAP)
-            err = toulmin_errorf("invalid owner map");
-    toulmin_value_release(action);
-    toulmin_value_release(resource);
-    toulmin_value_release(id);
-    toulmin_value_release(owners);
+static tangine_error *validate(tangine_context *ctx, tangine_spec *const *specs, size_t n) {
+    tangine_value *action = NULL, *resource = NULL, *id = NULL, *owners = NULL;
+    tangine_error *err = tangine_arg(ctx, specs, n, "action", TANGINE_VALUE_STRING, &action);
+    if (!err) err = tangine_arg(ctx, specs, n, "resource", TANGINE_VALUE_STRING, &resource);
+    if (!err) err = tangine_opt_arg(ctx, specs, n, "resource-id", TANGINE_VALUE_STRING, &id);
+    if (!err) err = tangine_opt_arg(ctx, specs, n, "owners", TANGINE_VALUE_MAP, &owners);
+    for (size_t i = 0; !err && i < tangine_value_len(owners); i++)
+        if (tangine_value_kind_of(tangine_value_map_value_at(owners, i)) != TANGINE_VALUE_MAP)
+            err = tangine_errorf("invalid owner map");
+    tangine_value_release(action);
+    tangine_value_release(resource);
+    tangine_value_release(id);
+    tangine_value_release(owners);
     return err;
 }
 
-toulmin_status tangostd_authz_check(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+tangine_status tangstd_authz_check(tangine_context *ctx, tangine_spec *const *specs, size_t n_specs,
         void *user_data, double *out_verdict, void **out_evidence) {
     const char *disabled = getenv("DISABLE_AUTHZ");
     *out_evidence = NULL;
     if (disabled && !strcmp(disabled, "1")) {
         *out_verdict = 1;
-        return TOULMIN_OK;
+        return TANGINE_OK;
     }
     *out_verdict = -1;
-    const toulmin_func_entry *policy = user_data;
-    if (toulmin_kind_of(policy) != TOULMIN_KIND_RULE || policy->rule == tangostd_authz_check) {
-        *out_evidence = toulmin_value_error(toulmin_errorf("authz: missing or invalid policy"));
-        return TOULMIN_OK;
+    const tangine_func_entry *policy = user_data;
+    if (tangine_kind_of(policy) != TANGINE_KIND_RULE || policy->rule == tangstd_authz_check) {
+        *out_evidence = tangine_value_error(tangine_errorf("authz: missing or invalid policy"));
+        return TANGINE_OK;
     }
-    toulmin_error *err = validate(ctx, specs, n_specs);
+    tangine_error *err = validate(ctx, specs, n_specs);
     if (err) {
-        *out_evidence = toulmin_value_error(err);
-        return TOULMIN_OK;
+        *out_evidence = tangine_value_error(err);
+        return TANGINE_OK;
     }
     double v = -1;
     void *ev = NULL;
-    toulmin_status st = policy->rule(ctx, specs, n_specs, NULL, &v, &ev);
-    if (st == TOULMIN_OK && v == 1 && !toulmin_value_as_error(ev)) *out_verdict = 1;
-    if (st != TOULMIN_OK && !toulmin_value_as_error(ev)) {
-        toulmin_value_release(ev);
-        ev = toulmin_value_error(toulmin_errorf("authz: policy failed (status %d)", st));
+    tangine_status st = policy->rule(ctx, specs, n_specs, NULL, &v, &ev);
+    if (st == TANGINE_OK && v == 1 && !tangine_value_as_error(ev)) *out_verdict = 1;
+    if (st != TANGINE_OK && !tangine_value_as_error(ev)) {
+        tangine_value_release(ev);
+        ev = tangine_value_error(tangine_errorf("authz: policy failed (status %d)", st));
     }
-    if (!ev && *out_verdict < 0) ev = toulmin_value_error(toulmin_errorf("forbidden"));
+    if (!ev && *out_verdict < 0) ev = tangine_value_error(tangine_errorf("forbidden"));
     *out_evidence = ev;
-    return TOULMIN_OK;
+    return TANGINE_OK;
 }

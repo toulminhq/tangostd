@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{CtxRef, Fact, MapContext, Spec, StringListSpec};
+use tangine::{CtxRef, Fact, MapContext, Spec, StringListSpec};
 
 use super::compare::compare;
 use super::compare_numeric::compare_numeric;
@@ -22,7 +22,7 @@ use crate::internal::testutil::{at, ctx_of, lit, lit_rc};
 use crate::internal::{fmt_v, AnyList, AnyMap};
 
 type Rule = fn(
-    &dyn toulmin::Context,
+    &dyn tangine::Context,
     &[Rc<dyn Spec>],
 ) -> Result<(f64, Option<Rc<dyn Any>>), Box<dyn Error>>;
 
@@ -1244,10 +1244,10 @@ fn collection_evidence() {
 }
 #[test]
 fn each_callback_stops_and_isolates() {
-    fn visit(c: &dyn toulmin::Context, b: &[Rc<dyn Spec>]) -> Result<(), Box<dyn Error>> {
+    fn visit(c: &dyn tangine::Context, b: &[Rc<dyn Spec>]) -> Result<(), Box<dyn Error>> {
         assert!(c.get("seen").is_none());
         c.set("seen", rc(true));
-        if toulmin::arg::<i64>(c, b, "item")? == 2 {
+        if tangine::arg::<i64>(c, b, "item")? == 2 {
             return Err("stop".into());
         }
         Ok(())
@@ -1256,7 +1256,7 @@ fn each_callback_stops_and_isolates() {
         &MapContext::new(),
         &[
             lit("items", vec![1i64, 2, 3]),
-            lit("do", visit as toulmin::DoFn),
+            lit("do", visit as tangine::DoFn),
         ],
     )
     .unwrap_err();

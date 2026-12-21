@@ -1,4 +1,4 @@
-import type { TypeCheck } from "toulmin";
+import type { TypeCheck } from "tangine";
 import { isPlainObject } from "../internal/check.js";
 
 /** Coupon represents a coupon that may apply to a purchase. */

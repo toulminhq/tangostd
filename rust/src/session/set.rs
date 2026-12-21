@@ -2,7 +2,7 @@ use std::error::Error;
 use std::rc::Rc;
 use std::time::Duration;
 
-use toulmin::{arg, Context, Spec};
+use tangine::{arg, Context, Spec};
 
 use super::require_model::require_model;
 

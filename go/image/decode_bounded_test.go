@@ -9,15 +9,15 @@ import (
 	"image/png"
 	"testing"
 
-	toulminerrors "github.com/toulminhq/tangostd/go/errors"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	tangineerrors "github.com/tangine/tangstd/go/errors"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 func TestDecodeBounded(t *testing.T) {
 	bomb := pngHeader(100000, 100000)
-	for _, fn := range []func(toulmin.Context, toulmin.Backing) error{Thumbnail, OgImage} {
-		err := fn(toulmin.NewContext(), toulmin.Backing{toulmin.InSpec{Name: "data", Value: bomb}, toulmin.OutSpec{Name: "data", Path: []string{"out"}}})
-		var se *toulminerrors.ServiceError
+	for _, fn := range []func(tangine.Context, tangine.Backing) error{Thumbnail, OgImage} {
+		err := fn(tangine.NewContext(), tangine.Backing{tangine.InSpec{Name: "data", Value: bomb}, tangine.OutSpec{Name: "data", Path: []string{"out"}}})
+		var se *tangineerrors.ServiceError
 		if !errors.As(err, &se) || se.Status != 0 || se.Code != "payload_too_large" {
 			t.Fatalf("bomb: %v", err)
 		}

@@ -1,4 +1,4 @@
-import { arg, FuncKind, specsSet, type Context, type Registry, type Specs } from "toulmin";
+import { arg, FuncKind, specsSet, type Context, type Registry, type Specs } from "tangine";
 import { tInt64, tString } from "../internal/check.js";
 import { base32NoPad, goPathEscape, goValuesEncode, lowerBase32Alphabet } from "../internal/mfa-url.js";
 import { deps } from "./deps.js";
@@ -114,7 +114,7 @@ export function HashBackupCode(ctx: Context, specs: Specs): void {
   specsSet(specs, ctx, "hash", backupHash(key, userID, normalizeBackupCode(code)));
 }
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   NewTotpSecret: {
     fn: NewTotpSecret,

@@ -1,5 +1,5 @@
 // Package-internal helpers of response (not re-exported from index.ts).
-import { arg, optArg, specsGet, type Context, type Specs } from "toulmin";
+import { arg, optArg, specsGet, type Context, type Specs } from "tangine";
 import { tBool, tInt64, tString } from "../internal/check.js";
 import { CtxKey, from, Value, type FileData, type Kind, type ResponseCookie, type SameSite } from "./value.js";
 

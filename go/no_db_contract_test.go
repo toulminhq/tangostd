@@ -1,6 +1,6 @@
 //ff:func feature=rules type=rule control=iteration dimension=1
 //ff:what TestNoDBContract — 어떤 interface.yaml 도 SQL 포트·canonical DDL/쿼리·SQL 문·postgres 구현 계약을 두지 않는다 (DB 를 감싼 주입 저장소 금지)
-package tangostd
+package tangstd
 
 import (
 	"io/fs"
@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// TestNoDBContract enforces the README rule "tangostd does not take a store
+// TestNoDBContract enforces the README rule "tangstd does not take a store
 // that wraps a database": a package's interface.yaml is where a store
 // injected through Init used to be declared as SQL (query ports, canonical
 // DDL / queries, postgres-gated ports). None may remain; file, session,

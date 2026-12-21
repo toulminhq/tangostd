@@ -7,7 +7,7 @@
 static bool has(const char *ua, const char *s) { return strstr(ua, s) != NULL; }
 
 /* browserOf: 순서가 중요하다. Edge·Opera·Samsung Internet UA에도 "Chrome/"이 있고, Chrome UA에는 "Safari/"가 있다. */
-const char *tangostd__client_browser_of(const char *ua) {
+const char *tangstd__client_browser_of(const char *ua) {
     if (!ua || ua[0] == '\0') return "";
     if (has(ua, "Edg/") || has(ua, "EdgA/") || has(ua, "EdgiOS/")) return "Edge";
     if (has(ua, "OPR/") || has(ua, "Opera")) return "Opera";
@@ -21,7 +21,7 @@ const char *tangostd__client_browser_of(const char *ua) {
 }
 
 /* osOf: iPad UA에도 "Mac OS X"가 있어 iOS를 macOS보다 먼저 본다. */
-const char *tangostd__client_os_of(const char *ua) {
+const char *tangstd__client_os_of(const char *ua) {
     if (!ua || ua[0] == '\0') return "";
     if (has(ua, "Windows")) return "Windows";
     if (has(ua, "iPhone") || has(ua, "iPad") || has(ua, "iPod")) return "iOS";
@@ -33,7 +33,7 @@ const char *tangostd__client_os_of(const char *ua) {
 }
 
 /* deviceOf: tablet, mobile, OS를 알면 desktop, 아니면 "". */
-const char *tangostd__client_device_of(const char *ua, const char *os) {
+const char *tangstd__client_device_of(const char *ua, const char *os) {
     if (!ua) ua = "";
     if (has(ua, "iPad") || has(ua, "Tablet") || (has(ua, "Android") && !has(ua, "Mobile"))) return "tablet";
     if (has(ua, "iPhone") || has(ua, "iPod") || has(ua, "Mobile")) return "mobile";

@@ -1,7 +1,7 @@
 {
-  "name": "tangostd",
+  "name": "tangstd",
   "version": "0.10.0",
-  "description": "TANGO standard function packages (rule and do functions) on the toulmin engine, for TypeScript",
+  "description": "TANGDOWN standard function packages (rule and do functions) on the tangine engine, for TypeScript",
   "type": "module",
   "exports": {
     "./approve": {
@@ -128,7 +128,7 @@
     "sanitize-html": "^2.18.2",
     "sharp": "^0.35.6",
     "slugify": "^1.6.9",
-    "toulmin": "file:../../toulmin/ts"
+    "tangine": "file:../../tangine/ts"
   },
   "devDependencies": {
     "@types/node": "^22",

@@ -1,7 +1,7 @@
 use std::any::Any;
 use std::rc::Rc;
 
-use toulmin::MapContext;
+use tangine::MapContext;
 
 use std::error::Error;
 

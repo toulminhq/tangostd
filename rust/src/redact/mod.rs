@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use toulmin::Registry;
+use tangine::Registry;
 
 mod default_keys;
 mod replace_attr;
@@ -16,5 +16,5 @@ pub use replace_attr::{replace_attr, REDACTED};
 #[cfg(test)]
 mod tests;
 
-/// TANGO 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). rule·do 함수가 없다.
+/// TANGDOWN 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). rule·do 함수가 없다.
 pub static FUNCS: LazyLock<Registry> = LazyLock::new(|| Registry(BTreeMap::new()));

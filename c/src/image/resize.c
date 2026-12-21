@@ -1,6 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
-#include <tangostd/image.h>
-#include <tangostd/errors.h>
+#include <tangstd/image.h>
+#include <tangstd/errors.h>
 #include <limits.h>
 #include <dlfcn.h>
 #include <string.h>
@@ -43,22 +43,22 @@ static const char *dimensions(const unsigned char *p, size_t n, unsigned *w, uns
     return NULL;
 }
 
-static toulmin_error *resize(toulmin_context *ctx, toulmin_spec *const *specs, size_t n, int width, int height) {
-    toulmin_value *data=NULL;
-    toulmin_error *err=toulmin_arg(ctx,specs,n,"data",TOULMIN_VALUE_BYTES,&data);
+static tangine_error *resize(tangine_context *ctx, tangine_spec *const *specs, size_t n, int width, int height) {
+    tangine_value *data=NULL;
+    tangine_error *err=tangine_arg(ctx,specs,n,"data",TANGINE_VALUE_BYTES,&data);
     if (err) return err;
     size_t len;
-    const unsigned char *bytes=toulmin_value_as_bytes(data,&len);
+    const unsigned char *bytes=tangine_value_as_bytes(data,&len);
     unsigned w=0,h=0;
     const char *decoder=dimensions(bytes,len,&w,&h);
     void *lib=NULL;
-    if (!decoder || !w || !h || len>INT_MAX) { err=toulmin_errorf("invalid or unsupported image"); goto done; }
+    if (!decoder || !w || !h || len>INT_MAX) { err=tangine_errorf("invalid or unsupported image"); goto done; }
     if ((uint64_t)w*h>40000000) {
-        err=(toulmin_error *)tangostd_errors_wrap(413,"payload_too_large","image too large",toulmin_errorf("image: %ux%u",w,h));
+        err=(tangine_error *)tangstd_errors_wrap(413,"payload_too_large","image too large",tangine_errorf("image: %ux%u",w,h));
         goto done;
     }
     lib=dlopen("libgd.so.3",RTLD_NOW|RTLD_LOCAL);
-    if (!lib) { err=toulmin_errorf("libgd unavailable"); goto done; }
+    if (!lib) { err=tangine_errorf("libgd unavailable"); goto done; }
     void *(*decode)(int,void *)=dlsym(lib,decoder);
     void *(*create)(int,int)=dlsym(lib,"gdImageCreateTrueColor");
     void (*copy)(void *,void *,int,int,int,int,int,int,int,int)=dlsym(lib,"gdImageCopyResampled");
@@ -68,10 +68,10 @@ static toulmin_error *resize(toulmin_context *ctx, toulmin_spec *const *specs, s
     void (*destroy)(void *)=dlsym(lib,"gdImageDestroy");
     void (*release)(void *)=dlsym(lib,"gdFree");
     if (!decode || !create || !copy || !blend || !alpha || !encode || !destroy || !release) {
-        err=toulmin_errorf("libgd missing codec"); goto done;
+        err=tangine_errorf("libgd missing codec"); goto done;
     }
     void *src=decode((int)len,(void *)bytes), *dst=src?create(width,height):NULL;
-    if (!dst) err=toulmin_errorf("image decode failed");
+    if (!dst) err=tangine_errorf("image decode failed");
     else {
         int cw=(int)w,ch=(int)h;
         if ((int64_t)w*height>(int64_t)h*width) cw=(int)((int64_t)h*width/height);
@@ -81,9 +81,9 @@ static toulmin_error *resize(toulmin_context *ctx, toulmin_spec *const *specs, s
         copy(dst,src,0,0,((int)w-cw)/2,((int)h-ch)/2,width,height,cw,ch);
         int size=0;
         void *png=encode(dst,&size);
-        if (!png) err=toulmin_errorf("image encode failed");
+        if (!png) err=tangine_errorf("image encode failed");
         else {
-            err=toulmin_specs_set(ctx,specs,n,"data",toulmin_value_bytes(png,size));
+            err=tangine_specs_set(ctx,specs,n,"data",tangine_value_bytes(png,size));
             release(png);
         }
         destroy(dst);
@@ -91,16 +91,16 @@ static toulmin_error *resize(toulmin_context *ctx, toulmin_spec *const *specs, s
     if (src) destroy(src);
 done:
     if (lib) dlclose(lib);
-    toulmin_value_release(data);
+    tangine_value_release(data);
     return err;
 }
 
-toulmin_error *tangostd_image_thumbnail(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs, void *user_data) {
+tangine_error *tangstd_image_thumbnail(tangine_context *ctx, tangine_spec *const *specs, size_t n_specs, void *user_data) {
     (void)user_data;
     return resize(ctx,specs,n_specs,200,200);
 }
 
-toulmin_error *tangostd_image_og_image(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs, void *user_data) {
+tangine_error *tangstd_image_og_image(tangine_context *ctx, tangine_spec *const *specs, size_t n_specs, void *user_data) {
     (void)user_data;
     return resize(ctx,specs,n_specs,1200,630);
 }

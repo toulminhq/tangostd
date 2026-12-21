@@ -4,7 +4,7 @@ use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use totp_rs::Builder;
-use toulmin::{arg, Context, Spec};
+use tangine::{arg, Context, Spec};
 
 /// TOTP 코드가 시크릿과 맞는지 검증하는 rule(Go `VerifyOTP`). code(사용자의 6자리 코드)와
 /// secret(저장된 base32 시크릿)을 읽어 지금 맞는 코드면 +1, 아니면 -1과 증거 "invalid OTP code".

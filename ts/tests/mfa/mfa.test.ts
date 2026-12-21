@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { createHmac } from "node:crypto";
 import * as OTPAuth from "otpauth";
-import { newContext, registryCheck, InSpec, OutSpec, type Context, type Spec, type Specs } from "toulmin";
+import { newContext, registryCheck, InSpec, OutSpec, type Context, type Spec, type Specs } from "tangine";
 import { CheckTotp, Funcs, GenerateBackupCodes, HashBackupCode, NewTotpSecret } from "../../src/mfa/index.js";
 import { deps } from "../../src/mfa/deps.js";
 import {
@@ -20,7 +20,7 @@ import {
 } from "../../src/mfa/totp.js";
 
 const dir = fileURLToPath(new URL("../../src/mfa", import.meta.url));
-const testKeyEnv = "TANGOSTD_MFA_TEST_KEY";
+const testKeyEnv = "TANGSTD_MFA_TEST_KEY";
 const testKey = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
 
 const inp = (name: string, v: unknown) => new InSpec({ name, value: v });

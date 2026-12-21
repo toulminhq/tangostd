@@ -1,6 +1,6 @@
 //! DB 접근 금지 규칙 시험(Go `no_db_import_test.go`, `no_db_contract_test.go`와
-//! `test_*_test.go` 도우미 이식). tangostd 함수는 DB에 접근하지 않고 DB를 감싼 저장소도
-//! 받지 않는다. DB는 TANGO가 부르는 yongol model의 몫이다.
+//! `test_*_test.go` 도우미 이식). tangstd 함수는 DB에 접근하지 않고 DB를 감싼 저장소도
+//! 받지 않는다. DB는 TANGDOWN가 부르는 yongol model의 몫이다.
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs;

@@ -2,7 +2,7 @@ use std::error::Error;
 use std::rc::Rc;
 
 use serde_json::Value;
-use toulmin::{arg, specs_set, Context, Spec};
+use tangine::{arg, specs_set, Context, Spec};
 
 use super::current_config::current_config;
 use super::parse_token::parse_token;

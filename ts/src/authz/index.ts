@@ -1,6 +1,6 @@
 import { isNativeError } from "node:util/types";
 import { tString, tMap } from "../internal/check.js";
-import { FuncKind, arg, optArg, type Context, type Specs, type Registry, type RuleFunc } from "toulmin";
+import { FuncKind, arg, optArg, type Context, type Specs, type Registry, type RuleFunc } from "tangine";
 import type { OwnershipMapping } from "./ownership-mapping.js";
 import { state } from "./state.js";
 

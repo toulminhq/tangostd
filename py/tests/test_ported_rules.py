@@ -1,5 +1,5 @@
-from toulmin import MapContext, Specs, InSpec
-from tangostd import authz, expression
+from tangine import MapContext, Specs, InSpec
+from tangstd import authz, expression
 
 
 def inputs(**kwargs):
@@ -25,7 +25,7 @@ def test_collection_questions():
 
 
 def test_policy(monkeypatch):
-    from tangostd.authz.init import _state
+    from tangstd.authz.init import _state
 
     monkeypatch.delenv("DISABLE_AUTHZ", raising=False)
     monkeypatch.setitem(_state, "policy", None)

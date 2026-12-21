@@ -1,5 +1,5 @@
 use std::{any::Any, error::Error, rc::Rc};
-use toulmin::{arg, Context, Spec};
+use tangine::{arg, Context, Spec};
 
 pub fn matches_pattern(
     ctx: &dyn Context,

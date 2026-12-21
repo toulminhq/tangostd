@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, opt_arg, Context, Spec};
+use tangine::{arg, opt_arg, Context, Spec};
 
 use super::set_kind::set_kind;
 use super::{Kind, Value};

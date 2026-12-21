@@ -3,7 +3,7 @@
 // TestClaimsGraph, TestFirstRebuttal, TestCheckClaims, TestCheckClaimsMessages,
 // TestValidateClaims, TestValidateClaimsOutput, TestValidateClaimsRejects.
 import { afterEach, describe, it, expect, vi } from "vitest";
-import { Graph, newContext, InSpec, OutSpec, type Context, type Specs, type TraceEntry } from "toulmin";
+import { Graph, newContext, InSpec, OutSpec, type Context, type Specs, type TraceEntry } from "tangine";
 import { ValidateClaims } from "../../src/google/index.js";
 import {
   audienceMismatch, checkClaims, claim, claims, claimsExp, claimsFact, emailNotVerified, firstRebuttal,
@@ -229,7 +229,7 @@ describe("google claims judgment", () => {
 
 describe("google ValidateClaims", () => {
   it("ValidateClaims", () => {
-    vi.stubEnv("TANGOSTD_GOOGLE_TEST_CLIENT_ID", " " + testClientID + " ");
+    vi.stubEnv("TANGSTD_GOOGLE_TEST_CLIENT_ID", " " + testClientID + " ");
     for (const iss of ["accounts.google.com", "https://accounts.google.com"]) {
       const info = validInfo();
       info.iss = iss;
@@ -245,11 +245,11 @@ describe("google ValidateClaims", () => {
   });
 
   it("ValidateClaims output", () => {
-    vi.stubEnv("TANGOSTD_GOOGLE_TEST_CLIENT_ID", testClientID);
+    vi.stubEnv("TANGSTD_GOOGLE_TEST_CLIENT_ID", testClientID);
     const ctx = newContext();
     ValidateClaims(ctx, [
       new InSpec({ name: "tokeninfo", value: validInfo() }),
-      new InSpec({ name: "client-id-env", value: "TANGOSTD_GOOGLE_TEST_CLIENT_ID" }),
+      new InSpec({ name: "client-id-env", value: "TANGSTD_GOOGLE_TEST_CLIENT_ID" }),
       new OutSpec({ name: "google", path: ["g"] }),
     ]);
     const g = ctx.get("g") as Record<string, unknown>;
@@ -258,7 +258,7 @@ describe("google ValidateClaims", () => {
   });
 
   it("ValidateClaims rejects", () => {
-    vi.stubEnv("TANGOSTD_GOOGLE_TEST_CLIENT_ID", testClientID);
+    vi.stubEnv("TANGSTD_GOOGLE_TEST_CLIENT_ID", testClientID);
     const cases: Record<string, (m: Record<string, unknown>) => void> = {
       "wrong audience": (m) => { m.aud = "other.apps.googleusercontent.com"; },
       "empty audience": (m) => { m.aud = ""; },
@@ -283,7 +283,7 @@ describe("google ValidateClaims", () => {
       mutate(info);
       expect(statusOf(validate(info)[1]), name).toBe(401);
     }
-    vi.stubEnv("TANGOSTD_GOOGLE_TEST_CLIENT_ID", "");
+    vi.stubEnv("TANGSTD_GOOGLE_TEST_CLIENT_ID", "");
     const info = validInfo();
     info.aud = "";
     expect(statusOf(validate(info)[1])).toBe(401);

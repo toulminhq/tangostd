@@ -1,6 +1,6 @@
 //! 비밀번호 해싱·검증, 불투명 토큰, JWT(HS256) 발급·검증, refresh token 회전·해시(Go `auth`
 //! 패키지). DB에 접근하지 않고 저장소를 주입받지도 않는다. refresh token 해시의 저장·폐기는
-//! 호출하는 TANGO op가 model로 한다. 설정은 [`configure`]로 한다.
+//! 호출하는 TANGDOWN op가 model로 한다. 설정은 [`configure`]로 한다.
 //!
 //! Go의 gin 쿠키 도우미(`SetAuthCookies`, `ClearAuthCookies`, `ExtractAccessFromCookie`,
 //! `ExtractRefreshFromCookie`)와 `CookieAttrs`는 옮기지 않았다.
@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use toulmin::{Func, FuncEntry, Registry};
+use tangine::{Func, FuncEntry, Registry};
 
 mod claims_to_map;
 mod config;
@@ -48,7 +48,7 @@ pub use verify_token::verify_token;
 #[cfg(test)]
 mod tests;
 
-/// TANGO 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`).
+/// TANGDOWN 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`).
 pub static FUNCS: LazyLock<Registry> = LazyLock::new(|| {
     Registry(BTreeMap::from([
         (

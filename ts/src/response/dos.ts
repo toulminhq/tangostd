@@ -1,10 +1,10 @@
-import { arg, InSpec, optArg, specsGet, type Context, type Specs } from "toulmin";
+import { arg, InSpec, optArg, specsGet, type Context, type Specs } from "tangine";
 import { tInt64, tMap, tString } from "../internal/check.js";
 import { addCookie, canonicalHeaderKey, isRedirectStatus, optStrings, readCookie, readFileData, setKind } from "./helpers.js";
 import { CtxKey, from, KindFile, KindJSON, KindNoContent, KindRedirect, Value } from "./value.js";
 
 /**
- * JSON is the TANGO success-response do:
+ * JSON is the TANGDOWN success-response do:
  *
  *	{user: 맥락["user"]} 로 `response`.`JSON` 한다
  *

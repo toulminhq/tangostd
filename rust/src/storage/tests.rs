@@ -4,7 +4,7 @@ use std::rc::Rc;
 use std::sync::{Mutex, MutexGuard};
 
 use s3::error::S3Error;
-use toulmin::{MapContext, Spec};
+use tangine::{MapContext, Spec};
 
 use super::is_not_found::is_not_found;
 use super::new_s3_client::new_s3_client;
@@ -19,7 +19,7 @@ static ENV: Mutex<()> = Mutex::new(());
 /// 다른 storage 시험은 기다린다. 자격 증명 파일은 없는 경로를 가리킨다.
 fn isolate_aws_env() -> MutexGuard<'static, ()> {
     let g = ENV.lock().unwrap_or_else(|e| e.into_inner());
-    let dir: PathBuf = env::temp_dir().join(format!("tangostd-storage-{}", std::process::id()));
+    let dir: PathBuf = env::temp_dir().join(format!("tangstd-storage-{}", std::process::id()));
     for (k, v) in [
         (
             "AWS_CONFIG_FILE",

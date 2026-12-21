@@ -4,7 +4,7 @@ package text
 
 import (
 	"github.com/microcosm-cc/bluemonday"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // @func sanitizeHTML
@@ -12,8 +12,8 @@ import (
 //
 // SanitizeHTML reads html and writes sanitized, the result of
 // bluemonday.UGCPolicy (scripts, event handlers and unsafe attributes gone).
-func SanitizeHTML(ctx toulmin.Context, backing toulmin.Backing) error {
-	html, err := toulmin.Arg[string](ctx, backing, "html")
+func SanitizeHTML(ctx tangine.Context, backing tangine.Backing) error {
+	html, err := tangine.Arg[string](ctx, backing, "html")
 	if err != nil {
 		return err
 	}

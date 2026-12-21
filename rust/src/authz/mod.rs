@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use toulmin::{Func, FuncEntry, Registry};
+use tangine::{Func, FuncEntry, Registry};
 
 mod authz_graph;
 mod check;
@@ -30,7 +30,7 @@ pub use ownerships::ownerships;
 #[cfg(test)]
 mod tests;
 
-/// TANGO 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`).
+/// TANGDOWN 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`).
 pub static FUNCS: LazyLock<Registry> = LazyLock::new(|| {
     Registry(BTreeMap::from([(
         "Check",

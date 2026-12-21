@@ -2,11 +2,11 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{specs_get, Context, Spec};
+use tangine::{specs_get, Context, Spec};
 
 use super::decide::decide;
 
-/// tango의 맨 bool 조건(`x` 이면, Go `IsTrue`): tango는 이를 `x` equals "true"로 읽는다. value의
+/// tangdown의 맨 bool 조건(`x` 이면, Go `IsTrue`): tangdown는 이를 `x` equals "true"로 읽는다. value의
 /// `%v` 꼴이 정확히 "true"(bool true 또는 문자열 "true")면 +1, 아니면 -1. value가 없으면 -1.
 pub fn is_true(
     ctx: &dyn Context,

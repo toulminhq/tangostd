@@ -1,5 +1,5 @@
 // Package-internal helpers of feature (not re-exported from index.ts).
-import { specsGet, type Context, type Spec, type Specs } from "toulmin";
+import { specsGet, type Context, type Spec, type Specs } from "tangine";
 import { isPlainObject } from "../internal/check.js";
 import { formatFloat } from "../internal/go-fmt.js";
 import { goTypeName } from "../internal/policy-go-type.js";

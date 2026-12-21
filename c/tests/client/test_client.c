@@ -1,5 +1,5 @@
 #define _POSIX_C_SOURCE 200809L
-#include <tangostd/client.h>
+#include <tangstd/client.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -29,67 +29,67 @@ static const struct { const char *ua, *browser, *os, *device; } ua_samples[] = {
 
 /* TestFuncs */
 static void test_funcs(void) {
-    toulmin_error *e = toulmin_registry_check(&tangostd_client_funcs, "src/client");
-    if (e) fprintf(stderr, "%s\n", toulmin_error_message(e));
+    tangine_error *e = tangine_registry_check(&tangstd_client_funcs, "src/client");
+    if (e) fprintf(stderr, "%s\n", tangine_error_message(e));
     ASSERT_NULL(e);
-    toulmin_error_free(e);
+    tangine_error_free(e);
 }
 
 /* TestBrowserOf */
 static void test_browser_of(void) {
-    for (size_t i = 0; i < N_SAMPLES; i++) ASSERT_STR_EQ(tangostd__client_browser_of(ua_samples[i].ua), ua_samples[i].browser);
+    for (size_t i = 0; i < N_SAMPLES; i++) ASSERT_STR_EQ(tangstd__client_browser_of(ua_samples[i].ua), ua_samples[i].browser);
 }
 
 /* TestOsOf */
 static void test_os_of(void) {
-    for (size_t i = 0; i < N_SAMPLES; i++) ASSERT_STR_EQ(tangostd__client_os_of(ua_samples[i].ua), ua_samples[i].os);
+    for (size_t i = 0; i < N_SAMPLES; i++) ASSERT_STR_EQ(tangstd__client_os_of(ua_samples[i].ua), ua_samples[i].os);
 }
 
 /* TestDeviceOf */
 static void test_device_of(void) {
     for (size_t i = 0; i < N_SAMPLES; i++)
-        ASSERT_STR_EQ(tangostd__client_device_of(ua_samples[i].ua, ua_samples[i].os), ua_samples[i].device);
+        ASSERT_STR_EQ(tangstd__client_device_of(ua_samples[i].ua, ua_samples[i].os), ua_samples[i].device);
 }
 
 /* TestTruncateUTF8 */
 static void test_truncate_utf8(void) {
-    ASSERT_TRUE(tangostd__client_truncate_utf8("abc", 3, 5) == 3);
-    ASSERT_TRUE(tangostd__client_truncate_utf8("abcdef", 6, 3) == 3);
+    ASSERT_TRUE(tangstd__client_truncate_utf8("abc", 3, 5) == 3);
+    ASSERT_TRUE(tangstd__client_truncate_utf8("abcdef", 6, 3) == 3);
     char long_s[901];
     for (size_t i = 0; i < 300; i++) memcpy(long_s + 3 * i, "가", 3); /* 900바이트, 글자당 3바이트 */
     long_s[900] = '\0';
-    ASSERT_TRUE(tangostd__client_truncate_utf8(long_s, 900, 512) == 510);
+    ASSERT_TRUE(tangstd__client_truncate_utf8(long_s, 900, 512) == 510);
 }
 
-static const char *map_str(toulmin_value *m, const char *key) {
-    toulmin_value *v = NULL;
-    return toulmin_value_map_get(m, key, &v) ? toulmin_value_as_string(v, NULL) : NULL;
+static const char *map_str(tangine_value *m, const char *key) {
+    tangine_value *v = NULL;
+    return tangine_value_map_get(m, key, &v) ? tangine_value_as_string(v, NULL) : NULL;
 }
 
 /* TestDescribe */
 static void test_describe(void) {
-    toulmin_context *ctx = toulmin_map_context_create();
-    toulmin_map_context_set_value_destructor(ctx, toulmin_value_release);
+    tangine_context *ctx = tangine_map_context_create();
+    tangine_map_context_set_value_destructor(ctx, tangine_value_release);
     char ip[61];
     memset(ip, '1', 60);
     ip[60] = '\0';
     char ua[512];
     snprintf(ua, sizeof ua, "  %s ", ua_samples[4].ua);
-    toulmin_value *client = toulmin_value_map();
-    toulmin_value_map_set(client, "ip", toulmin_value_string(ip));
-    toulmin_value_map_set(client, "user-agent", toulmin_value_string(ua));
+    tangine_value *client = tangine_value_map();
+    tangine_value_map_set(client, "ip", tangine_value_string(ip));
+    tangine_value_map_set(client, "user-agent", tangine_value_string(ua));
     ctx->set(ctx, "client", client);
 
     const char *out_path[] = {"session", "client"};
     const char *ip_path[] = {"client", "ip"};
     const char *ua_path[] = {"client", "user-agent"};
-    toulmin_spec *out = toulmin_out_spec("info", out_path, 2);
-    toulmin_spec *specs[3] = {toulmin_in_spec_path("ip", ip_path, 2), toulmin_in_spec_path("user-agent", ua_path, 2), out};
-    toulmin_error *err = tangostd_client_describe(ctx, specs, 3, NULL);
+    tangine_spec *out = tangine_out_spec("info", out_path, 2);
+    tangine_spec *specs[3] = {tangine_in_spec_path("ip", ip_path, 2), tangine_in_spec_path("user-agent", ua_path, 2), out};
+    tangine_error *err = tangstd_client_describe(ctx, specs, 3, NULL);
     ASSERT_NULL(err);
-    toulmin_error_free(err);
-    toulmin_value *s = ctx->get(ctx, "session"), *info = NULL;
-    ASSERT_TRUE(s && toulmin_value_map_get(s, "client", &info) && info);
+    tangine_error_free(err);
+    tangine_value *s = ctx->get(ctx, "session"), *info = NULL;
+    ASSERT_TRUE(s && tangine_value_map_get(s, "client", &info) && info);
     const char *got_ip = map_str(info, "ip");
     ASSERT_TRUE(got_ip && strlen(got_ip) == 45);
     ASSERT_STR_EQ(map_str(info, "user-agent"), ua_samples[4].ua);
@@ -97,29 +97,29 @@ static void test_describe(void) {
     ASSERT_STR_EQ(map_str(info, "os"), "iOS");
     ASSERT_STR_EQ(map_str(info, "device-type"), "mobile");
 
-    err = tangostd_client_describe(ctx, &out, 1, NULL);
+    err = tangstd_client_describe(ctx, &out, 1, NULL);
     ASSERT_NULL(err);
-    toulmin_error_free(err);
+    tangine_error_free(err);
     s = ctx->get(ctx, "session");
     info = NULL;
-    ASSERT_TRUE(s && toulmin_value_map_get(s, "client", &info) && info);
+    ASSERT_TRUE(s && tangine_value_map_get(s, "client", &info) && info);
     ASSERT_STR_EQ(map_str(info, "ip"), "");
     ASSERT_STR_EQ(map_str(info, "browser"), "");
     ASSERT_STR_EQ(map_str(info, "device-type"), "");
 
-    toulmin_spec *bad_ip = toulmin_in_spec_value("ip", toulmin_value_int(1));
-    err = tangostd_client_describe(ctx, &bad_ip, 1, NULL);
+    tangine_spec *bad_ip = tangine_in_spec_value("ip", tangine_value_int(1));
+    err = tangstd_client_describe(ctx, &bad_ip, 1, NULL);
     ASSERT_NOT_NULL(err);
-    toulmin_error_free(err);
-    toulmin_spec *bad_ua = toulmin_in_spec_value("user-agent", toulmin_value_int(1));
-    err = tangostd_client_describe(ctx, &bad_ua, 1, NULL);
+    tangine_error_free(err);
+    tangine_spec *bad_ua = tangine_in_spec_value("user-agent", tangine_value_int(1));
+    err = tangstd_client_describe(ctx, &bad_ua, 1, NULL);
     ASSERT_NOT_NULL(err);
-    toulmin_error_free(err);
+    tangine_error_free(err);
 
-    toulmin_spec_free(bad_ip);
-    toulmin_spec_free(bad_ua);
-    for (size_t i = 0; i < 3; i++) toulmin_spec_free(specs[i]);
-    toulmin_map_context_destroy(ctx);
+    tangine_spec_free(bad_ip);
+    tangine_spec_free(bad_ua);
+    for (size_t i = 0; i < 3; i++) tangine_spec_free(specs[i]);
+    tangine_map_context_destroy(ctx);
 }
 
 void run_tests(void) {

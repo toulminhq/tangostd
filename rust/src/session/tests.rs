@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use serde_json::{json, Value};
-use toulmin::{Context, MapContext};
+use tangine::{Context, MapContext};
 
 use super::default_model::DEFAULT_MODEL;
 use super::require_model::require_model;

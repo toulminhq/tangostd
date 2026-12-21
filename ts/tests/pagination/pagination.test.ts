@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { registryCheck } from "toulmin";
+import { registryCheck } from "tangine";
 import { Funcs, type Cursor, type Page } from "../../src/pagination/index.js";
 
 describe("pagination", () => {

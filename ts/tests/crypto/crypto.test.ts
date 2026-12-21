@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { fileURLToPath } from "node:url";
 import { createCipheriv } from "node:crypto";
 import * as OTPAuth from "otpauth";
-import { newContext, registryCheck, InSpec, OutSpec, type Specs } from "toulmin";
+import { newContext, registryCheck, InSpec, OutSpec, type Specs } from "tangine";
 import { Decrypt, Encrypt, Funcs, GenerateOTP, HashToken, VerifyOTP } from "../../src/crypto/index.js";
 import { deps } from "../../src/crypto/deps.js";
 

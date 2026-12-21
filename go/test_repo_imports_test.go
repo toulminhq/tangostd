@@ -1,6 +1,6 @@
 //ff:func feature=rules type=util control=sequence
 //ff:what repoImports — 저장소 안 모든 패키지(시험 파일 제외)의 import 경로를 패키지 import 경로별로 모은다
-package tangostd
+package tangstd
 
 import (
 	"go/parser"

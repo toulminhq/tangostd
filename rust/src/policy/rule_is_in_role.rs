@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{find_spec, specs_get, Context, Spec};
+use tangine::{find_spec, specs_get, Context, Spec};
 
 use super::is_nil_value::is_nil_value;
 use super::role_spec::RoleSpec;

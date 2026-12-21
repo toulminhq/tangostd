@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { newContext, registryCheck, InSpec, OutSpec } from "toulmin";
+import { newContext, registryCheck, InSpec, OutSpec } from "tangine";
 import { Describe, Funcs } from "../../src/client/index.js";
 import { browserOf, deviceOf, osOf, truncateUTF8 } from "../../src/client/ua.js";
 

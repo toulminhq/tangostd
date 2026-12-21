@@ -2,7 +2,7 @@ use std::error::Error;
 use std::rc::Rc;
 use std::time::UNIX_EPOCH;
 
-use toulmin::{arg, specs_set, Context, Spec};
+use tangine::{arg, specs_set, Context, Spec};
 
 use super::consts::{TOTP_DIGITS, TOTP_PERIOD};
 use super::decrypt_secret::decrypt_secret;

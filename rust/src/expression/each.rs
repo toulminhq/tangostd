@@ -1,6 +1,6 @@
 use crate::internal::{AnyList, AnyMap};
 use std::{any::Any, error::Error, rc::Rc};
-use toulmin::{arg, Context, DoFn, InSpec, MapContext, Spec};
+use tangine::{arg, Context, DoFn, InSpec, MapContext, Spec};
 
 /// Supply only the current item to each callback, in input order.
 pub fn each(ctx: &dyn Context, specs: &[Rc<dyn Spec>]) -> Result<(), Box<dyn Error>> {

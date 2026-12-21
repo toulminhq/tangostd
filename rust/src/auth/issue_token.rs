@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{specs_get, specs_set, Context, Spec};
+use tangine::{specs_get, specs_set, Context, Spec};
 
 use super::current_config::current_config;
 use super::sign_token::sign_token;

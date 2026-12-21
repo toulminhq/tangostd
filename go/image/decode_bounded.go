@@ -9,7 +9,7 @@ import (
 	_ "image/gif"
 	_ "image/jpeg"
 
-	toulminerrors "github.com/toulminhq/tangostd/go/errors"
+	tangineerrors "github.com/tangine/tangstd/go/errors"
 	_ "golang.org/x/image/bmp"
 	_ "golang.org/x/image/tiff"
 )
@@ -29,7 +29,7 @@ func decodeBounded(data []byte) (stdimage.Image, error) {
 		return nil, err
 	}
 	if px := int64(cfg.Width) * int64(cfg.Height); px > maxPixels {
-		return nil, &toulminerrors.ServiceError{Code: "payload_too_large", Message: "image too large", Cause: fmt.Errorf("image: %dx%d is %d pixels, over %d", cfg.Width, cfg.Height, px, maxPixels)}
+		return nil, &tangineerrors.ServiceError{Code: "payload_too_large", Message: "image too large", Cause: fmt.Errorf("image: %dx%d is %d pixels, over %d", cfg.Width, cfg.Height, px, maxPixels)}
 	}
 	img, _, err := stdimage.Decode(bytes.NewReader(data))
 	return img, err

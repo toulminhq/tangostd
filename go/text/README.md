@@ -4,7 +4,7 @@
 
 ## 개요
 
-세 함수를 toulmin do 꼴(`func(ctx toulmin.Context, backing toulmin.Backing) error`)로 제공한다: URL-safe slug 변환(`GenerateSlug`), XSS 방지 HTML 새니타이즈(`SanitizeHTML`), 유니코드 안전 말줄임(`TruncateText`). 입력은 이름 붙은 in으로 받고, 출력은 호출 자리가 선언한 out으로 쓴다(`backing.Set`). TANGO 문서에서 부를 수 있는 함수 목록은 `Funcs`(toulmin.Registry)다. 외부 라이브러리는 `github.com/gosimple/slug`와 `github.com/microcosm-cc/bluemonday`(UGC 정책)이다.
+세 함수를 tangine do 꼴(`func(ctx tangine.Context, backing tangine.Backing) error`)로 제공한다: URL-safe slug 변환(`GenerateSlug`), XSS 방지 HTML 새니타이즈(`SanitizeHTML`), 유니코드 안전 말줄임(`TruncateText`). 입력은 이름 붙은 in으로 받고, 출력은 호출 자리가 선언한 out으로 쓴다(`backing.Set`). TANGDOWN 문서에서 부를 수 있는 함수 목록은 `Funcs`(tangine.Registry)다. 외부 라이브러리는 `github.com/gosimple/slug`와 `github.com/microcosm-cc/bluemonday`(UGC 정책)이다.
 
 | 함수 | 꼴 | in | out |
 |---|---|---|---|
@@ -43,28 +43,28 @@
 
 ```go
 import (
-    "github.com/toulminhq/tangostd/go/text"
-    "github.com/toulminhq/toulmin/go/pkg/toulmin"
+    "github.com/tangine/tangstd/go/text"
+    "github.com/tangine/tangine/go/pkg/tangine"
 )
 
-ctx := toulmin.NewContext()
+ctx := tangine.NewContext()
 
-_ = text.GenerateSlug(ctx, toulmin.Backing{
-    toulmin.InSpec{Name: "text", Value: "Hello World"},
-    toulmin.OutSpec{Name: "slug", Path: []string{"slug"}},
+_ = text.GenerateSlug(ctx, tangine.Backing{
+    tangine.InSpec{Name: "text", Value: "Hello World"},
+    tangine.OutSpec{Name: "slug", Path: []string{"slug"}},
 })
 // ctx.Get("slug") == "hello-world"
 
-_ = text.SanitizeHTML(ctx, toulmin.Backing{
-    toulmin.InSpec{Name: "html", Value: `<p onclick="x()">hi</p><script>evil()</script>`},
-    toulmin.OutSpec{Name: "sanitized", Path: []string{"clean"}},
+_ = text.SanitizeHTML(ctx, tangine.Backing{
+    tangine.InSpec{Name: "html", Value: `<p onclick="x()">hi</p><script>evil()</script>`},
+    tangine.OutSpec{Name: "sanitized", Path: []string{"clean"}},
 })
 // ctx.Get("clean") == "<p>hi</p>"
 
-_ = text.TruncateText(ctx, toulmin.Backing{
-    toulmin.InSpec{Name: "text", Value: "긴 문장입니다"},
-    toulmin.InSpec{Name: "max-length", Value: int64(3)},
-    toulmin.OutSpec{Name: "truncated", Path: []string{"summary"}},
+_ = text.TruncateText(ctx, tangine.Backing{
+    tangine.InSpec{Name: "text", Value: "긴 문장입니다"},
+    tangine.InSpec{Name: "max-length", Value: int64(3)},
+    tangine.OutSpec{Name: "truncated", Path: []string{"summary"}},
 })
 // ctx.Get("summary") == "긴 문..."
 ```

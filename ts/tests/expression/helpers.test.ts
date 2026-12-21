@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { registryCheck, newStringListSpec } from "toulmin";
+import { registryCheck, newStringListSpec } from "tangine";
 import { Funcs } from "../../src/expression/index.js";
 import { decide } from "../../src/expression/judge.js";
 import {

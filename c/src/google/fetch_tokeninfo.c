@@ -2,7 +2,7 @@
 #include "google_internal.h"
 #include "../internal/internal.h"
 
-#include <tangostd/errors.h>
+#include <tangstd/errors.h>
 
 #include <arpa/inet.h>
 #include <pthread.h>
@@ -13,10 +13,10 @@
    allowedTokeninfoURL(최소 URL 파서), getTokeninfo. */
 
 static pthread_mutex_t client_mu = PTHREAD_MUTEX_INITIALIZER;
-static tangostd_google_client http_client;
+static tangstd_google_client http_client;
 static bool has_client;
 
-void tangostd_google_init(const tangostd_google_client *c) {
+void tangstd_google_init(const tangstd_google_client *c) {
     pthread_mutex_lock(&client_mu);
     has_client = c != NULL;
     if (c) http_client = *c;
@@ -24,7 +24,7 @@ void tangostd_google_init(const tangostd_google_client *c) {
     pthread_mutex_unlock(&client_mu);
 }
 
-bool tangostd__google_current_client(tangostd_google_client *out) {
+bool tangstd__google_current_client(tangstd_google_client *out) {
     pthread_mutex_lock(&client_mu);
     bool ok = has_client;
     *out = http_client;
@@ -32,7 +32,7 @@ bool tangostd__google_current_client(tangostd_google_client *out) {
     return ok;
 }
 
-bool tangostd__google_is_base64url_part(const char *part, size_t n) {
+bool tangstd__google_is_base64url_part(const char *part, size_t n) {
     if (n == 0) return false;
     for (size_t i = 0; i < n; i++) {
         char r = part[i];
@@ -42,42 +42,42 @@ bool tangostd__google_is_base64url_part(const char *part, size_t n) {
     return true;
 }
 
-bool tangostd__google_is_jwt_shape(const char *token) {
+bool tangstd__google_is_jwt_shape(const char *token) {
     size_t n = strlen(token);
-    if (n == 0 || n > TANGOSTD__GOOGLE_MAX_TOKEN_LEN) return false;
+    if (n == 0 || n > TANGSTD__GOOGLE_MAX_TOKEN_LEN) return false;
     size_t dots = 0;
     for (size_t i = 0; i < n; i++) dots += token[i] == '.';
     if (dots != 2) return false;
     const char *start = token;
     for (const char *p = token;; p++) {
         if (*p == '.' || *p == '\0') {
-            if (!tangostd__google_is_base64url_part(start, (size_t)(p - start))) return false;
+            if (!tangstd__google_is_base64url_part(start, (size_t)(p - start))) return false;
             if (*p == '\0') return true;
             start = p + 1;
         }
     }
 }
 
-char *tangostd__google_base_url(const char *env_name) {
-    if (!env_name || !*env_name) return strdup(TANGOSTD__GOOGLE_DEFAULT_BASE_URL);
-    char *base = tangostd__google_trim_space(getenv(env_name));
+char *tangstd__google_base_url(const char *env_name) {
+    if (!env_name || !*env_name) return strdup(TANGSTD__GOOGLE_DEFAULT_BASE_URL);
+    char *base = tangstd__google_trim_space(getenv(env_name));
     if (!base) return NULL;
     size_t n = strlen(base);
     while (n > 0 && base[n - 1] == '/') base[--n] = '\0';
     if (n == 0) {
         free(base);
-        return strdup(TANGOSTD__GOOGLE_DEFAULT_BASE_URL);
+        return strdup(TANGSTD__GOOGLE_DEFAULT_BASE_URL);
     }
     return base;
 }
 
-static toulmin_error *parse_error(const char *url, const char *msg) {
-    return toulmin_errorf("parse \"%s\": %s", url, msg);
+static tangine_error *parse_error(const char *url, const char *msg) {
+    return tangine_errorf("parse \"%s\": %s", url, msg);
 }
 
 /* net/url.Parse 중 이 패키지에 필요한 부분: scheme(소문자로), authority의 hostname.
    *scheme·*host는 호출자 free. scheme이 없으면 "". */
-static toulmin_error *parse_url(const char *url, char **scheme, char **host) {
+static tangine_error *parse_url(const char *url, char **scheme, char **host) {
     *scheme = *host = NULL;
     for (const char *p = url; *p; p++)
         if ((unsigned char)*p < 0x20 || *p == 0x7f) return parse_error(url, "net/url: invalid control character in URL");
@@ -96,12 +96,12 @@ static toulmin_error *parse_url(const char *url, char **scheme, char **host) {
         return parse_error(url, "missing protocol scheme");
     }
     *scheme = strndup(url, sl);
-    if (!*scheme) return toulmin_errorf("out of memory");
+    if (!*scheme) return tangine_errorf("out of memory");
     for (char *p = *scheme; *p; p++)
         if (*p >= 'A' && *p <= 'Z') *p = (char)(*p + 32);
     if (strncmp(rest, "//", 2) != 0) {
         *host = strdup("");
-        return *host ? NULL : toulmin_errorf("out of memory");
+        return *host ? NULL : tangine_errorf("out of memory");
     }
     rest += 2;
     size_t an = strcspn(rest, "/?#");
@@ -140,7 +140,7 @@ static toulmin_error *parse_url(const char *url, char **scheme, char **host) {
             }
     }
     *host = strndup(h, hl);
-    return *host ? NULL : toulmin_errorf("out of memory");
+    return *host ? NULL : tangine_errorf("out of memory");
 bad_bracket:
     free(*scheme);
     *scheme = NULL;
@@ -166,13 +166,13 @@ static bool is_loopback_ip(const char *host) {
     return false;
 }
 
-bool tangostd__google_allowed_tokeninfo_url(const char *url, toulmin_error **parse_err) {
+bool tangstd__google_allowed_tokeninfo_url(const char *url, tangine_error **parse_err) {
     if (parse_err) *parse_err = NULL;
     char *scheme = NULL, *host = NULL;
-    toulmin_error *e = parse_url(url, &scheme, &host);
+    tangine_error *e = parse_url(url, &scheme, &host);
     if (e) {
         if (parse_err) *parse_err = e;
-        else toulmin_error_free(e);
+        else tangine_error_free(e);
         return false;
     }
     bool ok = false;
@@ -183,7 +183,7 @@ bool tangostd__google_allowed_tokeninfo_url(const char *url, toulmin_error **par
     return ok;
 }
 
-void tangostd__google_tokeninfo_clear(tangostd__google_tokeninfo *t) {
+void tangstd__google_tokeninfo_clear(tangstd__google_tokeninfo *t) {
     if (!t) return;
     free(t->iss);
     free(t->aud);
@@ -206,59 +206,59 @@ static bool ascii_equal_fold(const char *a, const char *b) {
 
 /* json.Decoder.Decode(&tokeninfo) 대응: 객체의 문자열 필드(이름은 대소문자 무시), 모르는 키는 무시,
    null은 그대로, 문자열이 아닌 값은 오류. */
-static toulmin_error *decode_tokeninfo(const char *body, size_t n, tangostd__google_tokeninfo *out) {
-    toulmin_value *v = NULL;
-    toulmin_error *e = tangostd__json_decode(body, n, true, &v);
+static tangine_error *decode_tokeninfo(const char *body, size_t n, tangstd__google_tokeninfo *out) {
+    tangine_value *v = NULL;
+    tangine_error *e = tangstd__json_decode(body, n, true, &v);
     if (e) return e;
     static const char *const keys[] = {"iss", "aud", "sub", "email", "email_verified", "exp", "name"};
     char **fields[] = {&out->iss, &out->aud, &out->sub, &out->email, &out->email_verified, &out->exp, &out->name};
-    toulmin_value_kind k = toulmin_value_kind_of(v);
-    if (k == TOULMIN_VALUE_MAP) {
-        for (size_t i = 0; i < toulmin_value_len(v) && !e; i++) {
-            const char *key = toulmin_value_map_key_at(v, i);
-            const toulmin_value *fv = toulmin_value_map_value_at(v, i);
+    tangine_value_kind k = tangine_value_kind_of(v);
+    if (k == TANGINE_VALUE_MAP) {
+        for (size_t i = 0; i < tangine_value_len(v) && !e; i++) {
+            const char *key = tangine_value_map_key_at(v, i);
+            const tangine_value *fv = tangine_value_map_value_at(v, i);
             for (size_t f = 0; f < 7; f++) {
                 if (!ascii_equal_fold(key, keys[f])) continue;
-                if (toulmin_value_kind_of(fv) == TOULMIN_VALUE_NIL) break;
-                const char *s = toulmin_value_as_string(fv, NULL);
+                if (tangine_value_kind_of(fv) == TANGINE_VALUE_NIL) break;
+                const char *s = tangine_value_as_string(fv, NULL);
                 if (!s) {
-                    e = toulmin_errorf("json: cannot unmarshal %s into Go struct field tokeninfo.%s of type string",
-                                       toulmin_value_type_name(fv), keys[f]);
+                    e = tangine_errorf("json: cannot unmarshal %s into Go struct field tokeninfo.%s of type string",
+                                       tangine_value_type_name(fv), keys[f]);
                     break;
                 }
                 char *d = strdup(s);
-                if (!d) { e = toulmin_errorf("out of memory"); break; }
+                if (!d) { e = tangine_errorf("out of memory"); break; }
                 free(*fields[f]);
                 *fields[f] = d;
                 break;
             }
         }
-    } else if (k != TOULMIN_VALUE_NIL) {
-        e = toulmin_errorf("json: cannot unmarshal %s into Go value of type google.tokeninfo", toulmin_value_type_name(v));
+    } else if (k != TANGINE_VALUE_NIL) {
+        e = tangine_errorf("json: cannot unmarshal %s into Go value of type google.tokeninfo", tangine_value_type_name(v));
     }
-    toulmin_value_release(v);
+    tangine_value_release(v);
     return e;
 }
 
-toulmin_error *tangostd__google_get_tokeninfo(const char *base, const char *token, tangostd__google_tokeninfo *out) {
+tangine_error *tangstd__google_get_tokeninfo(const char *base, const char *token, tangstd__google_tokeninfo *out) {
     memset(out, 0, sizeof *out);
-    char *url = tangostd__sprintf("%s/tokeninfo?id_token=%s", base, token);
-    if (!url) return toulmin_errorf("out of memory");
-    toulmin_error *e = NULL;
-    if (!tangostd__google_allowed_tokeninfo_url(url, &e)) {
+    char *url = tangstd__sprintf("%s/tokeninfo?id_token=%s", base, token);
+    if (!url) return tangine_errorf("out of memory");
+    tangine_error *e = NULL;
+    if (!tangstd__google_allowed_tokeninfo_url(url, &e)) {
         free(url);
         if (e) return e;
-        return toulmin_errorf("google tokeninfo: base \"%s\" is neither https nor a loopback http address", base);
+        return tangine_errorf("google tokeninfo: base \"%s\" is neither https nor a loopback http address", base);
     }
-    tangostd_google_client c;
-    if (!tangostd__google_current_client(&c) || !c.get) {
+    tangstd_google_client c;
+    if (!tangstd__google_current_client(&c) || !c.get) {
         free(url);
-        return toulmin_errorf("google tokeninfo: no HTTP client (tangostd_google_init not called)");
+        return tangine_errorf("google tokeninfo: no HTTP client (tangstd_google_init not called)");
     }
     int status = 0;
     char *body = NULL;
     size_t len = 0;
-    e = c.get(c.self, url, TANGOSTD__GOOGLE_REQUEST_TIMEOUT, &status, &body, &len);
+    e = c.get(c.self, url, TANGSTD__GOOGLE_REQUEST_TIMEOUT, &status, &body, &len);
     free(url);
     if (e) {
         free(body);
@@ -266,54 +266,54 @@ toulmin_error *tangostd__google_get_tokeninfo(const char *base, const char *toke
     }
     if (status != 200) {
         free(body);
-        return toulmin_errorf("google tokeninfo: status %d", status);
+        return tangine_errorf("google tokeninfo: status %d", status);
     }
-    if (len > TANGOSTD__GOOGLE_MAX_BODY_LEN) len = TANGOSTD__GOOGLE_MAX_BODY_LEN;
-    tangostd__google_tokeninfo info = {0};
+    if (len > TANGSTD__GOOGLE_MAX_BODY_LEN) len = TANGSTD__GOOGLE_MAX_BODY_LEN;
+    tangstd__google_tokeninfo info = {0};
     e = decode_tokeninfo(body ? body : "", body ? len : 0, &info);
     free(body);
     if (e) {
-        tangostd__google_tokeninfo_clear(&info);
-        return toulmin_error_wrap(e, "google tokeninfo: decode");
+        tangstd__google_tokeninfo_clear(&info);
+        return tangine_error_wrap(e, "google tokeninfo: decode");
     }
     *out = info;
     return NULL;
 }
 
-static toulmin_error *unauthorized(toulmin_error *cause) { return &tangostd_errors_wrap(401, "", "", cause)->base; }
+static tangine_error *unauthorized(tangine_error *cause) { return &tangstd_errors_wrap(401, "", "", cause)->base; }
 
-toulmin_error *tangostd_google_fetch_tokeninfo(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+tangine_error *tangstd_google_fetch_tokeninfo(tangine_context *ctx, tangine_spec *const *specs, size_t n_specs,
                                                void *user_data) {
     (void)user_data;
     char *token = NULL, *env_name = NULL;
-    toulmin_error *e = tangostd__arg_string(ctx, specs, n_specs, "id-token", &token);
+    tangine_error *e = tangstd__arg_string(ctx, specs, n_specs, "id-token", &token);
     if (e) return e;
-    e = tangostd__opt_string(ctx, specs, n_specs, "base-url-env", &env_name);
+    e = tangstd__opt_string(ctx, specs, n_specs, "base-url-env", &env_name);
     if (e) {
         free(token);
         return e;
     }
-    if (!tangostd__google_is_jwt_shape(token)) {
+    if (!tangstd__google_is_jwt_shape(token)) {
         free(token);
         free(env_name);
-        return unauthorized(toulmin_errorf("google id token: malformed"));
+        return unauthorized(tangine_errorf("google id token: malformed"));
     }
-    char *base = tangostd__google_base_url(env_name);
+    char *base = tangstd__google_base_url(env_name);
     free(env_name);
-    tangostd__google_tokeninfo info;
-    e = base ? tangostd__google_get_tokeninfo(base, token, &info) : toulmin_errorf("out of memory");
+    tangstd__google_tokeninfo info;
+    e = base ? tangstd__google_get_tokeninfo(base, token, &info) : tangine_errorf("out of memory");
     free(base);
     free(token);
     if (e) return unauthorized(e);
-    toulmin_value *m = toulmin_value_map();
+    tangine_value *m = tangine_value_map();
     const char *keys[] = {"iss", "aud", "sub", "email", "email-verified", "exp", "name"};
     const char *vals[] = {info.iss, info.aud, info.sub, info.email, info.email_verified, info.exp, info.name};
     bool ok = m != NULL;
-    for (size_t i = 0; i < 7 && ok; i++) ok = toulmin_value_map_set(m, keys[i], toulmin_value_string(vals[i])) == TOULMIN_OK;
-    tangostd__google_tokeninfo_clear(&info);
+    for (size_t i = 0; i < 7 && ok; i++) ok = tangine_value_map_set(m, keys[i], tangine_value_string(vals[i])) == TANGINE_OK;
+    tangstd__google_tokeninfo_clear(&info);
     if (!ok) {
-        toulmin_value_release(m);
-        return toulmin_errorf("out of memory");
+        tangine_value_release(m);
+        return tangine_errorf("out of memory");
     }
-    return toulmin_specs_set(ctx, specs, n_specs, "tokeninfo", m);
+    return tangine_specs_set(ctx, specs, n_specs, "tokeninfo", m);
 }

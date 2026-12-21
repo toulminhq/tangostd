@@ -1,5 +1,5 @@
-//! TANGO 표준 함수 패키지(Go `github.com/toulminhq/tangostd/go`의 Rust 포트).
-//! 모듈마다 TANGO가 부르는 rule·do 함수와 그 등록표 `FUNCS`가 있다.
+//! TANGDOWN 표준 함수 패키지(Go `github.com/tangine/tangstd/go`의 Rust 포트).
+//! 모듈마다 TANGDOWN가 부르는 rule·do 함수와 그 등록표 `FUNCS`가 있다.
 
 #![allow(clippy::type_complexity)]
 

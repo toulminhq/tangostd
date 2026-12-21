@@ -35,25 +35,25 @@ static char *pw_copy(const char *pw, size_t n) {
 }
 
 /* bcrypt.CompareHashAndPassword — 오류 메시지는 x/crypto/bcrypt와 같다 */
-static toulmin_error *bcrypt_compare(const char *hash, const char *pw, size_t pw_n) {
+static tangine_error *bcrypt_compare(const char *hash, const char *pw, size_t pw_n) {
     size_t hn = strlen(hash);
     if (hn < BCRYPT_MIN_HASH_SIZE)
-        return toulmin_errorf("crypto/bcrypt: hashedSecret too short to be a bcrypted password");
+        return tangine_errorf("crypto/bcrypt: hashedSecret too short to be a bcrypted password");
     if (hash[0] != '$')
-        return toulmin_errorf("crypto/bcrypt: bcrypt hashes must start with '$', but hashedSecret started with '%c'", hash[0]);
+        return tangine_errorf("crypto/bcrypt: bcrypt hashes must start with '$', but hashedSecret started with '%c'", hash[0]);
     if (hash[1] > '2')
-        return toulmin_errorf("crypto/bcrypt: bcrypt algorithm version '%c' requested is newer than current version '2'", hash[1]);
+        return tangine_errorf("crypto/bcrypt: bcrypt algorithm version '%c' requested is newer than current version '2'", hash[1]);
     size_t n = hash[2] != '$' ? 4 : 3;
     /* decodeCost: strconv.Atoi(두 글자) */
     char cs[3] = {hash[n], hash[n + 1], '\0'};
     char *end = NULL;
     long cost = strtol(cs, &end, 10);
     if (end != cs + 2 || cs[0] == ' ' || cs[0] == '\t')
-        return toulmin_errorf("strconv.Atoi: parsing \"%s\": invalid syntax", cs);
+        return tangine_errorf("strconv.Atoi: parsing \"%s\": invalid syntax", cs);
     if (cost < BCRYPT_MIN_COST || cost > BCRYPT_MAX_COST)
-        return toulmin_errorf("crypto/bcrypt: cost %ld is outside allowed inclusive range %d..%d", cost, BCRYPT_MIN_COST, BCRYPT_MAX_COST);
+        return tangine_errorf("crypto/bcrypt: cost %ld is outside allowed inclusive range %d..%d", cost, BCRYPT_MIN_COST, BCRYPT_MAX_COST);
     char *p = pw_copy(pw, pw_n);
-    if (!p) return toulmin_errorf("out of memory");
+    if (!p) return tangine_errorf("out of memory");
     /* major가 '2'가 아니면 libxcrypt가 다른 알고리즘(MD5 등)으로 읽으므로 계산하지 않고 불일치로 본다. */
     char *got = hash[1] == '2' ? bcrypt_crypt(p, hash) : NULL;
     explicit_bzero(p, pw_n);
@@ -61,72 +61,72 @@ static toulmin_error *bcrypt_compare(const char *hash, const char *pw, size_t pw
     bool ok = got && strlen(got) == hn && CRYPTO_memcmp(got, hash, hn) == 0;
     free(got);
     if (ok) return NULL;
-    return toulmin_errorf("crypto/bcrypt: hashedPassword is not the hash of the given password");
+    return tangine_errorf("crypto/bcrypt: hashedPassword is not the hash of the given password");
 }
 
-static toulmin_error *arg_bytes(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs, const char *name,
-                                toulmin_value **v, const char **s, size_t *n) {
-    toulmin_error *e = toulmin_arg(ctx, specs, n_specs, name, TOULMIN_VALUE_STRING, v);
+static tangine_error *arg_bytes(tangine_context *ctx, tangine_spec *const *specs, size_t n_specs, const char *name,
+                                tangine_value **v, const char **s, size_t *n) {
+    tangine_error *e = tangine_arg(ctx, specs, n_specs, name, TANGINE_VALUE_STRING, v);
     if (e) return e;
-    *s = toulmin_value_as_string(*v, n);
+    *s = tangine_value_as_string(*v, n);
     return NULL;
 }
 
 /* HashPassword — do: 평문 비밀번호를 bcrypt 해시로 바꿔 hashed-password로 낸다 */
-toulmin_error *tangostd_auth_hash_password(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs, void *user_data) {
+tangine_error *tangstd_auth_hash_password(tangine_context *ctx, tangine_spec *const *specs, size_t n_specs, void *user_data) {
     (void)user_data;
-    toulmin_value *pv = NULL;
+    tangine_value *pv = NULL;
     const char *pw = NULL;
     size_t pn = 0;
-    toulmin_error *e = arg_bytes(ctx, specs, n_specs, "password", &pv, &pw, &pn);
+    tangine_error *e = arg_bytes(ctx, specs, n_specs, "password", &pv, &pw, &pn);
     if (e) return e;
     if (pn > 72) {
-        toulmin_value_release(pv);
-        return toulmin_errorf("bcrypt: password length exceeds 72 bytes");
+        tangine_value_release(pv);
+        return tangine_errorf("bcrypt: password length exceeds 72 bytes");
     }
     char setting[CRYPT_GENSALT_OUTPUT_SIZE];
     char *p = pw_copy(pw, pn);
-    toulmin_value_release(pv);
-    if (!p) return toulmin_errorf("out of memory");
+    tangine_value_release(pv);
+    if (!p) return tangine_errorf("out of memory");
     char *hash = NULL;
     if (crypt_gensalt_rn("$2a$", BCRYPT_DEFAULT_COST, NULL, 0, setting, (int)sizeof setting))
         hash = bcrypt_crypt(p, setting);
     explicit_bzero(p, pn);
     free(p);
-    if (!hash) return toulmin_errorf("crypto/bcrypt: hashing failed");
-    e = toulmin_specs_set(ctx, specs, n_specs, "hashed-password", toulmin_value_string(hash));
+    if (!hash) return tangine_errorf("crypto/bcrypt: hashing failed");
+    e = tangine_specs_set(ctx, specs, n_specs, "hashed-password", tangine_value_string(hash));
     free(hash);
     return e;
 }
 
 /* VerifyPassword — rule: bcrypt 해시와 평문이 일치하면 +1, 아니면 -1. 해시가 비면 DummyHash로 시간을 맞추고 -1 */
-toulmin_status tangostd_auth_verify_password(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+tangine_status tangstd_auth_verify_password(tangine_context *ctx, tangine_spec *const *specs, size_t n_specs,
                                              void *user_data, double *out_verdict, void **out_evidence) {
     (void)user_data;
     *out_verdict = -1;
     *out_evidence = NULL;
-    toulmin_value *hv = NULL, *pv = NULL;
-    toulmin_error *e = toulmin_opt_arg(ctx, specs, n_specs, "password-hash", TOULMIN_VALUE_STRING, &hv);
-    if (e) { *out_evidence = toulmin_value_error(e); return TOULMIN_OK; }
+    tangine_value *hv = NULL, *pv = NULL;
+    tangine_error *e = tangine_opt_arg(ctx, specs, n_specs, "password-hash", TANGINE_VALUE_STRING, &hv);
+    if (e) { *out_evidence = tangine_value_error(e); return TANGINE_OK; }
     const char *pw = NULL;
     size_t pn = 0;
     e = arg_bytes(ctx, specs, n_specs, "password", &pv, &pw, &pn);
     if (e) {
-        toulmin_value_release(hv);
-        *out_evidence = toulmin_value_error(e);
-        return TOULMIN_OK;
+        tangine_value_release(hv);
+        *out_evidence = tangine_value_error(e);
+        return TANGINE_OK;
     }
-    const char *hash = hv ? toulmin_value_as_string(hv, NULL) : "";
+    const char *hash = hv ? tangine_value_as_string(hv, NULL) : "";
     if (!hash || hash[0] == '\0') {
-        toulmin_error_free(bcrypt_compare(TANGOSTD_AUTH_DUMMY_HASH, pw, pn));
-        e = toulmin_errorf("auth: no password hash");
-        if (e) e->type = TANGOSTD_AUTH_ERR_NO_PASSWORD_HASH;
+        tangine_error_free(bcrypt_compare(TANGSTD_AUTH_DUMMY_HASH, pw, pn));
+        e = tangine_errorf("auth: no password hash");
+        if (e) e->type = TANGSTD_AUTH_ERR_NO_PASSWORD_HASH;
     } else {
         e = bcrypt_compare(hash, pw, pn);
     }
-    toulmin_value_release(hv);
-    toulmin_value_release(pv);
-    if (e) { *out_evidence = toulmin_value_error(e); return TOULMIN_OK; }
+    tangine_value_release(hv);
+    tangine_value_release(pv);
+    if (e) { *out_evidence = tangine_value_error(e); return TANGINE_OK; }
     *out_verdict = 1;
-    return TOULMIN_OK;
+    return TANGINE_OK;
 }

@@ -7,49 +7,49 @@
 
 #include "../internal/internal.h"
 
-bool tangostd__policy_is_nil_value(const toulmin_value *v) {
-    if (toulmin_value_is_nil(v)) return true;
-    return toulmin_value_kind_of(v) == TOULMIN_VALUE_PTR && toulmin_value_ptr_data(v) == NULL;
+bool tangstd__policy_is_nil_value(const tangine_value *v) {
+    if (tangine_value_is_nil(v)) return true;
+    return tangine_value_kind_of(v) == TANGINE_VALUE_PTR && tangine_value_ptr_data(v) == NULL;
 }
 
-bool tangostd__policy_scalar_form(const toulmin_value *v, char **out, size_t *out_len) {
+bool tangstd__policy_scalar_form(const tangine_value *v, char **out, size_t *out_len) {
     *out = NULL;
     *out_len = 0;
-    tangostd__buf b = {0};
-    switch (toulmin_value_kind_of(v)) {
-    case TOULMIN_VALUE_STRING: {
+    tangstd__buf b = {0};
+    switch (tangine_value_kind_of(v)) {
+    case TANGINE_VALUE_STRING: {
         size_t n = 0;
-        const char *s = toulmin_value_as_string(v, &n);
-        tangostd__buf_putn(&b, s, n);
+        const char *s = tangine_value_as_string(v, &n);
+        tangstd__buf_putn(&b, s, n);
         break;
     }
-    case TOULMIN_VALUE_INT:
-        tangostd__buf_printf(&b, "%" PRId64, toulmin_value_as_int(v));
+    case TANGINE_VALUE_INT:
+        tangstd__buf_printf(&b, "%" PRId64, tangine_value_as_int(v));
         break;
-    case TOULMIN_VALUE_FLOAT:
-        tangostd__fmt_float(&b, toulmin_value_as_float(v), 'f');
+    case TANGINE_VALUE_FLOAT:
+        tangstd__fmt_float(&b, tangine_value_as_float(v), 'f');
         break;
     default:
         return false;
     }
     *out_len = b.len;
-    *out = tangostd__buf_take(&b);
+    *out = tangstd__buf_take(&b);
     return *out != NULL;
 }
 
-toulmin_error *tangostd__policy_scalar_arg(toulmin_context *ctx, toulmin_spec *const *specs, size_t n,
+tangine_error *tangstd__policy_scalar_arg(tangine_context *ctx, tangine_spec *const *specs, size_t n,
                                            const char *name, char **out, size_t *out_len) {
     *out = NULL;
     *out_len = 0;
-    toulmin_value *v = NULL;
-    if (!toulmin_specs_get(ctx, specs, n, name, &v)) return toulmin_errorf("policy: missing input \"%s\"", name);
-    toulmin_error *e = NULL;
-    if (toulmin_value_is_nil(v)) {
+    tangine_value *v = NULL;
+    if (!tangine_specs_get(ctx, specs, n, name, &v)) return tangine_errorf("policy: missing input \"%s\"", name);
+    tangine_error *e = NULL;
+    if (tangine_value_is_nil(v)) {
         *out = strdup("");
-        if (!*out) e = toulmin_errorf("out of memory");
-    } else if (!tangostd__policy_scalar_form(v, out, out_len)) {
-        e = toulmin_errorf("policy: input \"%s\": want string or number, got %s", name, toulmin_value_type_name(v));
+        if (!*out) e = tangine_errorf("out of memory");
+    } else if (!tangstd__policy_scalar_form(v, out, out_len)) {
+        e = tangine_errorf("policy: input \"%s\": want string or number, got %s", name, tangine_value_type_name(v));
     }
-    toulmin_value_release(v);
+    tangine_value_release(v);
     return e;
 }

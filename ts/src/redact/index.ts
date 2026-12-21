@@ -1,4 +1,4 @@
-import type { Registry } from "toulmin";
+import type { Registry } from "tangine";
 
 /** Redacted is the masked value written in place of a sensitive attribute value. */
 export const Redacted = "[REDACTED]";
@@ -8,7 +8,7 @@ export const Redacted = "[REDACTED]";
  * code copies this map and extends it with DDL `-- @sensitive` column names.
  *
  * Keys are all lowercase; a caller lowercases the incoming key before lookup.
- * Each key is listed in snake_case and, where TANGO names it that way,
+ * Each key is listed in snake_case and, where TANGDOWN names it that way,
  * kebab-case (refresh-token, password-hash, secret-enc).
  *
  * Go's ReplaceAttr (a log/slog callback) is not ported.
@@ -27,7 +27,7 @@ export const DefaultKeys: Record<string, boolean> = {
   credit_card: true,
   cvv: true,
   authorization: true,
-  // TANGO input and output names are kebab-case.
+  // TANGDOWN input and output names are kebab-case.
   "password-hash": true,
   "access-token": true,
   "refresh-token": true,
@@ -45,5 +45,5 @@ export const DefaultKeys: Record<string, boolean> = {
   "set-cookie": true,
 };
 
-/** Funcs lists the functions TANGO documents may call from this package (none). */
+/** Funcs lists the functions TANGDOWN documents may call from this package (none). */
 export const Funcs: Registry = {};

@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{Context, Spec};
+use tangine::{Context, Spec};
 
 /// 기본 거부: 언제나 적용된다.
 pub(super) fn deny_by_default(

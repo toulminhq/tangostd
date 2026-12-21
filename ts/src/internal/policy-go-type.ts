@@ -1,5 +1,5 @@
 // goTypeName names a value's type the way Go's %T would, for error messages
-// (same rules as toulmin's internal goTypeName, which toulmin does not
+// (same rules as tangine's internal goTypeName, which tangine does not
 // export). Used by policy, feature and moderate. Internal: not exported.
 import { isPlainObject } from "./check.js";
 

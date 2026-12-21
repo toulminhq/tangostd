@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{specs_get, Context, Spec};
+use tangine::{specs_get, Context, Spec};
 
 use super::scalar_form::scalar_form;
 use crate::internal::{is_nil, type_name};

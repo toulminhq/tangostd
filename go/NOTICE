@@ -1,4 +1,4 @@
-tangostd
+tangstd
 Copyright (c) 2026 park-jun-woo
 
 This product is licensed under the MIT License. See the LICENSE file for the
@@ -9,15 +9,15 @@ This product includes software developed by third parties.
 ================================================================================
 
 --------------------------------------------------------------------------------
-Go (module: github.com/toulminhq/tangostd/go)
+Go (module: github.com/tangine/tangstd/go)
 --------------------------------------------------------------------------------
 The following third-party modules are imported directly by the library code.
 Their transitive dependencies are distributed under their own licenses.
 
-* github.com/toulminhq/toulmin/go  (toulmin engine core)
+* github.com/tangine/tangine/go  (tangine engine core)
     License:     MIT
     Copyright:   Copyright (c) 2026 park-jun-woo
-    URL:         https://github.com/toulminhq/toulmin
+    URL:         https://github.com/tangine/tangine
 
 * golang.org/x/image  v0.48.0
     License:     BSD-3-Clause

@@ -1,4 +1,4 @@
-import { arg, type Context, type Specs } from "toulmin";
+import { arg, type Context, type Specs } from "tangine";
 import { formatFloat } from "../internal/go-fmt.js";
 
 /**

@@ -1,4 +1,4 @@
-import { Graph, newContext, type Context, type TraceEntry } from "toulmin";
+import { Graph, newContext, type Context, type TraceEntry } from "tangine";
 import { goTrimSpace } from "./text.js";
 
 /** claim returns m[key] when it is a string, else "" (m may be null). */

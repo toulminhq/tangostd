@@ -8,7 +8,7 @@ use std::sync::{Mutex, MutexGuard};
 use std::thread;
 
 use serde_json::{json, Value};
-use toulmin::{MapContext, Spec};
+use tangine::{MapContext, Spec};
 
 use super::b_encode::b_encode;
 use super::deliver::deliver;

@@ -1,8 +1,8 @@
 //ff:func feature=expression type=util control=selection
-//ff:what numericOp — compares two floats by a tango numeric operator
+//ff:what numericOp — compares two floats by a tangdown numeric operator
 package expression
 
-// numericOp mirrors tango's eval.numericOp; the default is "is at least" (>=).
+// numericOp mirrors tangdown's eval.numericOp; the default is "is at least" (>=).
 func numericOp(op string, fv, tv float64) bool {
 	switch op {
 	case "is greater than":

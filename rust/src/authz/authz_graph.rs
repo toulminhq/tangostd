@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use toulmin::Graph;
+use tangine::Graph;
 
 use super::rule_authz_disabled::authz_disabled;
 use super::rule_deny_by_default::deny_by_default;

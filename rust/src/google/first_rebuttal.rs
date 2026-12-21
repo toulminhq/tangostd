@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::TraceEntry;
+use tangine::TraceEntry;
 
 /// 반박 규칙의 판정: +1과 오류 근거(`Box<dyn Error>`). first_rebuttal이 이 근거를 읽는다.
 pub(super) fn rebuttal(msg: &str) -> (f64, Option<Rc<dyn Any>>) {

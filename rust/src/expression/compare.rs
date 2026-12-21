@@ -6,10 +6,10 @@ use super::is_member::is_member;
 use super::is_nil::is_nil;
 use crate::internal::fmt_v;
 
-/// tango 비교 연산자를 적용한다(Go `compare`): 양쪽을 Go `%v` 문자열 꼴로 비교하고, 값이 없는
+/// tangdown 비교 연산자를 적용한다(Go `compare`): 양쪽을 Go `%v` 문자열 꼴로 비교하고, 값이 없는
 /// lhs(`ok`=false)는 "is empty"만 만족한다. nil 쪽은 비어 있고 아무것과도 같지 않다(다른 nil과도).
 /// 그래서 없는 owner가 없는 user와 같지 않고 문자열 "<nil>"이 nil과 같지 않다. 빈 목록·맵도
-/// 비어 있다. "equals ignoring case"는 tango 연산자가 아니라 대소문자를 접는 "equals"다
+/// 비어 있다. "equals ignoring case"는 tangdown 연산자가 아니라 대소문자를 접는 "equals"다
 /// (`equals_ignore_case`). 모르는 연산자는 false.
 pub(super) fn compare(op: &str, lhs: &dyn Any, ok: bool, rhs: &dyn Any) -> bool {
     match op {

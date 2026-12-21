@@ -8,7 +8,7 @@ import (
 	"image/png"
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 func TestOgImage(t *testing.T) {
@@ -16,10 +16,10 @@ func TestOgImage(t *testing.T) {
 	if err := png.Encode(&src, stdimage.NewRGBA(stdimage.Rect(0, 0, 40, 30))); err != nil {
 		t.Fatal(err)
 	}
-	ctx := toulmin.NewContext()
-	err := OgImage(ctx, toulmin.Backing{
-		toulmin.InSpec{Name: "data", Value: src.Bytes()},
-		toulmin.OutSpec{Name: "data", Path: []string{"og"}},
+	ctx := tangine.NewContext()
+	err := OgImage(ctx, tangine.Backing{
+		tangine.InSpec{Name: "data", Value: src.Bytes()},
+		tangine.OutSpec{Name: "data", Path: []string{"og"}},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -29,10 +29,10 @@ func TestOgImage(t *testing.T) {
 	if err != nil || cfg.Width != 1200 || cfg.Height != 630 {
 		t.Fatalf("og: %v %v", err, cfg)
 	}
-	if err := OgImage(ctx, toulmin.Backing{}); err == nil {
+	if err := OgImage(ctx, tangine.Backing{}); err == nil {
 		t.Fatal("missing data: want error")
 	}
-	if err := OgImage(ctx, toulmin.Backing{toulmin.InSpec{Name: "data", Value: []byte("not an image")}}); err == nil {
+	if err := OgImage(ctx, tangine.Backing{tangine.InSpec{Name: "data", Value: []byte("not an image")}}); err == nil {
 		t.Fatal("bad image: want error")
 	}
 }

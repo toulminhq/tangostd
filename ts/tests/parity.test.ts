@@ -1,5 +1,5 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { InSpec, OutSpec, arg, newContext, type Context, type Specs } from "toulmin";
+import { InSpec, OutSpec, arg, newContext, type Context, type Specs } from "tangine";
 import { HasDuplicates, HasKey, MatchesPattern, CountExceeds, Each } from "../src/expression/index.js";
 import { SendAccountMail, SendSecurityNotice, SendTemplateEmail } from "../src/mail/index.js";
 import { Check, init } from "../src/authz/index.js";

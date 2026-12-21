@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, specs_get, Context, Spec};
+use tangine::{arg, specs_get, Context, Spec};
 
 use super::rate_limiter::RateLimiter;
 use super::scalar_arg::err_ev;
@@ -23,7 +23,7 @@ pub fn is_rate_limited(
             Some(l) => l.clone(),
             None => {
                 let e = format!(
-                    "toulmin: input \"rate-limiter\": want RateLimiter, got {}",
+                    "tangine: input \"rate-limiter\": want RateLimiter, got {}",
                     type_name(v.as_ref())
                 );
                 return Ok((-1.0, err_ev(e.into())));

@@ -1,5 +1,5 @@
 use std::{any::Any, error::Error, rc::Rc};
-use toulmin::{arg, Context, Spec};
+use tangine::{arg, Context, Spec};
 
 use crate::internal::{fact_rc, AnyList};
 pub fn has_duplicates(

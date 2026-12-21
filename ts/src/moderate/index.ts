@@ -1,4 +1,4 @@
-import { FuncKind, type Registry } from "toulmin";
+import { FuncKind, type Registry } from "tangine";
 import {
   ClassificationExceeds, HasMinPosts, IsAdultChannel, IsEducational, IsNewsContext,
   IsTrustedUser, IsVerifiedUser,
@@ -14,7 +14,7 @@ export {
 } from "./types.js";
 
 /**
- * Funcs lists the functions TANGO documents may call from this package.
+ * Funcs lists the functions TANGDOWN documents may call from this package.
  * Criteria inputs (classifier, min-score, min-posts) may also arrive as the
  * typed Specs ClassifierSpec, TrustScoreSpec and MinPostsSpec.
  */

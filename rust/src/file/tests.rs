@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use s3::creds::Credentials;
 use s3::error::S3Error;
 use s3::{Bucket, Region};
-use toulmin::MapContext;
+use tangine::MapContext;
 
 use super::default_model::DEFAULT_MODEL;
 use super::fake_http_test::{resp, FakeHttp};
@@ -37,7 +37,7 @@ impl TempDir {
     pub(crate) fn new() -> Self {
         static N: AtomicUsize = AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "tangostd-file-{}-{}",
+            "tangstd-file-{}-{}",
             std::process::id(),
             N.fetch_add(1, Ordering::SeqCst)
         ));

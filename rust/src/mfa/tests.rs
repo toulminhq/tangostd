@@ -9,7 +9,7 @@ use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha256;
-use toulmin::{Context, MapContext, Spec};
+use tangine::{Context, MapContext, Spec};
 
 use super::backup_hash::backup_hash;
 use super::decrypt_secret::decrypt_secret;
@@ -36,7 +36,7 @@ fn lock() -> MutexGuard<'static, ()> {
     GLOBAL.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-const TEST_KEY_ENV: &str = "TANGOSTD_MFA_TEST_KEY";
+const TEST_KEY_ENV: &str = "TANGSTD_MFA_TEST_KEY";
 const TEST_KEY: &str = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
 
 type DoFn = fn(&dyn Context, &[Rc<dyn Spec>]) -> Result<(), Box<dyn Error>>;

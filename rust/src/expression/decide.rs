@@ -4,8 +4,8 @@ use std::rc::Rc;
 use super::compare::compare;
 use crate::internal::{fact_rc, fmt_v};
 
-/// `op`을 (`lhs`, `ok`)와 `rhs`에 적용하고, `negate`면 결과를 뒤집어(tango의 not: 증거는 그대로)
-/// +1 또는 -1과 tango Compare 증거 같은 `toulmin::Fact`를 돌려준다(Go `decide`): `where`는 입력
+/// `op`을 (`lhs`, `ok`)와 `rhs`에 적용하고, `negate`면 결과를 뒤집어(tangdown의 not: 증거는 그대로)
+/// +1 또는 -1과 tangdown Compare 증거 같은 `tangine::Fact`를 돌려준다(Go `decide`): `where`는 입력
 /// 이름 "value", `expected`는 "<op>" 또는 "<op> <rhs>", `actual`은 `lhs`(값이 없으면 nil).
 pub(super) fn decide(
     op: &str,

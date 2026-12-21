@@ -3,7 +3,7 @@ use std::io::Cursor;
 use std::rc::Rc;
 
 use ::image::{DynamicImage, ImageFormat, ImageReader};
-use toulmin::{Context, MapContext, Spec};
+use tangine::{Context, MapContext, Spec};
 
 use super::decode_bounded::{decode_bounded, MAX_PIXELS};
 use super::*;

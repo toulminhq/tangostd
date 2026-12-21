@@ -1,6 +1,6 @@
 use std::error::Error;
 use std::rc::Rc;
-use toulmin::{specs_set, Context, Spec};
+use tangine::{specs_set, Context, Spec};
 
 pub fn calculate_discount(ctx: &dyn Context, specs: &[Rc<dyn Spec>]) -> Result<(), Box<dyn Error>> {
     use super::{calc_discount::calc_discount, discount_arg::discount_arg, num_arg::num_arg};
@@ -9,7 +9,7 @@ pub fn calculate_discount(ctx: &dyn Context, specs: &[Rc<dyn Spec>]) -> Result<(
     if base < 0. {
         return Err("price: negative base price".into());
     }
-    if toulmin::specs_get(ctx, specs, "discount").is_some_and(|v| is_nil(v.as_ref())) {
+    if tangine::specs_get(ctx, specs, "discount").is_some_and(|v| is_nil(v.as_ref())) {
         return specs_set(ctx, specs, "item", nil());
     }
     let spec = discount_arg(ctx, specs)?;

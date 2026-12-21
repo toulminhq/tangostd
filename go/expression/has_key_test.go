@@ -3,14 +3,14 @@
 package expression
 
 import (
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 	"testing"
 )
 
 func TestHasKey(t *testing.T) {
 	type alias string
-	ctx := toulmin.NewContext()
-	backing := toulmin.Backing{toulmin.InSpec{Name: "value", Path: []string{"catalog"}}, toulmin.InSpec{Name: "key", Path: []string{"name"}}}
+	ctx := tangine.NewContext()
+	backing := tangine.Backing{tangine.InSpec{Name: "value", Path: []string{"catalog"}}, tangine.InSpec{Name: "key", Path: []string{"name"}}}
 	cases := []struct {
 		value, key any
 		want       float64
@@ -26,7 +26,7 @@ func TestHasKey(t *testing.T) {
 		ctx.Set("catalog", tc.value)
 		ctx.Set("name", tc.key)
 		v, ev := HasKey(ctx, backing)
-		fact, ok := ev.(toulmin.Fact)
+		fact, ok := ev.(tangine.Fact)
 		if !ok || v != tc.want || fact.Actual != (tc.want > 0) {
 			t.Errorf("%v: got %v, %#v", tc, v, ev)
 		}

@@ -10,11 +10,11 @@
 #include <openssl/rand.h>
 
 /* --- crypto/rand --- */
-toulmin_error *(*tangostd__crypto_rand_hook)(unsigned char *p, size_t n) = NULL;
+tangine_error *(*tangstd__crypto_rand_hook)(unsigned char *p, size_t n) = NULL;
 
-toulmin_error *tangostd__crypto_rand(unsigned char *p, size_t n) {
-    if (tangostd__crypto_rand_hook) return tangostd__crypto_rand_hook(p, n);
-    if (n > 0 && RAND_bytes(p, (int)n) != 1) return toulmin_errorf("crypto/rand: RAND_bytes failed");
+tangine_error *tangstd__crypto_rand(unsigned char *p, size_t n) {
+    if (tangstd__crypto_rand_hook) return tangstd__crypto_rand_hook(p, n);
+    if (n > 0 && RAND_bytes(p, (int)n) != 1) return tangine_errorf("crypto/rand: RAND_bytes failed");
     return NULL;
 }
 
@@ -27,21 +27,21 @@ static int hex_val(unsigned char c) {
 }
 
 /* InvalidByteError: fmt.Sprintf("encoding/hex: invalid byte: %#U", rune(b)) */
-static toulmin_error *hex_invalid_byte(unsigned char b) {
+static tangine_error *hex_invalid_byte(unsigned char b) {
     /* strconv.IsPrint(rune(b)) for b < 0x100: 0x20–0x7E, 0xA1–0xFF except 0xAD */
     bool printable = (b >= 0x20 && b <= 0x7E) || (b >= 0xA1 && b != 0xAD);
-    if (!printable) return toulmin_errorf("encoding/hex: invalid byte: U+%04X", b);
-    if (b < 0x80) return toulmin_errorf("encoding/hex: invalid byte: U+%04X '%c'", b, b);
+    if (!printable) return tangine_errorf("encoding/hex: invalid byte: U+%04X", b);
+    if (b < 0x80) return tangine_errorf("encoding/hex: invalid byte: U+%04X '%c'", b, b);
     char u[3] = {(char)(0xC0 | (b >> 6)), (char)(0x80 | (b & 0x3F)), 0};
-    return toulmin_errorf("encoding/hex: invalid byte: U+%04X '%s'", b, u);
+    return tangine_errorf("encoding/hex: invalid byte: U+%04X '%s'", b, u);
 }
 
-toulmin_error *tangostd__crypto_hex_decode(const char *s, size_t n, unsigned char **out, size_t *out_n) {
+tangine_error *tangstd__crypto_hex_decode(const char *s, size_t n, unsigned char **out, size_t *out_n) {
     *out = NULL;
     *out_n = 0;
     const unsigned char *u = (const unsigned char *)s;
     unsigned char *dst = malloc(n / 2 + 1);
-    if (!dst) return toulmin_errorf("out of memory");
+    if (!dst) return tangine_errorf("out of memory");
     size_t i = 0;
     for (; i + 1 < n; i += 2) {
         int a = hex_val(u[i]);
@@ -53,7 +53,7 @@ toulmin_error *tangostd__crypto_hex_decode(const char *s, size_t n, unsigned cha
     if (n % 2 == 1) {
         free(dst);
         if (hex_val(u[n - 1]) < 0) return hex_invalid_byte(u[n - 1]);
-        return toulmin_errorf("encoding/hex: odd length hex string");
+        return tangine_errorf("encoding/hex: odd length hex string");
     }
     *out = dst;
     *out_n = n / 2;
@@ -70,13 +70,13 @@ static int b64_val(unsigned char c) {
     return -1;
 }
 
-static toulmin_error *b64_corrupt(size_t at) { return toulmin_errorf("illegal base64 data at input byte %zu", at); }
+static tangine_error *b64_corrupt(size_t at) { return tangine_errorf("illegal base64 data at input byte %zu", at); }
 
 /* 한 덩어리(4자)를 푼다. *si를 옮기고 쓴 바이트 수를 *wrote에. 오류면 오류를 돌려준다. */
-static toulmin_error *b64_quantum(const unsigned char *src, size_t len, size_t *si, unsigned char *dst, size_t *wrote) {
+static tangine_error *b64_quantum(const unsigned char *src, size_t len, size_t *si, unsigned char *dst, size_t *wrote) {
     unsigned dbuf[4] = {0, 0, 0, 0};
     size_t dlen = 4;
-    toulmin_error *err = NULL;
+    tangine_error *err = NULL;
     *wrote = 0;
     for (size_t j = 0; j < 4; j++) {
         if (*si == len) {
@@ -107,16 +107,16 @@ static toulmin_error *b64_quantum(const unsigned char *src, size_t len, size_t *
     return err;
 }
 
-toulmin_error *tangostd__crypto_base64_decode(const char *s, size_t n, unsigned char **out, size_t *out_n) {
+tangine_error *tangstd__crypto_base64_decode(const char *s, size_t n, unsigned char **out, size_t *out_n) {
     *out = NULL;
     *out_n = 0;
     unsigned char *dst = malloc(n / 4 * 3 + 4);
-    if (!dst) return toulmin_errorf("out of memory");
+    if (!dst) return tangine_errorf("out of memory");
     const unsigned char *src = (const unsigned char *)s;
     size_t si = 0, o = 0;
     while (si < n) {
         size_t w;
-        toulmin_error *err = b64_quantum(src, n, &si, dst + o, &w);
+        tangine_error *err = b64_quantum(src, n, &si, dst + o, &w);
         if (err) { free(dst); return err; }
         o += w;
     }
@@ -128,7 +128,7 @@ toulmin_error *tangostd__crypto_base64_decode(const char *s, size_t n, unsigned 
 /* --- encoding/base32 (StdEncoding) --- */
 static const char B32[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
-char *tangostd__crypto_base32_encode(const unsigned char *p, size_t n) {
+char *tangstd__crypto_base32_encode(const unsigned char *p, size_t n) {
     char *out = malloc((n * 8 + 4) / 5 + 1);
     if (!out) return NULL;
     size_t o = 0;
@@ -193,7 +193,7 @@ static bool b32_decode(const char *s, size_t n, unsigned char *dst, size_t *out_
 }
 
 /* --- TOTP (pquerna/otp totp.GenerateCode, hotp.GenerateCodeCustom) --- */
-bool tangostd__crypto_totp_code(const char *secret, int64_t unix_sec, char out[7]) {
+bool tangstd__crypto_totp_code(const char *secret, int64_t unix_sec, char out[7]) {
     /* strings.TrimSpace(Unicode 공백 중 ASCII만 다룬다) */
     const char *s = secret;
     size_t n = strlen(s);

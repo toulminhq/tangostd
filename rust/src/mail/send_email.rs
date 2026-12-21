@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, opt_arg, Context, Spec};
+use tangine::{arg, opt_arg, Context, Spec};
 
 use super::b_encode::b_encode;
 use super::send_mail::send_mail;

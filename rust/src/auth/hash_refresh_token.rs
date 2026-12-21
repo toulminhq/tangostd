@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{Context, Spec};
+use tangine::{Context, Spec};
 
 /// do: token의 sha256 hex를 hash에 쓴다(Go `HashRefreshToken`). `refresh_token`·
 /// `refresh_rotate`가 내는 hash·refresh-hash·old-hash와 같은 값이다. 저장소는 건드리지

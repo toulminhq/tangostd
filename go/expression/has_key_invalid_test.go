@@ -3,20 +3,20 @@
 package expression
 
 import (
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 	"testing"
 )
 
 func TestHasKeyInvalid(t *testing.T) {
-	ctx := toulmin.NewContext()
-	key := toulmin.InSpec{Name: "key", Value: "x"}
-	value := toulmin.InSpec{Name: "value", Value: map[string]int{"x": 1}}
-	for _, backing := range []toulmin.Backing{
+	ctx := tangine.NewContext()
+	key := tangine.InSpec{Name: "key", Value: "x"}
+	value := tangine.InSpec{Name: "value", Value: map[string]int{"x": 1}}
+	for _, backing := range []tangine.Backing{
 		{key},
 		{value},
-		{value, toulmin.InSpec{Name: "key", Value: 123}},
-		{key, toulmin.InSpec{Name: "value", Value: map[int]int{}}},
-		{key, toulmin.InSpec{Name: "value", Value: []string{"x"}}},
+		{value, tangine.InSpec{Name: "key", Value: 123}},
+		{key, tangine.InSpec{Name: "value", Value: map[int]int{}}},
+		{key, tangine.InSpec{Name: "value", Value: []string{"x"}}},
 	} {
 		v, ev := HasKey(ctx, backing)
 		if _, ok := ev.(error); v != -1 || !ok {

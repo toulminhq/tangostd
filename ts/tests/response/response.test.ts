@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { InSpec, newContext, OutSpec, registryCheck, type Specs } from "toulmin";
+import { InSpec, newContext, OutSpec, registryCheck, type Specs } from "tangine";
 import {
   ClearCookie, Cookie, File, Funcs, Header, JSON as JSONDo, JSONStatus, KindFile, KindJSON, KindNoContent, KindRedirect,
   NoContent, Redirect, Value, from, type ResponseCookie,

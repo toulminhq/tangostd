@@ -5,30 +5,30 @@ package diagnostic
 import (
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 func TestQuantified(t *testing.T) {
-	ctx := toulmin.NewContext()
+	ctx := tangine.NewContext()
 	var out []map[string]string
 	catalog := map[string]map[string]string{"X": {"severity": "WARNING", "summary": "literal {{name}}"}}
-	rule := func(ctx toulmin.Context, _ toulmin.Backing) (float64, any) {
+	rule := func(ctx tangine.Context, _ tangine.Backing) (float64, any) {
 		raw, _ := ctx.Get("row")
 		return raw.(map[string]any)["score"].(float64), nil
 	}
-	all := toulmin.NewGraph("all")
+	all := tangine.NewGraph("all")
 	all.Rule(rule).All("list", "row")
-	anyGraph := toulmin.NewGraph("any")
+	anyGraph := tangine.NewGraph("any")
 	anyGraph.Rule(rule).Any("list", "row")
-	emit := func(name string, g *toulmin.Graph, items []map[string]any) error {
+	emit := func(name string, g *tangine.Graph, items []map[string]any) error {
 		ctx.Set("list", items)
 		if _, _, err := g.Evaluate(ctx); err != nil {
 			return err
 		}
-		return FromJudgment(ctx, toulmin.Backing{
-			toulmin.InSpec{Name: "code", Value: "X"}, toulmin.InSpec{Name: "catalog", Value: catalog},
-			toulmin.InSpec{Name: "findings", Value: &out}, toulmin.InSpec{Name: "items", Path: []string{"list"}},
-			toulmin.InSpec{Name: "result", Value: toulmin.CtxRef{Path: []string{"judgments", name}}},
+		return FromJudgment(ctx, tangine.Backing{
+			tangine.InSpec{Name: "code", Value: "X"}, tangine.InSpec{Name: "catalog", Value: catalog},
+			tangine.InSpec{Name: "findings", Value: &out}, tangine.InSpec{Name: "items", Path: []string{"list"}},
+			tangine.InSpec{Name: "result", Value: tangine.CtxRef{Path: []string{"judgments", name}}},
 		})
 	}
 	if err := emit("all", all, nil); err != nil || len(out) != 0 {

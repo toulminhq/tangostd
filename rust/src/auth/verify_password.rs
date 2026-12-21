@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, opt_arg, Context, Spec};
+use tangine::{arg, opt_arg, Context, Spec};
 
 use super::{DUMMY_HASH, ERR_NO_PASSWORD_HASH};
 

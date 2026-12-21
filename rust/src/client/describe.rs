@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{opt_arg, specs_set, Context, Spec};
+use tangine::{opt_arg, specs_set, Context, Spec};
 
 use super::browser_of::browser_of;
 use super::device_of::device_of;

@@ -1,11 +1,11 @@
-import { FuncKind, type Registry } from "toulmin";
+import { FuncKind, type Registry } from "tangine";
 import { HasHeader, IsAuthenticated, IsIPInList, IsInRole, IsOwner, IsRateLimited } from "./rules.js";
 
 export { HasHeader, IsAuthenticated, IsIPInList, IsInRole, IsOwner, IsRateLimited } from "./rules.js";
 export { HeaderSpec, IPListSpec, OwnerSpec, RoleSpec } from "./specs.js";
 export type { RateLimiter } from "./helpers.js";
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   HasHeader: { fn: HasHeader, kind: FuncKind.Rule, usage: `
 in:

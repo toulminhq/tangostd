@@ -3,7 +3,7 @@ use std::rc::Rc;
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use toulmin::{arg, specs_set, Context, Spec};
+use tangine::{arg, specs_set, Context, Spec};
 
 use super::aes_gcm_key::{Gcm, NONCE_SIZE};
 

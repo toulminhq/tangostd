@@ -4,7 +4,7 @@ use std::error::Error;
 use std::rc::Rc;
 use std::sync::Mutex;
 
-use toulmin::{Context, Graph, MapContext, Spec, TraceEntry};
+use tangine::{Context, Graph, MapContext, Spec, TraceEntry};
 
 use super::authz_graph::AUTHZ_GRAPH;
 use super::check_input::check_input;
@@ -16,7 +16,7 @@ use super::rule_policy_allows::policy_allows;
 use super::*;
 use crate::internal::testutil::lit;
 use crate::internal::AnyMap;
-use toulmin::{arg, RuleFn};
+use tangine::{arg, RuleFn};
 
 /// 환경 변수와 전역 상태를 건드리는 시험을 한 줄로 세운다(Go `t.Setenv`는 병렬 시험을 막는다).
 static SERIAL: Mutex<()> = Mutex::new(());

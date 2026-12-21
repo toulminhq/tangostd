@@ -2,11 +2,11 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{specs_get, Context, Spec};
+use tangine::{specs_get, Context, Spec};
 
 use crate::internal::{fmt_float, type_name};
 
-/// 필수 입력 `name`을 수로 읽는다(Go `argNum`). `f64`·`i64`(TANGO 리터럴)·`isize`(Go `int`)만
+/// 필수 입력 `name`을 수로 읽는다(Go `argNum`). `f64`·`i64`(TANGDOWN 리터럴)·`isize`(Go `int`)만
 /// 받고, 없음·nil·다른 형·NaN·±Inf는 오류다.
 pub(super) fn arg_num(
     ctx: &dyn Context,

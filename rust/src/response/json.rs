@@ -3,13 +3,13 @@ use std::collections::HashMap;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{specs_get, Context, InSpec, Spec};
+use tangine::{specs_get, Context, InSpec, Spec};
 
 use super::set_kind::set_kind;
 use super::{Kind, Value};
 use crate::internal::nil;
 
-/// TANGO 성공 응답 do(Go `JSON`):
+/// TANGDOWN 성공 응답 do(Go `JSON`):
 ///
 /// ```text
 /// {user: 맥락["user"]} 로 `response`.`JSON` 한다

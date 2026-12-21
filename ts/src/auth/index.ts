@@ -1,6 +1,6 @@
 import { HashToken } from "../crypto/index.js";
 import { randomBytes } from "node:crypto";
-import { arg, FuncKind, optArg, specsGet, specsSet, type Context, type Registry, type Specs } from "toulmin";
+import { arg, FuncKind, optArg, specsGet, specsSet, type Context, type Registry, type Specs } from "tangine";
 import { tString } from "../internal/check.js";
 import { plainNumbers } from "./claims.js";
 import { currentConfig } from "./config.js";
@@ -162,7 +162,7 @@ export async function RefreshRotate(ctx: Context, specs: Specs): Promise<void> {
   specsSet(specs, ctx, "expires-at", exp);
 }
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   HashPassword: { fn: HashPassword, kind: FuncKind.Do, usage: `
 in:

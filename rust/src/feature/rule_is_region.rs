@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, Context, Spec};
+use tangine::{arg, Context, Spec};
 
 use super::arg_num::err_as_evidence;
 use super::spec_of::spec_of;

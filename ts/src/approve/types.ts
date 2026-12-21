@@ -1,4 +1,4 @@
-import type { TypeCheck } from "toulmin";
+import type { TypeCheck } from "tangine";
 import { isPlainObject } from "../internal/check.js";
 
 /** Budget represents budget status. */

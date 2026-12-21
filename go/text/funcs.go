@@ -1,11 +1,11 @@
 //ff:type feature=text type=model
-//ff:what Funcs — the text package's TANGO-callable functions (GenerateSlug, SanitizeHTML, TruncateText)
+//ff:what Funcs — the text package's TANGDOWN-callable functions (GenerateSlug, SanitizeHTML, TruncateText)
 package text
 
-import "github.com/toulminhq/toulmin/go/pkg/toulmin"
+import "github.com/tangine/tangine/go/pkg/tangine"
 
-// Funcs lists the functions TANGO documents may call from this package.
-var Funcs = toulmin.Registry{
+// Funcs lists the functions TANGDOWN documents may call from this package.
+var Funcs = tangine.Registry{
 	"GenerateSlug": {Fn: GenerateSlug, Usage: `
 in:
   text: string

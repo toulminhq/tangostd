@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::TraceEntry;
+use tangine::TraceEntry;
 
 /// 오류를 근거 값으로 싼다(`Rc<dyn Any>` 안의 `Box<dyn Error>`).
 pub(super) fn err_ev(e: Box<dyn Error>) -> Option<Rc<dyn Any>> {

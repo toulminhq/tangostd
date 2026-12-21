@@ -1,4 +1,4 @@
-import type { Spec } from "toulmin";
+import type { Spec } from "tangine";
 
 /** ApproverSpec carries criteria for approver checks. */
 export class ApproverSpec implements Spec {

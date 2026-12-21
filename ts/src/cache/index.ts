@@ -1,4 +1,4 @@
-import { arg, FuncKind, specsSet, type Context, type Registry, type Specs } from "toulmin";
+import { arg, FuncKind, specsSet, type Context, type Registry, type Specs } from "tangine";
 import { tInt64, tString } from "../internal/check.js";
 import { stringValue } from "../internal/cache-decode.js";
 import { requireModel } from "./model.js";
@@ -55,7 +55,7 @@ export async function Delete(ctx: Context, specs: Specs): Promise<void> {
   await model.delete(key);
 }
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   Set: {
     fn: Set,

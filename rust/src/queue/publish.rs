@@ -2,7 +2,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, opt_arg, Context, Spec};
+use tangine::{arg, opt_arg, Context, Spec};
 
 use super::apply_publish_opts::apply_publish_opts;
 use super::init::{ErrNotInitialized, STATE};
@@ -21,7 +21,7 @@ use crate::internal::marshal;
 ///
 /// 오류: `init`/`set_backend` 전이면 [`ErrNotInitialized`], 입력 누락·형 오류, JSON 직렬화
 /// 실패, 백엔드 오류(memory는 처음 실패한 핸들러의 오류). 구독자 없는 토픽은 오류가 아니다.
-/// Go의 `WithTx` 경로(ctx에 실린 트랜잭션이면 `PublishTx`)는 toulmin `Context`에 Go
+/// Go의 `WithTx` 경로(ctx에 실린 트랜잭션이면 `PublishTx`)는 tangine `Context`에 Go
 /// context가 없어 옮기지 않았고, 늘 `Backend::publish`로 보낸다.
 pub fn publish(ctx: &dyn Context, specs: &[Rc<dyn Spec>]) -> Result<(), Box<dyn Error>> {
     let b = {

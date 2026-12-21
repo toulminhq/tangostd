@@ -5,16 +5,16 @@ package diagnostic
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 	"os"
 )
 
-func Report(ctx toulmin.Context, b toulmin.Backing) error {
-	rows, err := toulmin.Arg[*[]map[string]string](ctx, b, "findings")
+func Report(ctx tangine.Context, b tangine.Backing) error {
+	rows, err := tangine.Arg[*[]map[string]string](ctx, b, "findings")
 	if err != nil {
 		return err
 	}
-	level, err := toulmin.Arg[string](ctx, b, "level")
+	level, err := tangine.Arg[string](ctx, b, "level")
 	if err != nil {
 		return err
 	}

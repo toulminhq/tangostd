@@ -8,8 +8,8 @@
 #include "test.h"
 
 /* Go 루트 시험 TestNoDBImport / TestNoDBContract 대응.
-   패키지 = src/<이름>/(.c·.h) + include/tangostd/<이름>.h. 패키지가 끌어오는 것은 #include 줄이다.
-   in-repo 의존: <tangostd/X.h> 또는 "../X/…" 꼴 include → 패키지 X. */
+   패키지 = src/<이름>/(.c·.h) + include/tangstd/<이름>.h. 패키지가 끌어오는 것은 #include 줄이다.
+   in-repo 의존: <tangstd/X.h> 또는 "../X/…" 꼴 include → 패키지 X. */
 
 /* isDBImport: C SQL DB 클라이언트 헤더(libpq, SQLite, MySQL/MariaDB, ODBC) */
 static bool is_db_include(const char *path) {
@@ -61,7 +61,7 @@ static void scan_file(pkg *p, const char *path) {
         *e = '\0';
         const char *inc = s + 1;
         char buf[300];
-        if (strncmp(inc, "tangostd/", 9) == 0) {
+        if (strncmp(inc, "tangstd/", 9) == 0) {
             snprintf(buf, sizeof buf, "pkg:%.*s", (int)(strcspn(inc + 9, ".")), inc + 9);
             add_imp(p, buf);
         } else if (strncmp(inc, "../", 3) == 0 && strchr(inc + 3, '/')) {
@@ -101,7 +101,7 @@ static void repo_imports(void) {
         }
         if (d2) closedir(d2);
         char hdr[512];
-        snprintf(hdr, sizeof hdr, "include/tangostd/%s.h", de->d_name);
+        snprintf(hdr, sizeof hdr, "include/tangstd/%s.h", de->d_name);
         scan_file(p, hdr);
     }
     closedir(d);
@@ -138,10 +138,10 @@ static void test_no_db_import(void) {
     };
     for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
         if (is_db_include(cases[i].p) != cases[i].want) {
-            tangostd_test_failures++;
+            tangstd_test_failures++;
             fprintf(stderr, "FAIL is_db_include(%s) != %d\n", cases[i].p, cases[i].want);
         }
-        tangostd_test_checks++;
+        tangstd_test_checks++;
     }
     repo_imports();
     if (npkgs < 20) fprintf(stderr, "found only %zu packages; the walk is broken\n", npkgs);

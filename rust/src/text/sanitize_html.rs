@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{arg, specs_set, Context, Spec};
+use tangine::{arg, specs_set, Context, Spec};
 
 /// html을 읽어 사용자 글용 정책으로 정리한 결과(스크립트·이벤트 처리기·위험 속성 제거)를
 /// sanitized로 쓴다(Go `SanitizeHTML`, bluemonday UGCPolicy → ammonia 기본 정책).

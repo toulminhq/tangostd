@@ -2,7 +2,7 @@ use std::error::Error;
 use std::rc::Rc;
 
 use totp_rs::Secret;
-use toulmin::{arg, specs_set, Context, Spec};
+use tangine::{arg, specs_set, Context, Spec};
 
 /// TOTP 시크릿과 QR 프로비저닝 URL을 만드는 do(Go `GenerateOTP`). issuer와 account-name을 읽어
 /// secret(20바이트 난수의 base32, 채움 없음)과 url(QR 코드용 `otpauth://totp/...`)을 쓴다.

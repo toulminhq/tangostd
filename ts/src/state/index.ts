@@ -1,4 +1,4 @@
-import { arg, findSpec, FuncKind, type Context, type Registry, type Specs } from "toulmin";
+import { arg, findSpec, FuncKind, type Context, type Registry, type Specs } from "tangine";
 import { tTime } from "../internal/check.js";
 import { scalarArg } from "./scalar-arg.js";
 import { ExpirySpec } from "./specs.js";
@@ -26,7 +26,7 @@ export function IsCurrentState(ctx: Context, specs: Specs): [number, unknown] {
 
 /**
  * IsExpired is a rule: +1 when the current time is after expires-at, -1
- * otherwise. expires-at is also accepted as the typed Spec ExpirySpec (TANGO
+ * otherwise. expires-at is also accepted as the typed Spec ExpirySpec (TANGDOWN
  * criterion clause or .with), looked up by name among specs; it wins over
  * input expires-at. Without an ExpirySpec, expires-at is required: a missing
  * or mistyped input gives -1 with the input error as evidence.
@@ -70,7 +70,7 @@ export function IsOwner(ctx: Context, specs: Specs): [number, unknown] {
 const rule = FuncKind.Rule;
 
 /**
- * Funcs lists the functions TANGO documents may call from this package.
+ * Funcs lists the functions TANGDOWN documents may call from this package.
  * The criterion input expires-at is also accepted as the typed Spec
  * ExpirySpec (see IsExpired). The states and IDs compared by IsCurrentState
  * and IsOwner are any: a string or number, equal by value (5 = "5").

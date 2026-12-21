@@ -4,13 +4,13 @@
 #include <stddef.h>
 
 /* Go default_model.go / require_model.go */
-static tangostd_session_model *default_model;
+static tangstd_session_model *default_model;
 
-void tangostd_session_init(tangostd_session_model *model) { default_model = model; }
+void tangstd_session_init(tangstd_session_model *model) { default_model = model; }
 
-tangostd_session_model *tangostd__session_require_model(toulmin_error **err) {
+tangstd_session_model *tangstd__session_require_model(tangine_error **err) {
     if (default_model == NULL) {
-        *err = toulmin_errorf("session: model not configured (call session.Init first)");
+        *err = tangine_errorf("session: model not configured (call session.Init first)");
         return NULL;
     }
     *err = NULL;

@@ -1,26 +1,26 @@
-# tangostd — TypeScript
+# tangstd — TypeScript
 
-[tangostd](../README.md)의 TANGO 표준 함수 모음을 TypeScript로 이식했습니다. 업무 문서가 호출하는 규칙과 동작은 [toulmin](https://github.com/toulminhq/toulmin) TypeScript 엔진에서 실행합니다. 원본은 `../go/`의 Go 모듈입니다. 등록명(`"F"`)과 Usage의 kebab-case 입출력명이 같아서 두 언어 모두 같은 TANGO 문서를 사용합니다.
+[tangstd](../README.md)의 TANGDOWN 표준 함수 모음을 TypeScript로 이식했습니다. 업무 문서가 호출하는 규칙과 동작은 [tangine](https://github.com/tangine/tangine) TypeScript 엔진에서 실행합니다. 원본은 `../go/`의 Go 모듈입니다. 등록명(`"F"`)과 Usage의 kebab-case 입출력명이 같아서 두 언어 모두 같은 TANGDOWN 문서를 사용합니다.
 
 ## 설치
 
-개발 시 로컬 toulmin(`"toulmin": "file:../../toulmin/ts"`)을 참조합니다.
+개발 시 로컬 tangine(`"tangine": "file:../../tangine/ts"`)을 참조합니다.
 
 ```bash
 cd ts
 npm install
 npm test        # vitest
-npm run build   # tsc → dist/ (build ../../toulmin/ts first: its dist/ supplies the "toulmin" types)
+npm run build   # tsc → dist/ (build ../../tangine/ts first: its dist/ supplies the "tangine" types)
 ```
 
-Go 패키지별로 `tangostd/expression`, `tangostd/auth`, `tangostd/response` 등의 하위 경로를 내보냅니다.
+Go 패키지별로 `tangstd/expression`, `tangstd/auth`, `tangstd/response` 등의 하위 경로를 내보냅니다.
 
 ## 사용법
 
 ```typescript
-import { newContext, InSpec, OutSpec } from "toulmin"
-import { IsAtLeast } from "tangostd/expression"
-import { HashPassword } from "tangostd/auth"
+import { newContext, InSpec, OutSpec } from "tangine"
+import { IsAtLeast } from "tangstd/expression"
+import { HashPassword } from "tangstd/auth"
 
 const ctx = newContext()
 ctx.set("user", { age: 20 })
@@ -40,9 +40,9 @@ Go와 같은 함수 계약을 사용합니다.
 | 종류 | 시그니처 |
 |---|---|
 | rule | `(ctx: Context, specs: Specs) => [number, unknown]` — 판정만 담당 |
-| do | `(ctx: Context, specs: Specs) => void \| Promise<void>` — 실패하면 예외 발생. HTTP 상태가 있으면 `tangostd/errors`의 `ServiceError` 사용 |
+| do | `(ctx: Context, specs: Specs) => void \| Promise<void>` — 실패하면 예외 발생. HTTP 상태가 있으면 `tangstd/errors`의 `ServiceError` 사용 |
 
-각 패키지는 `Funcs: Registry`(`{ fn, kind, usage }`)를 내보내고 테스트에서 toulmin의 `registryCheck`로 검증합니다.
+각 패키지는 `Funcs: Registry`(`{ fn, kind, usage }`)를 내보내고 테스트에서 tangine의 `registryCheck`로 검증합니다.
 
 ## Go와의 차이
 
@@ -60,7 +60,7 @@ Go와 같은 함수 계약을 사용합니다.
 - `mail.SendTemplateEmail`, `SendAccountMail`, `SendSecurityNotice`는 중첩 필드를 포함한 Go식 점과 필드 치환을 지원합니다. HTML 삽입은 텍스트 영역만 가능하며 특수 문자를 이스케이프합니다. 지원하지 않는 동작이나 위치는 예외를 일으킵니다. Go 템플릿 함수와 제어문은 쓸 수 없습니다.
 - `expression.MatchesPattern`은 JavaScript 유니코드 정규식을 사용합니다. ECMAScript와 Go RE2에 모두 맞는 패턴을 쓰세요. JavaScript는 RE2의 선형 실행 시간을 보장하지 않습니다.
 - `expression.Each`는 `item`만 있는 새 맥락에서 콜백을 호출합니다. 별도의 TANGEUL `for each` 구문에서는 부모 맥락 필드를 읽을 수 있습니다.
-- [공통 TANGO 예제](../../tangobiz/tango/bizdemo/)에 업무 흐름이 있습니다. 사안마다 결론은 하나입니다. `CalculateDiscount`로 개별 할인을 계산하고 `SumDiscounts`로 적용액을 더한 뒤 `CapDiscount`로 한도를 적용합니다. `ClassificationExceeds`에는 범주와 임계값을, `HasApprovalRole`에는 역할을 줍니다.
+- [공통 TANGDOWN 예제](../../tangbiz/tangdown/bizdemo/)에 업무 흐름이 있습니다. 사안마다 결론은 하나입니다. `CalculateDiscount`로 개별 할인을 계산하고 `SumDiscounts`로 적용액을 더한 뒤 `CapDiscount`로 한도를 적용합니다. `ClassificationExceeds`에는 범주와 임계값을, `HasApprovalRole`에는 역할을 줍니다.
 - `session.Get`은 `found`와 `value`를 기록합니다. 키가 없거나 만료됐으면 false와 빈 문자열입니다.
 
 ## 이식하지 않은 기능

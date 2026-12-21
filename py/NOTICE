@@ -1,4 +1,4 @@
-tangostd (Python)
+tangstd (Python)
 Copyright (c) 2026 park-jun-woo
 
 This product is licensed under the MIT License. See the LICENSE file for the
@@ -9,15 +9,15 @@ This product includes software developed by third parties.
 ================================================================================
 
 --------------------------------------------------------------------------------
-Python (PyPI package: tangostd)
+Python (PyPI package: tangstd)
 --------------------------------------------------------------------------------
 The following runtime dependencies (project.dependencies) are imported by the
 library code. Their transitive dependencies are distributed under their own
 licenses.
 
-* toulmin  (toulmin engine core, Python port)
+* tangine  (tangine engine core, Python port)
     License:     MIT
-    URL:         https://github.com/toulminhq/toulmin
+    URL:         https://github.com/tangine/tangine
 
 * bcrypt
     License:     Apache-2.0

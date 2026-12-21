@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { InSpec, newContext, registryCheck, type Specs } from "toulmin";
+import { InSpec, newContext, registryCheck, type Specs } from "tangine";
 import {
   Funcs, HasHeader, HeaderSpec, IPListSpec, IsAuthenticated, IsIPInList, IsInRole, IsOwner, IsRateLimited,
   OwnerSpec, RoleSpec,

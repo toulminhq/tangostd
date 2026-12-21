@@ -1,6 +1,6 @@
 //ff:func feature=rules type=util control=iteration dimension=1
 //ff:what dbImportChain — 패키지에서 저장소 안 패키지를 거쳐 SQL DB 접근 패키지에 닿는 import 경로를 찾는다
-package tangostd
+package tangstd
 
 // dbImportChain returns the import chain from pkg to the first SQL DB access
 // package it reaches, directly or through other in-repo packages (keys of

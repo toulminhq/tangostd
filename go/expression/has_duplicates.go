@@ -6,14 +6,14 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // HasDuplicates checks a list of exact string identifiers, including empty
 // strings. The first repeated value is evidence. Validate the entire list
 // even after a match so a malformed tail cannot pass as a valid list.
-func HasDuplicates(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
-	input, err := toulmin.Arg[any](ctx, backing, "list")
+func HasDuplicates(ctx tangine.Context, backing tangine.Backing) (float64, any) {
+	input, err := tangine.Arg[any](ctx, backing, "list")
 	if err != nil {
 		return -1, err
 	}
@@ -25,7 +25,7 @@ func HasDuplicates(ctx toulmin.Context, backing toulmin.Backing) (float64, any) 
 	if kind != reflect.String && kind != reflect.Interface {
 		return -1, fmt.Errorf("expression: list must contain strings, got %T", input)
 	}
-	fact := toulmin.Fact{Where: "list", Expected: "duplicate string"}
+	fact := tangine.Fact{Where: "list", Expected: "duplicate string"}
 	seen := make(map[string]bool, list.Len())
 	for i := 0; i < list.Len(); i++ {
 		item := reflect.ValueOf(list.Index(i).Interface())

@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { createHash, createHmac } from "node:crypto";
 import bcrypt from "bcryptjs";
-import { newContext, registryCheck, InSpec, OutSpec, type Specs } from "toulmin";
+import { newContext, registryCheck, InSpec, OutSpec, type Specs } from "tangine";
 import {
   configure,
   DummyHash,

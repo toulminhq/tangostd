@@ -5,7 +5,7 @@ package expression
 import (
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // TestIsMember covers every branch of isMember: no value, a nil lhs, and each
@@ -20,7 +20,7 @@ func TestIsMember(t *testing.T) {
 	}{
 		{"no value", "a", false, "a", false},
 		{"nil lhs", nil, true, "a", false},
-		{"StringList", "b", true, toulmin.NewStringListSpec("roles", []string{"a", "b"}), true},
+		{"StringList", "b", true, tangine.NewStringListSpec("roles", []string{"a", "b"}), true},
 		{"[]string", int64(2), true, []string{"1", "2"}, true},
 		{"[]string miss", "c", true, []string{"a", "b"}, false},
 		{"[]any", "2", true, []any{int64(2)}, true},

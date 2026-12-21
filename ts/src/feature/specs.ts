@@ -1,4 +1,4 @@
-import type { Spec } from "toulmin";
+import type { Spec } from "tangine";
 
 /** AttributeSpec carries the attribute key and the value HasAttribute matches. */
 export class AttributeSpec implements Spec {

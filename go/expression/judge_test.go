@@ -5,7 +5,7 @@ package expression
 import (
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // TestJudge covers both branches of judge: with a right-side name (read with
@@ -13,20 +13,20 @@ import (
 func TestJudge(t *testing.T) {
 	cases := []struct {
 		name    string
-		backing toulmin.Backing
+		backing tangine.Backing
 		op      string
 		rhsName string
 		negate  bool
 		want    float64
 	}{
-		{"rhs equals", toulmin.Backing{toulmin.InSpec{Name: "value", Value: "a"}, toulmin.InSpec{Name: "target", Value: "a"}}, "equals", "target", false, 1},
-		{"rhs missing", toulmin.Backing{toulmin.InSpec{Name: "value", Value: "a"}}, "equals", "target", false, -1},
+		{"rhs equals", tangine.Backing{tangine.InSpec{Name: "value", Value: "a"}, tangine.InSpec{Name: "target", Value: "a"}}, "equals", "target", false, 1},
+		{"rhs missing", tangine.Backing{tangine.InSpec{Name: "value", Value: "a"}}, "equals", "target", false, -1},
 		{"no rhs, missing value", nil, "is empty", "", false, 1},
-		{"no rhs, negated", toulmin.Backing{toulmin.InSpec{Name: "value", Value: "a"}}, "is empty", "", true, 1},
+		{"no rhs, negated", tangine.Backing{tangine.InSpec{Name: "value", Value: "a"}}, "is empty", "", true, 1},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			got, _ := judge(toulmin.NewContext(), c.backing, c.op, c.rhsName, c.negate)
+			got, _ := judge(tangine.NewContext(), c.backing, c.op, c.rhsName, c.negate)
 			if got != c.want {
 				t.Errorf("judge = %v, want %v", got, c.want)
 			}

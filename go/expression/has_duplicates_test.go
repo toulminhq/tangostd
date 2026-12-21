@@ -3,13 +3,13 @@
 package expression
 
 import (
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 	"testing"
 )
 
 func TestHasDuplicates(t *testing.T) {
 	type name string
-	ctx := toulmin.NewContext()
+	ctx := tangine.NewContext()
 	ctx.Set("ref", "abc")
 	cases := []struct {
 		list      any
@@ -20,11 +20,11 @@ func TestHasDuplicates(t *testing.T) {
 		{[]string{"hello", "Hello", "hello "}, -1, nil},
 		{[]name{"a", "b", "b", "a"}, 1, "b"},
 		{[2]string{"", ""}, 1, ""},
-		{[]any{"abc", toulmin.CtxRef{Path: []string{"ref"}}}, 1, "abc"},
+		{[]any{"abc", tangine.CtxRef{Path: []string{"ref"}}}, 1, "abc"},
 	}
 	for _, tc := range cases {
-		v, ev := HasDuplicates(ctx, toulmin.Backing{toulmin.InSpec{Name: "list", Value: tc.list}})
-		want := toulmin.Fact{Where: "list", Expected: "duplicate string", Actual: tc.duplicate}
+		v, ev := HasDuplicates(ctx, tangine.Backing{tangine.InSpec{Name: "list", Value: tc.list}})
+		want := tangine.Fact{Where: "list", Expected: "duplicate string", Actual: tc.duplicate}
 		if v != tc.want || ev != want {
 			t.Errorf("%v: got %v, %#v", tc, v, ev)
 		}

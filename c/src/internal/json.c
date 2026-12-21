@@ -28,61 +28,61 @@ static size_t utf8_decode(const unsigned char *s, size_t n, unsigned *cp) {
     return len;
 }
 
-void tangostd__json_string(tangostd__buf *b, const char *s, size_t n) {
+void tangstd__json_string(tangstd__buf *b, const char *s, size_t n) {
     static const char hex[] = "0123456789abcdef";
     const unsigned char *p = (const unsigned char *)s;
-    tangostd__buf_putc(b, '"');
+    tangstd__buf_putc(b, '"');
     for (size_t i = 0; i < n;) {
         unsigned c = p[i];
         if (c < 0x80) {
             switch (c) {
-            case '"': tangostd__buf_puts(b, "\\\""); break;
-            case '\\': tangostd__buf_puts(b, "\\\\"); break;
-            case '\n': tangostd__buf_puts(b, "\\n"); break;
-            case '\r': tangostd__buf_puts(b, "\\r"); break;
-            case '\t': tangostd__buf_puts(b, "\\t"); break;
-            case '\b': tangostd__buf_puts(b, "\\b"); break;
-            case '\f': tangostd__buf_puts(b, "\\f"); break;
+            case '"': tangstd__buf_puts(b, "\\\""); break;
+            case '\\': tangstd__buf_puts(b, "\\\\"); break;
+            case '\n': tangstd__buf_puts(b, "\\n"); break;
+            case '\r': tangstd__buf_puts(b, "\\r"); break;
+            case '\t': tangstd__buf_puts(b, "\\t"); break;
+            case '\b': tangstd__buf_puts(b, "\\b"); break;
+            case '\f': tangstd__buf_puts(b, "\\f"); break;
             default:
                 if (c < 0x20 || c == '<' || c == '>' || c == '&') {
                     char u[7] = {'\\', 'u', '0', '0', hex[c >> 4], hex[c & 15], 0};
-                    tangostd__buf_puts(b, u);
-                } else tangostd__buf_putc(b, (char)c);
+                    tangstd__buf_puts(b, u);
+                } else tangstd__buf_putc(b, (char)c);
             }
             i++;
             continue;
         }
         unsigned cp;
         size_t len = utf8_decode(p + i, n - i, &cp);
-        if (!len) { tangostd__buf_puts(b, "\\ufffd"); i++; continue; }
-        if (cp == 0x2028 || cp == 0x2029) tangostd__buf_printf(b, "\\u%04x", cp);
-        else tangostd__buf_putn(b, s + i, len);
+        if (!len) { tangstd__buf_puts(b, "\\ufffd"); i++; continue; }
+        if (cp == 0x2028 || cp == 0x2029) tangstd__buf_printf(b, "\\u%04x", cp);
+        else tangstd__buf_putn(b, s + i, len);
         i += len;
     }
-    tangostd__buf_putc(b, '"');
+    tangstd__buf_putc(b, '"');
 }
 
 static int cmp_key(const void *a, const void *b) { return strcmp(*(const char *const *)a, *(const char *const *)b); }
 
-toulmin_error *tangostd__json_encode(tangostd__buf *b, const toulmin_value *v, tangostd__json_ptr_encoder encode_ptr) {
+tangine_error *tangstd__json_encode(tangstd__buf *b, const tangine_value *v, tangstd__json_ptr_encoder encode_ptr) {
     size_t n = 0;
-    switch (toulmin_value_kind_of(v)) {
-    case TOULMIN_VALUE_NIL: tangostd__buf_puts(b, "null"); return NULL;
-    case TOULMIN_VALUE_BOOL: tangostd__buf_puts(b, toulmin_value_as_bool(v) ? "true" : "false"); return NULL;
-    case TOULMIN_VALUE_INT: tangostd__buf_printf(b, "%lld", (long long)toulmin_value_as_int(v)); return NULL;
-    case TOULMIN_VALUE_FLOAT: {
-        double f = toulmin_value_as_float(v);
+    switch (tangine_value_kind_of(v)) {
+    case TANGINE_VALUE_NIL: tangstd__buf_puts(b, "null"); return NULL;
+    case TANGINE_VALUE_BOOL: tangstd__buf_puts(b, tangine_value_as_bool(v) ? "true" : "false"); return NULL;
+    case TANGINE_VALUE_INT: tangstd__buf_printf(b, "%lld", (long long)tangine_value_as_int(v)); return NULL;
+    case TANGINE_VALUE_FLOAT: {
+        double f = tangine_value_as_float(v);
         if (isnan(f) || isinf(f)) {
-            tangostd__buf tmp = {0};
-            tangostd__fmt_float(&tmp, f, 'g');
-            toulmin_error *e = toulmin_errorf("json: unsupported value: %s", tmp.data ? tmp.data : "");
-            tangostd__buf_free(&tmp);
+            tangstd__buf tmp = {0};
+            tangstd__fmt_float(&tmp, f, 'g');
+            tangine_error *e = tangine_errorf("json: unsupported value: %s", tmp.data ? tmp.data : "");
+            tangstd__buf_free(&tmp);
             return e;
         }
         double a = fabs(f);
         if (a != 0 && (a < 1e-6 || a >= 1e21)) {
             size_t start = b->len;
-            tangostd__fmt_float(b, f, 'e');
+            tangstd__fmt_float(b, f, 'e');
             /* e-07 → e-7 */
             if (!b->failed && b->len - start >= 4 && b->data[b->len - 4] == 'e' && b->data[b->len - 3] == '-' &&
                 b->data[b->len - 2] == '0') {
@@ -90,80 +90,80 @@ toulmin_error *tangostd__json_encode(tangostd__buf *b, const toulmin_value *v, t
                 b->len--;
                 b->data[b->len] = '\0';
             }
-        } else tangostd__fmt_float(b, f, 'f');
+        } else tangstd__fmt_float(b, f, 'f');
         return NULL;
     }
-    case TOULMIN_VALUE_STRING: {
-        const char *s = toulmin_value_as_string(v, &n);
-        tangostd__json_string(b, s, n);
+    case TANGINE_VALUE_STRING: {
+        const char *s = tangine_value_as_string(v, &n);
+        tangstd__json_string(b, s, n);
         return NULL;
     }
-    case TOULMIN_VALUE_BYTES: {
-        const void *p = toulmin_value_as_bytes(v, &n);
-        char *s = tangostd__base64_encode(p, n, TANGOSTD__B64_STD);
+    case TANGINE_VALUE_BYTES: {
+        const void *p = tangine_value_as_bytes(v, &n);
+        char *s = tangstd__base64_encode(p, n, TANGSTD__B64_STD);
         if (!s) { b->failed = true; return NULL; }
-        tangostd__buf_putc(b, '"');
-        tangostd__buf_puts(b, s);
-        tangostd__buf_putc(b, '"');
+        tangstd__buf_putc(b, '"');
+        tangstd__buf_puts(b, s);
+        tangstd__buf_putc(b, '"');
         free(s);
         return NULL;
     }
-    case TOULMIN_VALUE_TIME:
-        tangostd__buf_putc(b, '"');
-        tangostd__fmt_rfc3339nano(b, toulmin_value_as_time(v));
-        tangostd__buf_putc(b, '"');
+    case TANGINE_VALUE_TIME:
+        tangstd__buf_putc(b, '"');
+        tangstd__fmt_rfc3339nano(b, tangine_value_as_time(v));
+        tangstd__buf_putc(b, '"');
         return NULL;
-    case TOULMIN_VALUE_LIST:
-        tangostd__buf_putc(b, '[');
-        for (size_t i = 0; i < toulmin_value_len(v); i++) {
-            if (i) tangostd__buf_putc(b, ',');
-            toulmin_error *e = tangostd__json_encode(b, toulmin_value_list_at(v, i), encode_ptr);
+    case TANGINE_VALUE_LIST:
+        tangstd__buf_putc(b, '[');
+        for (size_t i = 0; i < tangine_value_len(v); i++) {
+            if (i) tangstd__buf_putc(b, ',');
+            tangine_error *e = tangstd__json_encode(b, tangine_value_list_at(v, i), encode_ptr);
             if (e) return e;
         }
-        tangostd__buf_putc(b, ']');
+        tangstd__buf_putc(b, ']');
         return NULL;
-    case TOULMIN_VALUE_MAP: {
-        n = toulmin_value_len(v);
+    case TANGINE_VALUE_MAP: {
+        n = tangine_value_len(v);
         const char **keys = n ? malloc(n * sizeof *keys) : NULL;
         if (n && !keys) { b->failed = true; return NULL; }
-        for (size_t i = 0; i < n; i++) keys[i] = toulmin_value_map_key_at(v, i);
+        for (size_t i = 0; i < n; i++) keys[i] = tangine_value_map_key_at(v, i);
         if (n) qsort(keys, n, sizeof *keys, cmp_key);
-        tangostd__buf_putc(b, '{');
+        tangstd__buf_putc(b, '{');
         for (size_t i = 0; i < n; i++) {
-            toulmin_value *e = NULL;
-            toulmin_value_map_get(v, keys[i], &e);
-            if (i) tangostd__buf_putc(b, ',');
-            tangostd__json_string(b, keys[i], strlen(keys[i]));
-            tangostd__buf_putc(b, ':');
-            toulmin_error *err = tangostd__json_encode(b, e, encode_ptr);
+            tangine_value *e = NULL;
+            tangine_value_map_get(v, keys[i], &e);
+            if (i) tangstd__buf_putc(b, ',');
+            tangstd__json_string(b, keys[i], strlen(keys[i]));
+            tangstd__buf_putc(b, ':');
+            tangine_error *err = tangstd__json_encode(b, e, encode_ptr);
             if (err) { free(keys); return err; }
         }
-        tangostd__buf_putc(b, '}');
+        tangstd__buf_putc(b, '}');
         free(keys);
         return NULL;
     }
-    case TOULMIN_VALUE_REF: {
-        const char *const *path = toulmin_value_ref_path(v, &n);
-        tangostd__buf_puts(b, "{\"Path\":");
-        if (!n) tangostd__buf_puts(b, "null");
+    case TANGINE_VALUE_REF: {
+        const char *const *path = tangine_value_ref_path(v, &n);
+        tangstd__buf_puts(b, "{\"Path\":");
+        if (!n) tangstd__buf_puts(b, "null");
         else {
-            tangostd__buf_putc(b, '[');
+            tangstd__buf_putc(b, '[');
             for (size_t i = 0; i < n; i++) {
-                if (i) tangostd__buf_putc(b, ',');
-                tangostd__json_string(b, path[i], strlen(path[i]));
+                if (i) tangstd__buf_putc(b, ',');
+                tangstd__json_string(b, path[i], strlen(path[i]));
             }
-            tangostd__buf_putc(b, ']');
+            tangstd__buf_putc(b, ']');
         }
-        tangostd__buf_putc(b, '}');
+        tangstd__buf_putc(b, '}');
         return NULL;
     }
-    case TOULMIN_VALUE_ERROR:
+    case TANGINE_VALUE_ERROR:
         /* Go error 값(내보내지 않은 필드만 가진 구조체)은 {}로 나간다 */
-        tangostd__buf_puts(b, "{}");
+        tangstd__buf_puts(b, "{}");
         return NULL;
     default:
         if (encode_ptr) return encode_ptr(b, v);
-        return toulmin_errorf("json: unsupported type: %s", toulmin_value_type_name(v));
+        return tangine_errorf("json: unsupported type: %s", tangine_value_type_name(v));
     }
 }
 
@@ -194,17 +194,17 @@ static qch qc(char ch) {
     return q;
 }
 
-static toulmin_error *jp_err(jp *p) {
-    if (p->i >= p->n) return toulmin_errorf("unexpected end of JSON input");
+static tangine_error *jp_err(jp *p) {
+    if (p->i >= p->n) return tangine_errorf("unexpected end of JSON input");
     char c = p->s[p->i];
-    return toulmin_errorf("invalid character %s looking for beginning of value", qc(c).s);
+    return tangine_errorf("invalid character %s looking for beginning of value", qc(c).s);
 }
 
 static void jp_ws(jp *p) {
     while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t' || p->s[p->i] == '\n' || p->s[p->i] == '\r')) p->i++;
 }
 
-static toulmin_error *jp_value(jp *p, toulmin_value **out, int depth);
+static tangine_error *jp_value(jp *p, tangine_value **out, int depth);
 
 static int hexv(char c) {
     if (c >= '0' && c <= '9') return c - '0';
@@ -225,41 +225,41 @@ static bool read_u4(jp *p, unsigned *u) {
     return true;
 }
 
-static void put_utf8(tangostd__buf *b, unsigned cp) {
+static void put_utf8(tangstd__buf *b, unsigned cp) {
     char t[4];
-    if (cp < 0x80) { t[0] = (char)cp; tangostd__buf_putn(b, t, 1); }
-    else if (cp < 0x800) { t[0] = (char)(0xC0 | cp >> 6); t[1] = (char)(0x80 | (cp & 0x3F)); tangostd__buf_putn(b, t, 2); }
+    if (cp < 0x80) { t[0] = (char)cp; tangstd__buf_putn(b, t, 1); }
+    else if (cp < 0x800) { t[0] = (char)(0xC0 | cp >> 6); t[1] = (char)(0x80 | (cp & 0x3F)); tangstd__buf_putn(b, t, 2); }
     else if (cp < 0x10000) {
         t[0] = (char)(0xE0 | cp >> 12); t[1] = (char)(0x80 | (cp >> 6 & 0x3F)); t[2] = (char)(0x80 | (cp & 0x3F));
-        tangostd__buf_putn(b, t, 3);
+        tangstd__buf_putn(b, t, 3);
     } else {
         t[0] = (char)(0xF0 | cp >> 18); t[1] = (char)(0x80 | (cp >> 12 & 0x3F));
         t[2] = (char)(0x80 | (cp >> 6 & 0x3F)); t[3] = (char)(0x80 | (cp & 0x3F));
-        tangostd__buf_putn(b, t, 4);
+        tangstd__buf_putn(b, t, 4);
     }
 }
 
 /* p->s[p->i] == '"' */
-static toulmin_error *jp_string(jp *p, tangostd__buf *b) {
+static tangine_error *jp_string(jp *p, tangstd__buf *b) {
     p->i++;
     while (p->i < p->n) {
         unsigned char c = (unsigned char)p->s[p->i];
-        if (c == '"') { p->i++; if (!b->data) tangostd__buf_putn(b, "", 0); return NULL; }
-        if (c < 0x20) return toulmin_errorf("invalid character %s in string", qc((char)c).s);
+        if (c == '"') { p->i++; if (!b->data) tangstd__buf_putn(b, "", 0); return NULL; }
+        if (c < 0x20) return tangine_errorf("invalid character %s in string", qc((char)c).s);
         if (c == '\\') {
             p->i++;
             if (p->i >= p->n) break;
             char e = p->s[p->i++];
             switch (e) {
-            case '"': case '\\': case '/': tangostd__buf_putc(b, e); break;
-            case 'b': tangostd__buf_putc(b, '\b'); break;
-            case 'f': tangostd__buf_putc(b, '\f'); break;
-            case 'n': tangostd__buf_putc(b, '\n'); break;
-            case 'r': tangostd__buf_putc(b, '\r'); break;
-            case 't': tangostd__buf_putc(b, '\t'); break;
+            case '"': case '\\': case '/': tangstd__buf_putc(b, e); break;
+            case 'b': tangstd__buf_putc(b, '\b'); break;
+            case 'f': tangstd__buf_putc(b, '\f'); break;
+            case 'n': tangstd__buf_putc(b, '\n'); break;
+            case 'r': tangstd__buf_putc(b, '\r'); break;
+            case 't': tangstd__buf_putc(b, '\t'); break;
             case 'u': {
                 unsigned u;
-                if (!read_u4(p, &u)) return toulmin_errorf("invalid character in \\u hexadecimal character escape");
+                if (!read_u4(p, &u)) return tangine_errorf("invalid character in \\u hexadecimal character escape");
                 if (u >= 0xD800 && u < 0xDC00) {
                     unsigned lo;
                     size_t save = p->i;
@@ -276,40 +276,40 @@ static toulmin_error *jp_string(jp *p, tangostd__buf *b) {
                 put_utf8(b, u);
                 break;
             }
-            default: return toulmin_errorf("invalid character %s in string escape code", qc(e).s);
+            default: return tangine_errorf("invalid character %s in string escape code", qc(e).s);
             }
             continue;
         }
         unsigned cp;
         size_t len = utf8_decode((const unsigned char *)p->s + p->i, p->n - p->i, &cp);
         if (!len) { put_utf8(b, 0xFFFD); p->i++; continue; }
-        tangostd__buf_putn(b, p->s + p->i, len);
+        tangstd__buf_putn(b, p->s + p->i, len);
         p->i += len;
     }
-    return toulmin_errorf("unexpected end of JSON input");
+    return tangine_errorf("unexpected end of JSON input");
 }
 
-static toulmin_error *jp_number(jp *p, toulmin_value **out) {
+static tangine_error *jp_number(jp *p, tangine_value **out) {
     size_t st = p->i;
     bool is_int = true;
     if (p->s[p->i] == '-') p->i++;
-    if (p->i >= p->n) return toulmin_errorf("unexpected end of JSON input");
+    if (p->i >= p->n) return tangine_errorf("unexpected end of JSON input");
     if (p->s[p->i] == '0') p->i++;
     else if (p->s[p->i] >= '1' && p->s[p->i] <= '9') while (p->i < p->n && p->s[p->i] >= '0' && p->s[p->i] <= '9') p->i++;
-    else return toulmin_errorf("invalid character %s in numeric literal", qc(p->s[p->i]).s);
+    else return tangine_errorf("invalid character %s in numeric literal", qc(p->s[p->i]).s);
     if (p->i < p->n && p->s[p->i] == '.') {
         is_int = false;
         p->i++;
-        if (p->i >= p->n) return toulmin_errorf("unexpected end of JSON input");
-        if (p->s[p->i] < '0' || p->s[p->i] > '9') return toulmin_errorf("invalid character %s after decimal point in numeric literal", qc(p->s[p->i]).s);
+        if (p->i >= p->n) return tangine_errorf("unexpected end of JSON input");
+        if (p->s[p->i] < '0' || p->s[p->i] > '9') return tangine_errorf("invalid character %s after decimal point in numeric literal", qc(p->s[p->i]).s);
         while (p->i < p->n && p->s[p->i] >= '0' && p->s[p->i] <= '9') p->i++;
     }
     if (p->i < p->n && (p->s[p->i] == 'e' || p->s[p->i] == 'E')) {
         is_int = false;
         p->i++;
         if (p->i < p->n && (p->s[p->i] == '+' || p->s[p->i] == '-')) p->i++;
-        if (p->i >= p->n) return toulmin_errorf("unexpected end of JSON input");
-        if (p->s[p->i] < '0' || p->s[p->i] > '9') return toulmin_errorf("invalid character %s in exponent of numeric literal", qc(p->s[p->i]).s);
+        if (p->i >= p->n) return tangine_errorf("unexpected end of JSON input");
+        if (p->s[p->i] < '0' || p->s[p->i] > '9') return tangine_errorf("invalid character %s in exponent of numeric literal", qc(p->s[p->i]).s);
         while (p->i < p->n && p->s[p->i] >= '0' && p->s[p->i] <= '9') p->i++;
     }
     char tmp[512];
@@ -320,19 +320,19 @@ static toulmin_error *jp_number(jp *p, toulmin_value **out) {
     if (p->plain && is_int) {
         errno = 0;
         long long ll = strtoll(tmp, NULL, 10);
-        if (errno == 0) { *out = toulmin_value_int(ll); return *out ? NULL : toulmin_errorf("out of memory"); }
+        if (errno == 0) { *out = tangine_value_int(ll); return *out ? NULL : tangine_errorf("out of memory"); }
     }
-    *out = toulmin_value_float(strtod(tmp, NULL));
-    return *out ? NULL : toulmin_errorf("out of memory");
+    *out = tangine_value_float(strtod(tmp, NULL));
+    return *out ? NULL : tangine_errorf("out of memory");
 }
 
-static toulmin_error *jp_lit(jp *p, const char *lit, toulmin_value *v, toulmin_value **out) {
+static tangine_error *jp_lit(jp *p, const char *lit, tangine_value *v, tangine_value **out) {
     size_t n = strlen(lit);
     for (size_t k = 0; k < n; k++) {
-        if (p->i + k >= p->n) { toulmin_value_release(v); return toulmin_errorf("unexpected end of JSON input"); }
+        if (p->i + k >= p->n) { tangine_value_release(v); return tangine_errorf("unexpected end of JSON input"); }
         if (p->s[p->i + k] != lit[k]) {
-            toulmin_value_release(v);
-            return toulmin_errorf("invalid character %s in literal %s (expecting '%c')", qc(p->s[p->i + k]).s, lit, lit[k]);
+            tangine_value_release(v);
+            return tangine_errorf("invalid character %s in literal %s (expecting '%c')", qc(p->s[p->i + k]).s, lit, lit[k]);
         }
     }
     p->i += n;
@@ -340,93 +340,93 @@ static toulmin_error *jp_lit(jp *p, const char *lit, toulmin_value *v, toulmin_v
     return NULL;
 }
 
-static toulmin_error *jp_value(jp *p, toulmin_value **out, int depth) {
+static tangine_error *jp_value(jp *p, tangine_value **out, int depth) {
     *out = NULL;
-    if (depth > 10000) return toulmin_errorf("exceeded max depth");
+    if (depth > 10000) return tangine_errorf("exceeded max depth");
     jp_ws(p);
     if (p->i >= p->n) return jp_err(p);
     char c = p->s[p->i];
     if (c == '{') {
         p->i++;
-        toulmin_value *m = toulmin_value_map();
-        if (!m) return toulmin_errorf("out of memory");
+        tangine_value *m = tangine_value_map();
+        if (!m) return tangine_errorf("out of memory");
         jp_ws(p);
         if (p->i < p->n && p->s[p->i] == '}') { p->i++; *out = m; return NULL; }
         for (;;) {
             jp_ws(p);
-            if (p->i >= p->n) { toulmin_value_release(m); return toulmin_errorf("unexpected end of JSON input"); }
+            if (p->i >= p->n) { tangine_value_release(m); return tangine_errorf("unexpected end of JSON input"); }
             if (p->s[p->i] != '"') {
-                toulmin_value_release(m);
-                return toulmin_errorf("invalid character %s looking for beginning of object key string", qc(p->s[p->i]).s);
+                tangine_value_release(m);
+                return tangine_errorf("invalid character %s looking for beginning of object key string", qc(p->s[p->i]).s);
             }
-            tangostd__buf key = {0};
-            toulmin_error *e = jp_string(p, &key);
-            if (e) { tangostd__buf_free(&key); toulmin_value_release(m); return e; }
+            tangstd__buf key = {0};
+            tangine_error *e = jp_string(p, &key);
+            if (e) { tangstd__buf_free(&key); tangine_value_release(m); return e; }
             jp_ws(p);
             if (p->i >= p->n || p->s[p->i] != ':') {
-                tangostd__buf_free(&key);
-                toulmin_value_release(m);
-                if (p->i >= p->n) return toulmin_errorf("unexpected end of JSON input");
-                return toulmin_errorf("invalid character %s after object key", qc(p->s[p->i]).s);
+                tangstd__buf_free(&key);
+                tangine_value_release(m);
+                if (p->i >= p->n) return tangine_errorf("unexpected end of JSON input");
+                return tangine_errorf("invalid character %s after object key", qc(p->s[p->i]).s);
             }
             p->i++;
-            toulmin_value *v = NULL;
+            tangine_value *v = NULL;
             e = jp_value(p, &v, depth + 1);
-            if (e) { tangostd__buf_free(&key); toulmin_value_release(m); return e; }
-            toulmin_value_map_set(m, key.data ? key.data : "", v);
-            tangostd__buf_free(&key);
+            if (e) { tangstd__buf_free(&key); tangine_value_release(m); return e; }
+            tangine_value_map_set(m, key.data ? key.data : "", v);
+            tangstd__buf_free(&key);
             jp_ws(p);
-            if (p->i >= p->n) { toulmin_value_release(m); return toulmin_errorf("unexpected end of JSON input"); }
+            if (p->i >= p->n) { tangine_value_release(m); return tangine_errorf("unexpected end of JSON input"); }
             if (p->s[p->i] == ',') { p->i++; continue; }
             if (p->s[p->i] == '}') { p->i++; *out = m; return NULL; }
-            toulmin_value_release(m);
-            return toulmin_errorf("invalid character %s after object key:value pair", qc(p->s[p->i]).s);
+            tangine_value_release(m);
+            return tangine_errorf("invalid character %s after object key:value pair", qc(p->s[p->i]).s);
         }
     }
     if (c == '[') {
         p->i++;
-        toulmin_value *l = toulmin_value_list();
-        if (!l) return toulmin_errorf("out of memory");
+        tangine_value *l = tangine_value_list();
+        if (!l) return tangine_errorf("out of memory");
         jp_ws(p);
         if (p->i < p->n && p->s[p->i] == ']') { p->i++; *out = l; return NULL; }
         for (;;) {
-            toulmin_value *v = NULL;
-            toulmin_error *e = jp_value(p, &v, depth + 1);
-            if (e) { toulmin_value_release(l); return e; }
-            toulmin_value_list_append(l, v);
+            tangine_value *v = NULL;
+            tangine_error *e = jp_value(p, &v, depth + 1);
+            if (e) { tangine_value_release(l); return e; }
+            tangine_value_list_append(l, v);
             jp_ws(p);
-            if (p->i >= p->n) { toulmin_value_release(l); return toulmin_errorf("unexpected end of JSON input"); }
+            if (p->i >= p->n) { tangine_value_release(l); return tangine_errorf("unexpected end of JSON input"); }
             if (p->s[p->i] == ',') { p->i++; continue; }
             if (p->s[p->i] == ']') { p->i++; *out = l; return NULL; }
-            toulmin_value_release(l);
-            return toulmin_errorf("invalid character %s after array element", qc(p->s[p->i]).s);
+            tangine_value_release(l);
+            return tangine_errorf("invalid character %s after array element", qc(p->s[p->i]).s);
         }
     }
     if (c == '"') {
-        tangostd__buf b = {0};
-        toulmin_error *e = jp_string(p, &b);
-        if (e) { tangostd__buf_free(&b); return e; }
-        *out = toulmin_value_string_n(b.data ? b.data : "", b.len);
-        tangostd__buf_free(&b);
-        return *out ? NULL : toulmin_errorf("out of memory");
+        tangstd__buf b = {0};
+        tangine_error *e = jp_string(p, &b);
+        if (e) { tangstd__buf_free(&b); return e; }
+        *out = tangine_value_string_n(b.data ? b.data : "", b.len);
+        tangstd__buf_free(&b);
+        return *out ? NULL : tangine_errorf("out of memory");
     }
     if (c == '-' || (c >= '0' && c <= '9')) return jp_number(p, out);
-    if (c == 't') return jp_lit(p, "true", toulmin_value_bool(true), out);
-    if (c == 'f') return jp_lit(p, "false", toulmin_value_bool(false), out);
+    if (c == 't') return jp_lit(p, "true", tangine_value_bool(true), out);
+    if (c == 'f') return jp_lit(p, "false", tangine_value_bool(false), out);
     if (c == 'n') return jp_lit(p, "null", NULL, out);
     return jp_err(p);
 }
 
-toulmin_error *tangostd__json_decode(const char *s, size_t n, bool plain_numbers, toulmin_value **out) {
+tangine_error *tangstd__json_decode(const char *s, size_t n, bool plain_numbers, tangine_value **out) {
     jp p = {s, n, 0, plain_numbers};
     *out = NULL;
-    toulmin_value *v = NULL;
-    toulmin_error *e = jp_value(&p, &v, 0);
+    tangine_value *v = NULL;
+    tangine_error *e = jp_value(&p, &v, 0);
     if (e) return e;
     jp_ws(&p);
     if (p.i < p.n) {
-        toulmin_value_release(v);
-        return toulmin_errorf("invalid character %s after top-level value", qc(p.s[p.i]).s);
+        tangine_value_release(v);
+        return tangine_errorf("invalid character %s after top-level value", qc(p.s[p.i]).s);
     }
     *out = v;
     return NULL;

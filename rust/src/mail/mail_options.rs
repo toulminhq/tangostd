@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::rc::Rc;
 
-use toulmin::{opt_arg, Context, Spec};
+use tangine::{opt_arg, Context, Spec};
 
 /// SendAccountMail·SendSecurityNotice가 함께 쓰는 선택 입력을 읽는다(Go `mailOptions`):
 /// label_name 이름의 로그 표지, default-from, default-base-url. 없으면 "".

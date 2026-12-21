@@ -1,5 +1,5 @@
 #define _POSIX_C_SOURCE 200809L
-#include <tangostd/cache.h>
+#include <tangstd/cache.h>
 
 #include <pthread.h>
 #include <stdlib.h>
@@ -18,7 +18,7 @@ typedef struct entry {
 } entry;
 
 typedef struct memory_cache {
-    tangostd_cache_model model;
+    tangstd_cache_model model;
     pthread_rwlock_t     mu;
     entry               *store;
     size_t               n, cap;
@@ -30,20 +30,20 @@ static entry *find(memory_cache *c, const char *key) {
     return NULL;
 }
 
-static toulmin_error *mc_set(void *self, toulmin_context *ctx, const char *key, const toulmin_value *value, int64_t ttl_ns) {
+static tangine_error *mc_set(void *self, tangine_context *ctx, const char *key, const tangine_value *value, int64_t ttl_ns) {
     (void)ctx;
     memory_cache *c = self;
-    tangostd__buf b = {0};
-    toulmin_error *err = tangostd__json_encode(&b, value, NULL);
+    tangstd__buf b = {0};
+    tangine_error *err = tangstd__json_encode(&b, value, NULL);
     if (err) {
-        tangostd__buf_free(&b);
+        tangstd__buf_free(&b);
         return err;
     }
     size_t len = b.len;
-    char *data = tangostd__buf_take(&b);
-    if (!data) return toulmin_errorf("out of memory");
+    char *data = tangstd__buf_take(&b);
+    if (!data) return tangine_errorf("out of memory");
     /* Go time.Time은 2262년 너머도 나타내므로 유닉스 나노초 덧셈은 넘치면 끝값에 멈춘다 */
-    int64_t now = tangostd__now(), expires;
+    int64_t now = tangstd__now(), expires;
     if (ttl_ns > 0 && now > INT64_MAX - ttl_ns) expires = INT64_MAX;
     else if (ttl_ns < 0 && now < INT64_MIN - ttl_ns) expires = INT64_MIN;
     else expires = now + ttl_ns;
@@ -58,7 +58,7 @@ static toulmin_error *mc_set(void *self, toulmin_context *ctx, const char *key, 
             if (!ns) {
                 pthread_rwlock_unlock(&c->mu);
                 free(data);
-                return toulmin_errorf("out of memory");
+                return tangine_errorf("out of memory");
             }
             c->store = ns;
             c->cap = nc;
@@ -67,7 +67,7 @@ static toulmin_error *mc_set(void *self, toulmin_context *ctx, const char *key, 
         if (!k) {
             pthread_rwlock_unlock(&c->mu);
             free(data);
-            return toulmin_errorf("out of memory");
+            return tangine_errorf("out of memory");
         }
         e = &c->store[c->n++];
         e->key = k;
@@ -80,7 +80,7 @@ static toulmin_error *mc_set(void *self, toulmin_context *ctx, const char *key, 
 }
 
 /* 살아 있는 값을 dst(any)로 디코딩한다. 없거나 만료되면 found = false, 오류 없음. */
-static toulmin_error *mc_get(void *self, toulmin_context *ctx, const char *key, bool *found, toulmin_value **out) {
+static tangine_error *mc_get(void *self, tangine_context *ctx, const char *key, bool *found, tangine_value **out) {
     (void)ctx;
     memory_cache *c = self;
     char *data = NULL;
@@ -97,22 +97,22 @@ static toulmin_error *mc_get(void *self, toulmin_context *ctx, const char *key, 
         len = e->value_len;
     }
     pthread_rwlock_unlock(&c->mu);
-    if (!ok || tangostd__now() > expires) {
+    if (!ok || tangstd__now() > expires) {
         free(data);
         *found = false;
         return NULL;
     }
     *found = true;
-    if (!data) return toulmin_errorf("out of memory");
-    toulmin_value *v = NULL;
-    toulmin_error *err = tangostd__json_decode(data, len, true, &v);
+    if (!data) return tangine_errorf("out of memory");
+    tangine_value *v = NULL;
+    tangine_error *err = tangstd__json_decode(data, len, true, &v);
     free(data);
     if (err) return err;
     *out = v;
     return NULL;
 }
 
-static toulmin_error *mc_del(void *self, toulmin_context *ctx, const char *key) {
+static tangine_error *mc_del(void *self, tangine_context *ctx, const char *key) {
     (void)ctx;
     memory_cache *c = self;
     pthread_rwlock_wrlock(&c->mu);
@@ -140,7 +140,7 @@ static void mc_destroy(void *self) {
     free(c);
 }
 
-tangostd_cache_model *tangostd_cache_new_memory_cache(void) {
+tangstd_cache_model *tangstd_cache_new_memory_cache(void) {
     memory_cache *c = calloc(1, sizeof *c);
     if (!c) return NULL;
     if (pthread_rwlock_init(&c->mu, NULL) != 0) {

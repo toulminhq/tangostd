@@ -1,39 +1,39 @@
 //ff:func feature=expression type=util control=iteration dimension=1
-//ff:what TestIsTrue — holds, fails, boundary, missing value, mismatched types, ctx path and CtxRef (tango `x` 이면)
+//ff:what TestIsTrue — holds, fails, boundary, missing value, mismatched types, ctx path and CtxRef (tangdown `x` 이면)
 package expression
 
 import (
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 func TestIsTrue(t *testing.T) {
-	ctx := toulmin.NewContext()
+	ctx := tangine.NewContext()
 	ctx.Set("score", int64(700))
 	ctx.Set("grade", "VIP")
 	ctx.Set("flag", true)
 	ctx.Set("blank", "")
-	ctx.Set("grades", toulmin.NewStringListSpec("grades", []string{"VIP"}))
+	ctx.Set("grades", tangine.NewStringListSpec("grades", []string{"VIP"}))
 	cases := []struct {
 		name    string
-		backing toulmin.Backing
+		backing tangine.Backing
 		want    float64
 	}{
-		{"holds: bool", toulmin.Backing{toulmin.InSpec{Name: "value", Value: true}}, 1},
-		{"fails: bool", toulmin.Backing{toulmin.InSpec{Name: "value", Value: false}}, -1},
-		{"holds: string true", toulmin.Backing{toulmin.InSpec{Name: "value", Value: "true"}}, 1},
-		{"boundary: case sensitive", toulmin.Backing{toulmin.InSpec{Name: "value", Value: "True"}}, -1},
-		{"missing value", toulmin.Backing{}, -1},
-		{"absent ctx path", toulmin.Backing{toulmin.InSpec{Name: "value", Path: []string{"nope"}}}, -1},
-		{"type mismatch: int64 1", toulmin.Backing{toulmin.InSpec{Name: "value", Value: int64(1)}}, -1},
-		{"ctx path", toulmin.Backing{toulmin.InSpec{Name: "value", Path: []string{"flag"}}}, 1},
-		{"ctx ref", toulmin.Backing{toulmin.InSpec{Name: "value", Value: toulmin.CtxRef{Path: []string{"flag"}}}}, 1},
-		{"absent ctx ref", toulmin.Backing{toulmin.InSpec{Name: "value", Value: toulmin.CtxRef{Path: []string{"nope"}}}}, -1},
+		{"holds: bool", tangine.Backing{tangine.InSpec{Name: "value", Value: true}}, 1},
+		{"fails: bool", tangine.Backing{tangine.InSpec{Name: "value", Value: false}}, -1},
+		{"holds: string true", tangine.Backing{tangine.InSpec{Name: "value", Value: "true"}}, 1},
+		{"boundary: case sensitive", tangine.Backing{tangine.InSpec{Name: "value", Value: "True"}}, -1},
+		{"missing value", tangine.Backing{}, -1},
+		{"absent ctx path", tangine.Backing{tangine.InSpec{Name: "value", Path: []string{"nope"}}}, -1},
+		{"type mismatch: int64 1", tangine.Backing{tangine.InSpec{Name: "value", Value: int64(1)}}, -1},
+		{"ctx path", tangine.Backing{tangine.InSpec{Name: "value", Path: []string{"flag"}}}, 1},
+		{"ctx ref", tangine.Backing{tangine.InSpec{Name: "value", Value: tangine.CtxRef{Path: []string{"flag"}}}}, 1},
+		{"absent ctx ref", tangine.Backing{tangine.InSpec{Name: "value", Value: tangine.CtxRef{Path: []string{"nope"}}}}, -1},
 	}
 	for _, c := range cases {
 		v, ev := IsTrue(ctx, c.backing)
-		if _, isFact := ev.(toulmin.Fact); v != c.want || !isFact {
+		if _, isFact := ev.(tangine.Fact); v != c.want || !isFact {
 			t.Errorf("%s: got %v, %v; want %v", c.name, v, ev, c.want)
 		}
 	}

@@ -1,4 +1,4 @@
-import { arg, optArg, type Context, type Specs } from "toulmin";
+import { arg, optArg, type Context, type Specs } from "tangine";
 import { tBool, tString } from "../internal/check.js";
 import { argNum, classify, specOf } from "./helpers.js";
 import { MinPostsSpec, TrustScoreSpec } from "./types.js";

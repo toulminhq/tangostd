@@ -1,6 +1,6 @@
 use std::error::Error;
 
-use toulmin::Spec;
+use tangine::Spec;
 
 use super::MemberSpec;
 

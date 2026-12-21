@@ -1,9 +1,9 @@
-//! 업무 흐름은 tangobiz/tango/bizdemo/Moderate.tango.md에 선언한다.
+//! 업무 흐름은 tangbiz/tangdown/bizdemo/Moderate.tangdown.md에 선언한다.
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use toulmin::{Func, FuncEntry, Registry};
+use tangine::{Func, FuncEntry, Registry};
 
 mod arg_num;
 mod author;
@@ -42,7 +42,7 @@ pub use classification_exceeds::classification_exceeds;
 #[cfg(test)]
 mod tests;
 
-/// TANGO 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). 기준 입력(classifier, min-score,
+/// TANGDOWN 문서가 이 패키지에서 부를 수 있는 함수(Go `Funcs`). 기준 입력(classifier, min-score,
 /// min-posts)은 `ClassifierSpec`·`TrustScoreSpec`·`MinPostsSpec`으로도 받는다.
 pub static FUNCS: LazyLock<Registry> = LazyLock::new(|| {
     Registry(BTreeMap::from([

@@ -1,7 +1,7 @@
 // mfa helpers: key derivation, secret encryption, TOTP codes and backup-code
 // hashes. Not re-exported from the package entry point.
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { arg, type Context, type Specs } from "toulmin";
+import { arg, type Context, type Specs } from "tangine";
 import { tString } from "../internal/check.js";
 import { decodeBase64Strict, decodeHexStrict, gcmOpen, gcmSeal } from "../internal/crypto-codec.js";
 import { deps } from "./deps.js";

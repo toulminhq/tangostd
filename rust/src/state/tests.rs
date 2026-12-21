@@ -3,7 +3,7 @@ use std::error::Error;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
 
-use toulmin::{Context, MapContext, Spec};
+use tangine::{Context, MapContext, Spec};
 
 use super::scalar_arg::scalar_arg;
 use super::scalar_form::scalar_form;

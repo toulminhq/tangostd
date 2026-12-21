@@ -1,4 +1,4 @@
-import { specsGet, type Context, type Specs } from "toulmin";
+import { specsGet, type Context, type Specs } from "tangine";
 import { scalarForm } from "./scalar-form.js";
 
 /**

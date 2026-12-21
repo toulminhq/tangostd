@@ -1,4 +1,4 @@
-import { arg, optArg, specsGet, type Context, type Specs } from "toulmin";
+import { arg, optArg, specsGet, type Context, type Specs } from "tangine";
 import { tBool, tMap, tString } from "../internal/check.js";
 import { argNum, hashPercentage, sameAttr, specOf } from "./helpers.js";
 import { AttributeSpec, PercentageSpec, RegionSpec } from "./specs.js";

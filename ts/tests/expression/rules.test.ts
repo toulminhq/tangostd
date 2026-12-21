@@ -2,7 +2,7 @@
 // TestNilSpoof, TestNonFinite, TestNullValue). Each Not* rule is checked as
 // the exact negation of its positive rule, as the Go tables are.
 import { describe, it, expect } from "vitest";
-import { CtxRef, InSpec, newContext, newStringListSpec, type Context, type Specs } from "toulmin";
+import { CtxRef, InSpec, newContext, newStringListSpec, type Context, type Specs } from "tangine";
 import * as x from "../../src/expression/index.js";
 
 type Rule = (ctx: Context, specs: Specs) => [number, unknown];

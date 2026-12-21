@@ -1,4 +1,4 @@
-import { arg, FuncKind, specsSet, type Context, type Registry, type Specs } from "toulmin";
+import { arg, FuncKind, specsSet, type Context, type Registry, type Specs } from "tangine";
 import { tBytes } from "../internal/check.js";
 import { fillPNG } from "./decode-bounded.js";
 
@@ -24,7 +24,7 @@ export async function OgImage(ctx: Context, specs: Specs): Promise<void> {
   specsSet(specs, ctx, "data", await fillPNG(data, 1200, 630));
 }
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   Thumbnail: { fn: Thumbnail, kind: FuncKind.Do, usage: `
 in:

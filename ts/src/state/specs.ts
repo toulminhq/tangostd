@@ -1,4 +1,4 @@
-import type { Spec } from "toulmin";
+import type { Spec } from "tangine";
 
 /** ExpirySpec carries the expiry time for expiration checks. */
 export class ExpirySpec implements Spec {

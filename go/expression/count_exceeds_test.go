@@ -5,15 +5,15 @@ package expression
 import (
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 func TestCountExceeds(t *testing.T) {
-	ctx := toulmin.NewContext()
+	ctx := tangine.NewContext()
 	ctx.Set("cap", int64(1))
-	backing := toulmin.Backing{
-		toulmin.InSpec{Name: "value", Path: []string{"items"}},
-		toulmin.InSpec{Name: "max", Path: []string{"cap"}},
+	backing := tangine.Backing{
+		tangine.InSpec{Name: "value", Path: []string{"items"}},
+		tangine.InSpec{Name: "max", Path: []string{"cap"}},
 	}
 	cases := []struct {
 		items any
@@ -29,7 +29,7 @@ func TestCountExceeds(t *testing.T) {
 	for _, tc := range cases {
 		ctx.Set("items", tc.items)
 		got, evidence := CountExceeds(ctx, backing)
-		want := toulmin.Fact{Where: "value", Expected: "count exceeds 1", Actual: tc.count}
+		want := tangine.Fact{Where: "value", Expected: "count exceeds 1", Actual: tc.count}
 		if got != tc.want || evidence != want {
 			t.Errorf("%T: got (%v, %#v), want (%v, %#v)", tc.items, got, evidence, tc.want, want)
 		}

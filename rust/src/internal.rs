@@ -6,7 +6,7 @@ use std::any::Any;
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 
-use toulmin::Fact;
+use tangine::Fact;
 
 /// Go `map[string]any`.
 pub(crate) type AnyMap = HashMap<String, Rc<dyn Any>>;
@@ -23,7 +23,7 @@ pub(crate) fn is_nil(v: &dyn Any) -> bool {
     v.is::<()>()
 }
 
-/// 규칙 증거로 쓰는 `toulmin::Fact`(Go `toulmin.Fact{Where, Expected, Actual}`)를 만든다.
+/// 규칙 증거로 쓰는 `tangine::Fact`(Go `tangine.Fact{Where, Expected, Actual}`)를 만든다.
 pub(crate) fn fact_rc(
     r#where: Rc<dyn Any>,
     expected: Rc<dyn Any>,
@@ -293,7 +293,7 @@ pub(crate) mod testutil {
     use std::any::Any;
     use std::rc::Rc;
 
-    use toulmin::{Context, InSpec, MapContext, OutSpec, Spec};
+    use tangine::{Context, InSpec, MapContext, OutSpec, Spec};
 
     /// 값 입력 `InSpec{Name, Value}`.
     pub(crate) fn lit(name: &str, v: impl Any) -> Rc<dyn Spec> {

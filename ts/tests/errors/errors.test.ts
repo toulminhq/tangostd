@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { newContext, registryCheck, InSpec } from "toulmin";
+import { newContext, registryCheck, InSpec } from "tangine";
 import { Funcs, Response, ServiceError, newError, withDetails, wrap } from "../../src/errors/index.js";
 
 const dir = fileURLToPath(new URL("../../src/errors", import.meta.url));

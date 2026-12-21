@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { newContext, registryCheck, InSpec, OutSpec, type Specs } from "toulmin";
+import { newContext, registryCheck, InSpec, OutSpec, type Specs } from "tangine";
 import { DeleteFile, Funcs, PresignURL, UploadFile, isNotFound, newS3Client } from "../../src/storage/index.js";
 import { readBody, testServer, thrown } from "../file/helpers.js";
 

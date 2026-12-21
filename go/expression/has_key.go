@@ -6,18 +6,18 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // HasKey checks the presence of a key, irrespective of the stored value.
 // Both the key and the map key type may be defined string types. Evidence
 // reports only presence and never copies the stored value.
-func HasKey(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
-	value, err := toulmin.Arg[any](ctx, backing, "value")
+func HasKey(ctx tangine.Context, backing tangine.Backing) (float64, any) {
+	value, err := tangine.Arg[any](ctx, backing, "value")
 	if err != nil {
 		return -1, err
 	}
-	key, err := toulmin.Arg[any](ctx, backing, "key")
+	key, err := tangine.Arg[any](ctx, backing, "key")
 	if err != nil {
 		return -1, err
 	}
@@ -29,7 +29,7 @@ func HasKey(ctx toulmin.Context, backing toulmin.Backing) (float64, any) {
 		return -1, fmt.Errorf("expression: key must be a string, got %T", key)
 	}
 	found := m.MapIndex(k.Convert(m.Type().Key())).IsValid()
-	fact := toulmin.Fact{Where: "value", Expected: "has key " + k.String(), Actual: found}
+	fact := tangine.Fact{Where: "value", Expected: "has key " + k.String(), Actual: found}
 	if found {
 		return 1, fact
 	}

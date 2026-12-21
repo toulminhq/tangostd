@@ -1,4 +1,4 @@
-import type { Spec } from "toulmin";
+import type { Spec } from "tangine";
 
 /** Classifier abstracts content classification (LLM, ML model, keyword matching, ...). */
 export interface Classifier {

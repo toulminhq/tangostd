@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { newContext, registryCheck, InSpec, type Specs } from "toulmin";
+import { newContext, registryCheck, InSpec, type Specs } from "tangine";
 import {
   close,
   ErrNotInitialized,

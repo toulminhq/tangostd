@@ -1,10 +1,10 @@
-import { FuncKind, type Registry } from "toulmin";
+import { FuncKind, type Registry } from "tangine";
 import { FetchTokeninfo, ValidateClaims } from "./dos.js";
 
 export { FetchTokeninfo, ValidateClaims } from "./dos.js";
 export { init } from "./client.js";
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   FetchTokeninfo: { fn: FetchTokeninfo, kind: FuncKind.Do, usage: `
 in:

@@ -1,6 +1,6 @@
 use std::error::Error;
 use std::sync::RwLock;
-use toulmin::RuleFn;
+use tangine::RuleFn;
 
 use super::ownership_mapping::OwnershipMapping;
 

@@ -3,7 +3,7 @@ use std::error::Error;
 use std::rc::Rc;
 use std::time::SystemTime;
 
-use toulmin::{arg, find_spec, Context, Spec};
+use tangine::{arg, find_spec, Context, Spec};
 
 use super::expiry_spec::ExpirySpec;
 use super::scalar_arg::err_ev;

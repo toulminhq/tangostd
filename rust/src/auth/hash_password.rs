@@ -2,7 +2,7 @@ use std::error::Error;
 use std::rc::Rc;
 
 use bcrypt::{hash_with_result, Version};
-use toulmin::{arg, specs_set, Context, Spec};
+use tangine::{arg, specs_set, Context, Spec};
 
 /// Go `bcrypt.DefaultCost`(Rust bcrypt crate의 `DEFAULT_COST`는 12라 쓰지 않는다).
 pub(super) const BCRYPT_COST: u32 = 10;

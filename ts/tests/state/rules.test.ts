@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { newContext, registryCheck, InSpec, type Specs } from "toulmin";
+import { newContext, registryCheck, InSpec, type Specs } from "tangine";
 import { Funcs, IsCurrentState, IsExpired, IsOwner, ExpirySpec, OwnerSpec } from "../../src/state/index.js";
 import { scalarArg } from "../../src/state/scalar-arg.js";
 import { scalarForm } from "../../src/state/scalar-form.js";

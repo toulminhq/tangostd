@@ -3,7 +3,7 @@ use std::error::Error;
 use std::rc::Rc;
 
 use super::denial_reason::err_ev;
-use toulmin::{Context, Spec};
+use tangine::{Context, Spec};
 
 /// 오류 없이 정확히 +1을 반환한 호스트 판정만 기본 거부를 반박한다.
 pub(super) fn policy_allows(

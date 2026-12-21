@@ -1,4 +1,4 @@
-import { FuncKind, optArg, specsSet, type Context, type Registry, type Specs } from "toulmin";
+import { FuncKind, optArg, specsSet, type Context, type Registry, type Specs } from "tangine";
 import { tString } from "../internal/check.js";
 import { browserOf, deviceOf, osOf, truncateUTF8 } from "./ua.js";
 
@@ -28,7 +28,7 @@ export function Describe(ctx: Context, specs: Specs): void {
   });
 }
 
-/** Funcs lists the functions TANGO documents may call from this package. */
+/** Funcs lists the functions TANGDOWN documents may call from this package. */
 export const Funcs: Registry = {
   Describe: {
     fn: Describe,

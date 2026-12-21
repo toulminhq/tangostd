@@ -12,7 +12,7 @@
 
 #include "../internal/internal.h"
 
-char *tangostd__mfa_normalize_backup_code(const char *code) {
+char *tangstd__mfa_normalize_backup_code(const char *code) {
     size_t a = 0, b = strlen(code);
     while (a < b && strchr(" \t\n\r\v\f", code[a])) a++;
     while (b > a && strchr(" \t\n\r\v\f", code[b - 1])) b--;
@@ -28,40 +28,40 @@ char *tangostd__mfa_normalize_backup_code(const char *code) {
     return out;
 }
 
-char *tangostd__mfa_backup_hash(const unsigned char *key, size_t key_n, int64_t user_id, const char *normalized) {
-    char *msg = tangostd__sprintf("%" PRId64 ":%s", user_id, normalized);
+char *tangstd__mfa_backup_hash(const unsigned char *key, size_t key_n, int64_t user_id, const char *normalized) {
+    char *msg = tangstd__sprintf("%" PRId64 ":%s", user_id, normalized);
     if (!msg) return NULL;
     unsigned char sum[EVP_MAX_MD_SIZE];
     unsigned int len = 0;
     bool ok = HMAC(EVP_sha256(), key, (int)key_n, (const unsigned char *)msg, strlen(msg), sum, &len) != NULL;
     free(msg);
-    return ok ? tangostd__hex_encode(sum, len) : NULL;
+    return ok ? tangstd__hex_encode(sum, len) : NULL;
 }
 
-toulmin_error *tangostd_mfa_generate_backup_codes(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+tangine_error *tangstd_mfa_generate_backup_codes(tangine_context *ctx, tangine_spec *const *specs, size_t n_specs,
                                                   void *user_data) {
     (void)user_data;
     int64_t user_id = 0;
     char *key_env = NULL, *domain = NULL;
-    unsigned char key[TANGOSTD__MFA_KEY_LEN];
-    toulmin_error *err = tangostd__arg_int(ctx, specs, n_specs, "user-id", &user_id);
-    if (!err) err = tangostd__mfa_key_inputs(ctx, specs, n_specs, &key_env, &domain);
-    if (!err) err = tangostd__mfa_sub_key(key_env, domain, "backup-code v1", key);
+    unsigned char key[TANGSTD__MFA_KEY_LEN];
+    tangine_error *err = tangstd__arg_int(ctx, specs, n_specs, "user-id", &user_id);
+    if (!err) err = tangstd__mfa_key_inputs(ctx, specs, n_specs, &key_env, &domain);
+    if (!err) err = tangstd__mfa_sub_key(key_env, domain, "backup-code v1", key);
     free(key_env);
     free(domain);
     if (err) return err;
-    char seen[TANGOSTD__MFA_BACKUP_CODE_COUNT][11];
-    toulmin_value *codes = toulmin_value_list(), *hashes = toulmin_value_list();
-    if (!codes || !hashes) err = toulmin_errorf("out of memory");
-    for (size_t count = 0; !err && count < TANGOSTD__MFA_BACKUP_CODE_COUNT;) {
+    char seen[TANGSTD__MFA_BACKUP_CODE_COUNT][11];
+    tangine_value *codes = tangine_value_list(), *hashes = tangine_value_list();
+    if (!codes || !hashes) err = tangine_errorf("out of memory");
+    for (size_t count = 0; !err && count < TANGSTD__MFA_BACKUP_CODE_COUNT;) {
         unsigned char b[7];
-        if (!tangostd__mfa_rand_hook(b, sizeof b)) {
-            err = toulmin_errorf("mfa: random source failed");
+        if (!tangstd__mfa_rand_hook(b, sizeof b)) {
+            err = tangine_errorf("mfa: random source failed");
             break;
         }
-        char *enc = tangostd__mfa_b32_encode(b, sizeof b, TANGOSTD__MFA_B32_LOWER);
+        char *enc = tangstd__mfa_b32_encode(b, sizeof b, TANGSTD__MFA_B32_LOWER);
         if (!enc) {
-            err = toulmin_errorf("out of memory");
+            err = tangine_errorf("out of memory");
             break;
         }
         char s[11];
@@ -76,41 +76,41 @@ toulmin_error *tangostd_mfa_generate_backup_codes(toulmin_context *ctx, toulmin_
         memcpy(code, s, 5);
         code[5] = '-';
         memcpy(code + 6, s + 5, 6);
-        char *h = tangostd__mfa_backup_hash(key, sizeof key, user_id, s);
-        if (!h || toulmin_value_list_append(codes, toulmin_value_string(code)) != TOULMIN_OK ||
-            toulmin_value_list_append(hashes, toulmin_value_string(h)) != TOULMIN_OK)
-            err = toulmin_errorf("out of memory");
+        char *h = tangstd__mfa_backup_hash(key, sizeof key, user_id, s);
+        if (!h || tangine_value_list_append(codes, tangine_value_string(code)) != TANGINE_OK ||
+            tangine_value_list_append(hashes, tangine_value_string(h)) != TANGINE_OK)
+            err = tangine_errorf("out of memory");
         free(h);
     }
     OPENSSL_cleanse(key, sizeof key);
     OPENSSL_cleanse(seen, sizeof seen);
     if (!err) {
-        err = toulmin_specs_set(ctx, specs, n_specs, "codes", codes);
+        err = tangine_specs_set(ctx, specs, n_specs, "codes", codes);
         codes = NULL;
     }
     if (!err) {
-        err = toulmin_specs_set(ctx, specs, n_specs, "hashes", hashes);
+        err = tangine_specs_set(ctx, specs, n_specs, "hashes", hashes);
         hashes = NULL;
     }
-    toulmin_value_release(codes);
-    toulmin_value_release(hashes);
+    tangine_value_release(codes);
+    tangine_value_release(hashes);
     return err;
 }
 
-toulmin_error *tangostd_mfa_hash_backup_code(toulmin_context *ctx, toulmin_spec *const *specs, size_t n_specs,
+tangine_error *tangstd_mfa_hash_backup_code(tangine_context *ctx, tangine_spec *const *specs, size_t n_specs,
                                              void *user_data) {
     (void)user_data;
     int64_t user_id = 0;
     char *code = NULL, *key_env = NULL, *domain = NULL;
-    unsigned char key[TANGOSTD__MFA_KEY_LEN];
-    toulmin_error *err = tangostd__arg_int(ctx, specs, n_specs, "user-id", &user_id);
-    if (!err) err = tangostd__arg_string(ctx, specs, n_specs, "code", &code);
-    if (!err) err = tangostd__mfa_key_inputs(ctx, specs, n_specs, &key_env, &domain);
-    if (!err) err = tangostd__mfa_sub_key(key_env, domain, "backup-code v1", key);
+    unsigned char key[TANGSTD__MFA_KEY_LEN];
+    tangine_error *err = tangstd__arg_int(ctx, specs, n_specs, "user-id", &user_id);
+    if (!err) err = tangstd__arg_string(ctx, specs, n_specs, "code", &code);
+    if (!err) err = tangstd__mfa_key_inputs(ctx, specs, n_specs, &key_env, &domain);
+    if (!err) err = tangstd__mfa_sub_key(key_env, domain, "backup-code v1", key);
     if (!err) {
-        char *norm = tangostd__mfa_normalize_backup_code(code);
-        char *h = norm ? tangostd__mfa_backup_hash(key, sizeof key, user_id, norm) : NULL;
-        err = h ? toulmin_specs_set(ctx, specs, n_specs, "hash", toulmin_value_string(h)) : toulmin_errorf("out of memory");
+        char *norm = tangstd__mfa_normalize_backup_code(code);
+        char *h = norm ? tangstd__mfa_backup_hash(key, sizeof key, user_id, norm) : NULL;
+        err = h ? tangine_specs_set(ctx, specs, n_specs, "hash", tangine_value_string(h)) : tangine_errorf("out of memory");
         free(norm);
         free(h);
         OPENSSL_cleanse(key, sizeof key);

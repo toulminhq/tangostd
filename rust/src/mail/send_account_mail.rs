@@ -2,7 +2,7 @@ use std::error::Error;
 use std::rc::Rc;
 
 use serde_json::json;
-use toulmin::{arg, opt_arg, specs_set, Context, Spec};
+use tangine::{arg, opt_arg, specs_set, Context, Spec};
 
 use super::deliver::deliver;
 use super::load_smtp_config::load_smtp_config;

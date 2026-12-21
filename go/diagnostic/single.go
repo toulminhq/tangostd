@@ -5,10 +5,10 @@ package diagnostic
 import (
 	"fmt"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
-func (d *rendering) single(rows []toulmin.EvalResult, item map[string]any) error {
+func (d *rendering) single(rows []tangine.EvalResult, item map[string]any) error {
 	if len(rows) != 1 || !(rows[0].Verdict > 0) {
 		return fmt.Errorf("expected exactly one positive conclusion")
 	}

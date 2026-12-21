@@ -5,14 +5,14 @@ package diagnostic
 import (
 	"fmt"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
-func (d *rendering) batch(rows []toulmin.EvalResult, items []map[string]any) error {
+func (d *rendering) batch(rows []tangine.EvalResult, items []map[string]any) error {
 	if len(rows) != 1 || rows[0].Verdict <= 0 {
 		return fmt.Errorf("expected one active quantified warrant")
 	}
-	results, ok := rows[0].Evidence.([]toulmin.EvalResult)
+	results, ok := rows[0].Evidence.([]tangine.EvalResult)
 	if !ok || len(results) != len(items) {
 		return fmt.Errorf("item/evidence mismatch")
 	}

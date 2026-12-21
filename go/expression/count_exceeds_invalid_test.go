@@ -5,21 +5,21 @@ package expression
 import (
 	"testing"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 func TestCountExceedsInvalid(t *testing.T) {
-	ctx := toulmin.NewContext()
-	value := toulmin.InSpec{Name: "value", Value: []int{42}}
-	max := toulmin.InSpec{Name: "max", Value: int64(0)}
-	for _, backing := range []toulmin.Backing{
+	ctx := tangine.NewContext()
+	value := tangine.InSpec{Name: "value", Value: []int{42}}
+	max := tangine.InSpec{Name: "max", Value: int64(0)}
+	for _, backing := range []tangine.Backing{
 		{max},
 		{value},
-		{value, toulmin.InSpec{Name: "max", Value: int64(-1)}},
-		{value, toulmin.InSpec{Name: "max", Value: "1"}},
-		{toulmin.InSpec{Name: "value", Value: "a string"}, max},
-		{toulmin.InSpec{Name: "value", Value: nil}, max},
-		{toulmin.InSpec{Name: "value", Path: []string{"missing"}}, max},
+		{value, tangine.InSpec{Name: "max", Value: int64(-1)}},
+		{value, tangine.InSpec{Name: "max", Value: "1"}},
+		{tangine.InSpec{Name: "value", Value: "a string"}, max},
+		{tangine.InSpec{Name: "value", Value: nil}, max},
+		{tangine.InSpec{Name: "value", Path: []string{"missing"}}, max},
 	} {
 		got, evidence := CountExceeds(ctx, backing)
 		if _, ok := evidence.(error); got != -1 || !ok {
