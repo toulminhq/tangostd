@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tangstd"
-version = "0.10.0"
+version = "1.0.2"
 description = "TANGDOWN standard function packages for Python, built on the tangine engine"
 requires-python = ">=3.10"
 license = "MIT"

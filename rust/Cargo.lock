@@ -2625,14 +2625,14 @@ dependencies = [
 
 [[package]]
 name = "tangine"
-version = "1.0.0"
+version = "1.0.2"
 dependencies = [
  "yaml-rust2",
 ]
 
 [[package]]
 name = "tangstd"
-version = "0.10.0"
+version = "1.0.2"
 dependencies = [
  "aes-gcm",
  "ammonia",

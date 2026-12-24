@@ -1,6 +1,6 @@
 # tangstd (C)
 
-Go `tangstd`를 C로 이식한 0.10.0 버전입니다. tangine/c 엔진(`../../tangine/c`)에서 동작합니다.
+Go `tangstd`를 C로 이식한 1.0.2 버전입니다. tangine/c 엔진(`../../tangine/c`)에서 동작합니다.
 등록명, Usage, kebab-case 입출력 이름이 Go와 같아 같은 TANGDOWN 문서로 실행할 수 있습니다.
 
 ## 설치

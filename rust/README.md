@@ -1,7 +1,7 @@
 # tangstd — Rust
 
 Go 표준 함수 모음 tangstd(`../go`)의 Rust 이식판입니다.
-[tangine](https://github.com/tangine/tangine) Rust 엔진을 사용합니다. 버전 0.10.0.
+[tangine](https://github.com/tangine/tangine) Rust 엔진을 사용합니다. 버전 1.0.2.
 
 ## 설치
 
