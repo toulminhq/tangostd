@@ -1,7 +1,7 @@
 #ifndef TANGSTD_CACHE_H
 #define TANGSTD_CACHE_H
 
-/* tangstd cache — Go github.com/tangine/tangstd/go/cache 대응.
+/* tangstd cache — Go github.com/tangine/tangstd/go/pkg/cache 대응.
    TTL 기반 key-value 캐시. 백엔드는 tangstd_cache_init으로 주입하는 tangstd_cache_model.
 
    Go CacheModel 인터페이스 → 함수 포인터 구조체 + self.

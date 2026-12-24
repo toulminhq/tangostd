@@ -1,7 +1,7 @@
 #ifndef TANGSTD_FEATURE_H
 #define TANGSTD_FEATURE_H
 
-/* tangstd feature — Go github.com/tangine/tangbiz/go/feature 대응. 기능 공개 조건.
+/* tangstd feature — Go github.com/tangine/tangbiz/go/pkg/feature 대응. 기능 공개 조건.
 
    규칙은 모두 tangine_verdict_func 꼴이다: 해당하면 +1, 아니면 -1. 근거(*out_evidence)는 NULL(nil)이거나
    입력 오류를 담은 tangine_value(tangine_value_error)이고 호출자(엔진)가 tangine_value_release로 놓는다.

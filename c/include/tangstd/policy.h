@@ -1,7 +1,7 @@
 #ifndef TANGSTD_POLICY_H
 #define TANGSTD_POLICY_H
 
-/* tangstd policy — Go github.com/tangine/tangstd/go/policy 대응.
+/* tangstd policy — Go github.com/tangine/tangstd/go/pkg/policy 대응.
    규칙(IsAuthenticated, IsInRole, IsOwner, IsIPInList, IsRateLimited, HasHeader), 형 있는 Spec
    (HeaderSpec, RoleSpec, IPListSpec, OwnerSpec), RateLimiter 인터페이스를 옮겼다.
    Guard·GuardDebug(net/http 미들웨어)와 그것만 쓰는 ContextFunc·RequestContext는 옮기지 않았다.

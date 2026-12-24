@@ -1,7 +1,7 @@
 #ifndef TANGSTD_CLIENT_H
 #define TANGSTD_CLIENT_H
 
-/* tangstd client — Go github.com/tangine/tangstd/go/client 대응.
+/* tangstd client — Go github.com/tangine/tangstd/go/pkg/client 대응.
    요청 클라이언트(ip·User-Agent)를 세션·보안 활동 기록용으로 묘사한다. */
 
 #include <tangine/tangine.h>

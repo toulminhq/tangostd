@@ -1,7 +1,7 @@
 #ifndef TANGSTD_PRICE_H
 #define TANGSTD_PRICE_H
 
-/* tangstd price — Go github.com/tangine/tangbiz/go/price 대응. 할인 규칙과 금액 계산.
+/* tangstd price — Go github.com/tangine/tangbiz/go/pkg/price 대응. 할인 규칙과 금액 계산.
 
    형 태그(tangine_value_ptr의 type, Go %T와 같다):
      TANGSTD_PRICE_DISCOUNT_SPEC_TYPE  "*price.DiscountSpec"  data = tangstd_price_discount_spec *

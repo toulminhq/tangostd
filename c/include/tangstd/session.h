@@ -1,7 +1,7 @@
 #ifndef TANGSTD_SESSION_H
 #define TANGSTD_SESSION_H
 
-/* tangstd session — Go github.com/tangine/tangstd/go/session 대응.
+/* tangstd session — Go github.com/tangine/tangstd/go/pkg/session 대응.
    TTL 기반 사용자 상태 저장소(login, cart 등). 백엔드는 tangstd_session_init으로 주입하는 tangstd_session_model.
 
    Go SessionModel 인터페이스 → 함수 포인터 구조체 + self.

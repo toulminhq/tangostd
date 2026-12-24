@@ -1,7 +1,7 @@
 #ifndef TANGSTD_MODERATE_H
 #define TANGSTD_MODERATE_H
 
-/* tangstd moderate — Go github.com/tangine/tangbiz/go/moderate 대응. 콘텐츠 분류 규칙.
+/* tangstd moderate — Go github.com/tangine/tangbiz/go/pkg/moderate 대응. 콘텐츠 분류 규칙.
 
    Context에 담는 값(형 태그):
      "moderate.Classifier" — PTR, data = tangstd_moderate_classifier *(입력 classifier)

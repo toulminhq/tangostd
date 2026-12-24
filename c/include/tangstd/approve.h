@@ -1,7 +1,7 @@
 #ifndef TANGSTD_APPROVE_H
 #define TANGSTD_APPROVE_H
 
-/* tangstd approve — Go github.com/tangine/tangbiz/go/approve 대응. 결재 규칙.
+/* tangstd approve — Go github.com/tangine/tangbiz/go/pkg/approve 대응. 결재 규칙.
 
    Context 값 형 태그(tangine_value_ptr의 type):
      "*approve.Budget"  — data는 tangstd_approve_budget *. data == NULL은 Go의 (*Budget)(nil).

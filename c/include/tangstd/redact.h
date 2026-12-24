@@ -1,7 +1,7 @@
 #ifndef TANGSTD_REDACT_H
 #define TANGSTD_REDACT_H
 
-/* tangstd redact — Go github.com/tangine/tangstd/go/redact 대응.
+/* tangstd redact — Go github.com/tangine/tangstd/go/pkg/redact 대응.
    민감한 로그 속성 값을 가린다. TANGDOWN 호출 함수는 없다(Funcs는 빈 registry).
 
    Go ReplaceAttr(keys)는 slog.HandlerOptions.ReplaceAttr에 넣는 클로저(groups, slog.Attr)다.

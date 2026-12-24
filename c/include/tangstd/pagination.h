@@ -1,7 +1,7 @@
 #ifndef TANGSTD_PAGINATION_H
 #define TANGSTD_PAGINATION_H
 
-/* tangstd pagination — Go github.com/tangine/tangstd/go/pagination 대응.
+/* tangstd pagination — Go github.com/tangine/tangstd/go/pkg/pagination 대응.
    목록 응답 꼴 두 가지. 함수는 없고 TANGDOWN 호출 함수도 없다(Funcs는 빈 registry).
 
    Go는 제네릭 Page[T]·Cursor[T]({Items []T, …})다. C에는 제네릭이 없으므로 항목을

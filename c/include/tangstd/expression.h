@@ -1,7 +1,7 @@
 #ifndef TANGSTD_EXPRESSION_H
 #define TANGSTD_EXPRESSION_H
 
-/* tangstd expression — Go github.com/tangine/tangstd/go/expression 대응.
+/* tangstd expression — Go github.com/tangine/tangstd/go/pkg/expression 대응.
    TANGDOWN 조건식의 원자 판정 rule 22개. 모두 tangine_verdict_func 꼴이고 언제나 TANGINE_OK를 돌려준다.
    *out_verdict는 +1(성립) 또는 -1(불성립), *out_evidence는 tangine_fact 맵
    {Where: "value", Expected: "<연산자>" 또는 "<연산자> <우변 %v>", Actual: value 또는 nil}

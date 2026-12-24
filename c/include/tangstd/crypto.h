@@ -1,7 +1,7 @@
 #ifndef TANGSTD_CRYPTO_H
 #define TANGSTD_CRYPTO_H
 
-/* tangstd crypto — Go github.com/tangine/tangstd/go/crypto 대응.
+/* tangstd crypto — Go github.com/tangine/tangstd/go/pkg/crypto 대응.
    AES-GCM·SHA-256·HMAC-SHA1·난수는 OpenSSL libcrypto(-lcrypto)로 한다.
    TOTP는 pquerna/otp 기본값(RFC 6238: HMAC-SHA1, 30초, 6자리, 앞뒤 한 칸 허용)을 그대로 구현한다.
    rule·do의 소유 규칙은 tangine.h 함수 계약 API를 따른다(출력은 tangine_specs_set이 가져가고,

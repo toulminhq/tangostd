@@ -9,7 +9,7 @@ import (
 	"image/png"
 	"testing"
 
-	tangineerrors "github.com/tangine/tangstd/go/errors"
+	tangineerrors "github.com/tangine/tangstd/go/pkg/errors"
 	"github.com/tangine/tangine/go/pkg/tangine"
 )
 

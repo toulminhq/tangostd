@@ -1,7 +1,7 @@
 #ifndef TANGSTD_ERRORS_H
 #define TANGSTD_ERRORS_H
 
-/* tangstd errors — Go github.com/tangine/tangstd/go/errors 대응.
+/* tangstd errors — Go github.com/tangine/tangstd/go/pkg/errors 대응.
    ServiceError는 tangine_error를 첫 멤버로 품는다. base.type == TANGSTD_SERVICE_ERROR_TYPE,
    base.message == Message(Error()), base.cause == Cause(Unwrap()).
    errors.As는 tangine_error_as(err, TANGSTD_SERVICE_ERROR_TYPE)로 한다.

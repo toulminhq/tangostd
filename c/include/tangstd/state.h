@@ -1,7 +1,7 @@
 #ifndef TANGSTD_STATE_H
 #define TANGSTD_STATE_H
 
-/* tangstd state — Go github.com/tangine/tangbiz/go/state 대응. 상태 전이 조건.
+/* tangstd state — Go github.com/tangine/tangbiz/go/pkg/state 대응. 상태 전이 조건.
 
    규칙(rule)은 고정 ctx 키를 읽지 않는다. 모든 런타임 사실은 이름 있는 입력(InSpec: ctx 경로나 리터럴)이다.
    근거(*out_evidence)는 NULL(nil) 또는 입력 오류를 담은 tangine_value(TANGINE_VALUE_ERROR)이고,

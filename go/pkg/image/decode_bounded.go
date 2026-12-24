@@ -9,7 +9,7 @@ import (
 	_ "image/gif"
 	_ "image/jpeg"
 
-	tangineerrors "github.com/tangine/tangstd/go/errors"
+	tangineerrors "github.com/tangine/tangstd/go/pkg/errors"
 	_ "golang.org/x/image/bmp"
 	_ "golang.org/x/image/tiff"
 )

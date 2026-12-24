@@ -1,7 +1,7 @@
 #ifndef TANGSTD_CONFIG_H
 #define TANGSTD_CONFIG_H
 
-/* tangstd config — Go github.com/tangine/tangstd/go/config 대응.
+/* tangstd config — Go github.com/tangine/tangstd/go/pkg/config 대응.
    환경 변수 읽기. TANGDOWN 호출 함수는 없다(Funcs는 빈 registry).
 
    - get: getenv(key). 없으면 "" (NULL을 돌려주지 않는다). 차용 포인터이며

@@ -1,7 +1,7 @@
 #ifndef TANGSTD_GOOGLE_H
 #define TANGSTD_GOOGLE_H
 
-/* tangstd google — Go github.com/tangine/tangstd/go/google 대응.
+/* tangstd google — Go github.com/tangine/tangstd/go/pkg/google 대응.
    FetchTokeninfo: Google ID 토큰을 tokeninfo 엔드포인트로 확인한다(HTTP GET은 주입한 클라이언트로).
    ValidateClaims: tokeninfo 클레임(aud·iss·exp·email-verified·sub·email)을 tangine 그래프로 판정한다.
    둘 다 거절은 tangstd_errors_wrap(401, "", "", 원인)이고, 입력 오류는 상태 없는 보통 오류다. */

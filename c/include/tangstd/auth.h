@@ -1,7 +1,7 @@
 #ifndef TANGSTD_AUTH_H
 #define TANGSTD_AUTH_H
 
-/* tangstd auth — Go github.com/tangine/tangstd/go/auth 대응.
+/* tangstd auth — Go github.com/tangine/tangstd/go/pkg/auth 대응.
    JWT(HS256) 발급·검증, refresh token 회전, bcrypt 비밀번호 해시. 순수 crypto(DB 없음).
    JWT는 OpenSSL HMAC-SHA256, bcrypt는 libxcrypt(crypt_rn, crypt_gensalt_rn)로 한다.
    gin·net/http에 묶인 쿠키 도우미(SetAuthCookies, ClearAuthCookies, Extract*FromCookie)와

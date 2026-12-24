@@ -43,7 +43,7 @@
 
 ```go
 import (
-    "github.com/tangine/tangstd/go/text"
+    "github.com/tangine/tangstd/go/pkg/text"
     "github.com/tangine/tangine/go/pkg/tangine"
 )
 
