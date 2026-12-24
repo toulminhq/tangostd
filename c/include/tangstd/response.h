@@ -1,7 +1,7 @@
 #ifndef TANGSTD_RESPONSE_H
 #define TANGSTD_RESPONSE_H
 
-/* tangstd response — Go github.com/tangine/tangstd/go/pkg/response 대응.
+/* tangstd response — Go github.com/tangine/tangweb/go/pkg/response 대응.
    do 함수들이 맥락 키 "response"(TANGSTD_RESPONSE_CTX_KEY)에 응답 Value를 쌓고, 호스트는
    tangstd_response_from으로 읽는다. 맥락에는 형 태그 TANGSTD_RESPONSE_VALUE_TYPE("response.Value")의
    PTR 값(데이터 = 힙의 tangstd_response_value *)으로 둔다. 맥락은

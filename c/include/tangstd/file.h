@@ -1,7 +1,7 @@
 #ifndef TANGSTD_FILE_H
 #define TANGSTD_FILE_H
 
-/* tangstd file — Go github.com/tangine/tangstd/go/pkg/file 대응.
+/* tangstd file — Go github.com/tangine/tangmodel/go/pkg/file 대응.
    파일/객체 저장소 Upload/Download/Delete. 백엔드는 tangstd_file_init으로 주입하는 tangstd_file_model.
    이 포트에는 로컬 디스크 백엔드만 있다(Go NewS3File은 옮기지 않았다).
 

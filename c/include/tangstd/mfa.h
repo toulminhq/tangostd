@@ -1,7 +1,7 @@
 #ifndef TANGSTD_MFA_H
 #define TANGSTD_MFA_H
 
-/* tangstd mfa — Go github.com/tangine/tangstd/go/pkg/mfa 대응 (TOTP RFC 6238 + 백업 코드).
+/* tangstd mfa — Go github.com/tangine/tangauth/go/pkg/mfa 대응 (TOTP RFC 6238 + 백업 코드).
 
    모든 함수는 key-env(64자 hex 마스터 키를 담은 환경 변수 이름)와 domain(키·AAD를 앱마다 가르는
    표지)을 입력으로 받는다. 마스터 키는 부를 때마다 getenv로 읽는다.

@@ -7,10 +7,10 @@
 TANGDOWN 표준 함수 패키지. [tangine](https://github.com/tangine/tangine) 엔진 위에서 TANGDOWN 업무 문서가 부르는 rule·do 함수와 그 Go API를 모았다. 엔진 코어(`tangine` 패키지)는 tangine 저장소에 남아 있다.
 
 - 모듈: `github.com/tangine/tangstd/go`
-- Go 패키지는 `go/` 폴더 바로 아래에 있다. 예: `github.com/tangine/tangstd/go/pkg/expression`. 다른 언어 구현은 `ts/`·`py/`·`c/`·`rust/` 폴더에 둔다. 실행 의존성은 언어별 README에 적는다.
-- tangine `go/pkg/`(커밋 `10d098f`)에서 옮겼다.
+- Go 패키지는 `go/pkg/` 폴더 아래에 있다. 예: `github.com/tangine/tangstd/go/pkg/expression`. 다른 언어 구현은 `ts/`·`py/`·`c/`·`rust/` 폴더에 둔다. 실행 의존성은 언어별 README에 적는다.
+- tangine `go/pkg/`(커밋 `10d098f`)에서 이 저장소의 `go/` 바로 아래로 옮겼고, 지금은 `go/pkg/`에 있다.
 
-TANGDOWN 문서는 `tangstd/<패키지>`를 쓴다. Go 생성기는 아래 표에 따라 `github.com/tangine/<모듈>/go/<패키지>`로 변환한다. Go 소스 분석은 별도 라이브러리 `tangast/go`가 담당한다.
+TANGDOWN 문서는 `tangstd/<패키지>`를 쓴다. Go 생성기는 아래 표에 따라 `github.com/tangine/<모듈>/go/pkg/<패키지>`로 변환한다. Go 소스 분석은 별도 라이브러리 `tangast/go`가 담당한다.
 
 | Go module | Packages |
 |---|---|
@@ -31,7 +31,7 @@ git clone https://github.com/tangine/tangine.git
 git clone https://github.com/tangine/tangstd.git
 go work init ./tangine/go ./tangstd/go
 cd tangstd/go
-go test ./expression -run '^TestIsGreaterThan$'
+go test ./pkg/expression -run '^TestIsGreaterThan$'
 ```
 
 같은 모듈에서 실행할 수 있는 예제다.
@@ -74,7 +74,7 @@ func main() {
 
 Go의 업무별 패키지는 위 표의 저장소로 분리됐다. 다른 언어의 패키지 구성은 해당 언어 문서를 확인한다.
 
-[expression](go/expression/README.md) · [diagnostic](go/diagnostic/funcs.go) · [errors](go/errors/README.md) · [image](go/image/README.md) · [text](go/text/README.md)
+[expression](go/pkg/expression/README.md) · [diagnostic](go/pkg/diagnostic/funcs.go) · [errors](go/pkg/errors/README.md) · [image](go/pkg/image/README.md) · [text](go/pkg/text/README.md)
 
 [C](c/README.md) · [Python](py/README.md) · [Rust](rust/README.md) · [TypeScript](ts/README.md) · [TANGDOWN](tangdown/stddemo/)
 
