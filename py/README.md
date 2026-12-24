@@ -1,7 +1,7 @@
 # tangstd — Python
 
 Go 표준 함수 모음 tangstd(`../go`)의 Python 이식판입니다.
-[tangine](https://github.com/park-jun-woo/tangine) Python 엔진을 사용합니다. 버전 0.10.0.
+[tangine](https://github.com/tangine/tangine) Python 엔진을 사용합니다. 버전 0.10.0.
 
 ## 설치
 
