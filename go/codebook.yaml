@@ -3,6 +3,7 @@ required:
     errors: "service-layer error type with HTTP status/code (ported from ssac pkg/errors)"
     image: "image thumbnail and OG image generation (ported from ssac pkg/image)"
     text: "slug, truncation, and HTML sanitizing (ported from ssac pkg/text)"
+    atomicfile: "atomic file replacement (temp file, fsync, rename)"
     diagnostic: "Render named judgments as diagnostics"
     expression: "TANGDOWN comparison and boolean conditions as rule funcs (empty, equals, in list, numeric order, true)"
     rules: "repository-wide rule tests at the root (no SQL DB access, no DB-wrapping injected store)"

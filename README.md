@@ -75,9 +75,11 @@ func main() {
 
 Go의 업무별 패키지는 위 표의 저장소로 분리됐다. 다른 언어의 패키지 구성은 해당 언어 문서를 확인한다.
 
-[expression](go/pkg/expression/README.md) · [diagnostic](go/pkg/diagnostic/README.md) · [errors](go/pkg/errors/README.md) · [image](go/pkg/image/README.md) · [text](go/pkg/text/README.md)
+[atomicfile](go/pkg/atomicfile/README.md) · [expression](go/pkg/expression/README.md) · [diagnostic](go/pkg/diagnostic/README.md) · [errors](go/pkg/errors/README.md) · [image](go/pkg/image/README.md) · [text](go/pkg/text/README.md)
 
 [C](c/README.md) · [Python](py/README.md) · [Rust](rust/README.md) · [TypeScript](ts/README.md) · [TANGDOWN](tangdown/stddemo/)
+
+`atomicfile`과 `diagnostic`의 진단 모델·`codes.yaml` 도구는 rule·do 함수가 아닌 평범한 Go API다(TANGDOWN에서 부르지 않는다). `atomicfile`은 같은 폴더의 임시 파일, fsync, 이름 바꾸기로 파일을 원자적으로 쓴다(`WriteFile`, `WriteFileAfter`). 표준 라이브러리만 쓴다.
 
 Go 패키지는 데이터베이스에 직접 접근하지 않는다. 데이터 조회는 호출 측 모델이 담당한다.
 
