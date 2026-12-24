@@ -74,7 +74,7 @@ func main() {
 
 Go의 업무별 패키지는 위 표의 저장소로 분리됐다. 다른 언어의 패키지 구성은 해당 언어 문서를 확인한다.
 
-[expression](go/pkg/expression/README.md) · [diagnostic](go/pkg/diagnostic/funcs.go) · [errors](go/pkg/errors/README.md) · [image](go/pkg/image/README.md) · [text](go/pkg/text/README.md)
+[expression](go/pkg/expression/README.md) · [diagnostic](go/pkg/diagnostic/README.md) · [errors](go/pkg/errors/README.md) · [image](go/pkg/image/README.md) · [text](go/pkg/text/README.md)
 
 [C](c/README.md) · [Python](py/README.md) · [Rust](rust/README.md) · [TypeScript](ts/README.md) · [TANGDOWN](tangdown/stddemo/)
 

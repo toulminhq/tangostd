@@ -10,7 +10,7 @@ import (
 )
 
 func Report(ctx tangine.Context, b tangine.Backing) error {
-	rows, err := tangine.Arg[*[]map[string]string](ctx, b, "findings")
+	rows, err := tangine.Arg[*[]Diagnostic](ctx, b, "findings")
 	if err != nil {
 		return err
 	}
@@ -23,10 +23,10 @@ func Report(ctx tangine.Context, b tangine.Backing) error {
 	out := make([]struct{ File, Rule, Level, Message string }, len(*rows))
 	for i, r := range *rows {
 		v := &out[i]
-		v.File = r["subject"]
-		v.Rule = r["code"]
-		v.Level = r["severity"]
-		v.Message = r["message"]
+		v.File = r.File
+		v.Rule = r.Code
+		v.Level = string(r.Level)
+		v.Message = r.Message
 		if v.Level == level {
 			n++
 		}

@@ -9,5 +9,5 @@ type rendering struct {
 	facts         map[string]any
 	entry         map[string]string
 	message       *template.Template
-	rows          []map[string]string
+	rows          []Diagnostic
 }

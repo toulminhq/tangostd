@@ -27,5 +27,5 @@ func Begin(ctx tangine.Context, b tangine.Backing) error {
 	if err := b.Set(ctx, "codes", codes); err != nil {
 		return err
 	}
-	return b.Set(ctx, "findings", new([]map[string]string))
+	return b.Set(ctx, "findings", new([]Diagnostic))
 }

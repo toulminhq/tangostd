@@ -21,6 +21,6 @@ func (d *rendering) render(item map[string]any, evidence any) error {
 	if err := d.message.Execute(&text, values); err != nil {
 		return err
 	}
-	d.rows = append(d.rows, map[string]string{"subject": subject, "code": d.code, "severity": d.entry["severity"], "message": text.String()})
+	d.rows = append(d.rows, Diagnostic{Pos: Pos{File: subject}, Level: Level(d.entry["severity"]), Code: d.code, Message: text.String()})
 	return nil
 }

@@ -10,7 +10,7 @@ import (
 
 func TestQuantified(t *testing.T) {
 	ctx := tangine.NewContext()
-	var out []map[string]string
+	var out []Diagnostic
 	catalog := map[string]map[string]string{"X": {"severity": "WARNING", "summary": "literal {{name}}"}}
 	rule := func(ctx tangine.Context, _ tangine.Backing) (float64, any) {
 		raw, _ := ctx.Get("row")
@@ -38,11 +38,11 @@ func TestQuantified(t *testing.T) {
 	if err := emit("all", all, items); err != nil || len(out) != 0 {
 		t.Fatal(err, out)
 	}
-	if err := emit("any", anyGraph, items); err != nil || len(out) != 1 || out[0]["subject"] != "a" || out[0]["message"] != "literal {{name}}" {
+	if err := emit("any", anyGraph, items); err != nil || len(out) != 1 || out[0].File != "a" || out[0].Message != "literal {{name}}" {
 		t.Fatal(err, out)
 	}
 	items[1]["score"] = 1.0
-	if err := emit("all", all, items); err != nil || len(out) != 3 || out[2]["subject"] != "b" {
+	if err := emit("all", all, items); err != nil || len(out) != 3 || out[2].File != "b" {
 		t.Fatal(err, out)
 	}
 }

@@ -10,7 +10,7 @@ import (
 
 func TestFromJudgment(t *testing.T) {
 	ctx := tangine.NewContext()
-	var out []map[string]string
+	var out []Diagnostic
 	catalog := map[string]map[string]string{"X": {"severity": "WARNING", "message": "{{.Item.name}} {{.Evidence.Actual}}"}}
 	items := []map[string]any{{"name": "a"}, {"name": "b"}, {"name": "c"}}
 	witness := tangine.EvalResult{Verdict: 1, Evidence: tangine.Fact{Actual: 7}}
@@ -19,7 +19,7 @@ func TestFromJudgment(t *testing.T) {
 	rows := []tangine.EvalResult{{Verdict: 1, Evidence: []tangine.EvalResult{positive, {Verdict: -1}, positive}}}
 	record := map[string]any{"verdict": 1.0, "results": rows}
 	b := tangine.Backing{tangine.InSpec{Name: "code", Value: "X"}, tangine.InSpec{Name: "catalog", Value: catalog}, tangine.InSpec{Name: "findings", Value: &out}, tangine.InSpec{Name: "result", Value: record}, tangine.InSpec{Name: "items", Value: items}}
-	if err := FromJudgment(ctx, b); err != nil || len(out) != 2 || out[0]["message"] != "a 7" || out[1]["message"] != "c 7" {
+	if err := FromJudgment(ctx, b); err != nil || len(out) != 2 || out[0].Message != "a 7" || out[1].Message != "c 7" {
 		t.Fatal(err, out)
 	}
 	delete(items[2], "name")
@@ -37,7 +37,7 @@ func TestFromJudgment(t *testing.T) {
 	record["verdict"] = 1.0
 	record["results"] = nested
 	catalog["X"]["message"] = "{{.Code}} {{.Evidence.Actual}}"
-	if err := FromJudgment(ctx, b[:4]); err != nil || len(out) != 3 || out[2]["message"] != "X 7" {
+	if err := FromJudgment(ctx, b[:4]); err != nil || len(out) != 3 || out[2].Message != "X 7" {
 		t.Fatal(err, out)
 	}
 	record["results"] = []tangine.EvalResult{witness, witness}

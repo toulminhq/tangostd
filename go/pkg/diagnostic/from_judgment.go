@@ -31,7 +31,7 @@ func FromJudgment(ctx tangine.Context, b tangine.Backing) error {
 	if err != nil {
 		return err
 	}
-	out, err := tangine.Arg[*[]map[string]string](ctx, b, "findings")
+	out, err := tangine.Arg[*[]Diagnostic](ctx, b, "findings")
 	if err != nil {
 		return err
 	}
